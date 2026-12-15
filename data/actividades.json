@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "act-001",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-15",
+    "resumen": "Pidió reagendar la llamada para la próxima semana.",
+    "oportunidadId": "opp-012",
+    "empresaId": "emp-024",
+    "contactoId": "con-029"
+  },
+  {
+    "id": "act-002",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-15",
+    "resumen": "Envió capturas de su dashboard actual.",
+    "oportunidadId": "opp-014",
+    "empresaId": "emp-026",
+    "contactoId": "con-032"
+  },
+  {
+    "id": "act-003",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-15",
+    "resumen": "Pidió reagendar la llamada para la próxima semana.",
+    "oportunidadId": "opp-015",
+    "empresaId": "emp-028",
+    "contactoId": "con-033"
+  },
+  {
+    "id": "act-004",
+    "tipo": "correo",
+    "fecha": "2027-01-15",
+    "resumen": "Confirmó recepción de la propuesta.",
+    "oportunidadId": "opp-017",
+    "empresaId": "emp-032",
+    "contactoId": "con-037"
+  },
+  {
+    "id": "act-005",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-14",
+    "resumen": "Envió capturas de su dashboard actual.",
+    "oportunidadId": "opp-001",
+    "empresaId": "emp-001",
+    "contactoId": "con-001"
+  },
+  {
+    "id": "act-006",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-14",
+    "resumen": "Mensaje de seguimiento por WhatsApp.",
+    "oportunidadId": "opp-002",
+    "empresaId": "emp-002",
+    "contactoId": "con-003"
+  },
+  {
+    "id": "act-007",
+    "tipo": "llamada",
+    "fecha": "2027-01-14",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-005",
+    "empresaId": "emp-010",
+    "contactoId": "con-013"
+  },
+  {
+    "id": "act-008",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2027-01-14",
+    "resumen": "Respondió interesado en una auditoría.",
+    "oportunidadId": "opp-010",
+    "empresaId": "emp-020",
+    "contactoId": "con-025"
+  },
+  {
+    "id": "act-009",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2027-01-14",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-011",
+    "empresaId": "emp-023",
+    "contactoId": "con-028"
+  },
+  {
+    "id": "act-010",
+    "tipo": "correo",
+    "fecha": "2027-01-14",
+    "resumen": "Envié propuesta en PDF.",
+    "oportunidadId": "opp-018",
+    "empresaId": "emp-037",
+    "contactoId": "con-043"
+  },
+  {
+    "id": "act-011",
+    "tipo": "correo",
+    "fecha": "2027-01-14",
+    "resumen": "Envié propuesta en PDF.",
+    "oportunidadId": "opp-003",
+    "empresaId": "emp-003",
+    "contactoId": "con-006"
+  },
+  {
+    "id": "act-012",
+    "tipo": "llamada",
+    "fecha": "2027-01-14",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-017",
+    "empresaId": "emp-032",
+    "contactoId": "con-037"
+  },
+  {
+    "id": "act-013",
+    "tipo": "llamada",
+    "fecha": "2027-01-13",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-001",
+    "empresaId": "emp-001",
+    "contactoId": "con-001"
+  },
+  {
+    "id": "act-014",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-13",
+    "resumen": "Mensaje de seguimiento por WhatsApp.",
+    "oportunidadId": "opp-018",
+    "empresaId": "emp-037",
+    "contactoId": "con-043"
+  },
+  {
+    "id": "act-015",
+    "tipo": "llamada",
+    "fecha": "2027-01-13",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-020",
+    "empresaId": "emp-040",
+    "contactoId": "con-045"
+  },
+  {
+    "id": "act-016",
+    "tipo": "correo",
+    "fecha": "2027-01-12",
+    "resumen": "Envié propuesta en PDF.",
+    "oportunidadId": "opp-010",
+    "empresaId": "emp-020",
+    "contactoId": "con-025"
+  },
+  {
+    "id": "act-017",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-12",
+    "resumen": "Pidió reagendar la llamada para la próxima semana.",
+    "oportunidadId": "opp-013",
+    "empresaId": "emp-025",
+    "contactoId": "con-031"
+  },
+  {
+    "id": "act-018",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2027-01-12",
+    "resumen": "Primer mensaje por LinkedIn.",
+    "oportunidadId": "opp-017",
+    "empresaId": "emp-032",
+    "contactoId": "con-037"
+  },
+  {
+    "id": "act-019",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2027-01-12",
+    "resumen": "Respondió interesado en una auditoría.",
+    "oportunidadId": "opp-015",
+    "empresaId": "emp-028",
+    "contactoId": "con-033"
+  },
+  {
+    "id": "act-020",
+    "tipo": "llamada",
+    "fecha": "2027-01-12",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-011",
+    "empresaId": "emp-023",
+    "contactoId": "con-028"
+  },
+  {
+    "id": "act-021",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2027-01-11",
+    "resumen": "Respondió interesado en una auditoría.",
+    "oportunidadId": "opp-003",
+    "empresaId": "emp-003",
+    "contactoId": "con-006"
+  },
+  {
+    "id": "act-022",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-11",
+    "resumen": "Pidió reagendar la llamada para la próxima semana.",
+    "oportunidadId": "opp-008",
+    "empresaId": "emp-016",
+    "contactoId": "con-019"
+  },
+  {
+    "id": "act-023",
+    "tipo": "llamada",
+    "fecha": "2027-01-11",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-012",
+    "empresaId": "emp-024",
+    "contactoId": "con-029"
+  },
+  {
+    "id": "act-024",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-10",
+    "resumen": "Mensaje de seguimiento por WhatsApp.",
+    "oportunidadId": "opp-007",
+    "empresaId": "emp-015",
+    "contactoId": "con-017"
+  },
+  {
+    "id": "act-025",
+    "tipo": "correo",
+    "fecha": "2027-01-10",
+    "resumen": "Envié propuesta en PDF.",
+    "oportunidadId": "opp-011",
+    "empresaId": "emp-023",
+    "contactoId": "con-028"
+  },
+  {
+    "id": "act-026",
+    "tipo": "llamada",
+    "fecha": "2027-01-10",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-015",
+    "empresaId": "emp-028",
+    "contactoId": "con-033"
+  },
+  {
+    "id": "act-027",
+    "tipo": "llamada",
+    "fecha": "2027-01-10",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-020",
+    "empresaId": "emp-040",
+    "contactoId": "con-045"
+  },
+  {
+    "id": "act-028",
+    "tipo": "llamada",
+    "fecha": "2027-01-09",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-004",
+    "empresaId": "emp-005",
+    "contactoId": "con-008"
+  },
+  {
+    "id": "act-029",
+    "tipo": "correo",
+    "fecha": "2027-01-09",
+    "resumen": "Correo de seguimiento sin respuesta.",
+    "oportunidadId": "opp-006",
+    "empresaId": "emp-014",
+    "contactoId": "con-016"
+  },
+  {
+    "id": "act-030",
+    "tipo": "correo",
+    "fecha": "2027-01-09",
+    "resumen": "Correo de seguimiento sin respuesta.",
+    "oportunidadId": "opp-020",
+    "empresaId": "emp-040",
+    "contactoId": "con-045"
+  },
+  {
+    "id": "act-031",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2027-01-09",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-018",
+    "empresaId": "emp-037",
+    "contactoId": "con-043"
+  },
+  {
+    "id": "act-032",
+    "tipo": "llamada",
+    "fecha": "2027-01-08",
+    "resumen": "Llamada de descubrimiento: revisamos su producto y el equipo.",
+    "oportunidadId": "opp-008",
+    "empresaId": "emp-016",
+    "contactoId": "con-019"
+  },
+  {
+    "id": "act-033",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-08",
+    "resumen": "Mensaje de seguimiento por WhatsApp.",
+    "oportunidadId": "opp-002",
+    "empresaId": "emp-002",
+    "contactoId": "con-003"
+  },
+  {
+    "id": "act-034",
+    "tipo": "correo",
+    "fecha": "2027-01-07",
+    "resumen": "Envié presentación de servicios.",
+    "oportunidadId": "opp-011",
+    "empresaId": "emp-023",
+    "contactoId": "con-028"
+  },
+  {
+    "id": "act-035",
+    "tipo": "llamada",
+    "fecha": "2027-01-06",
+    "resumen": "Llamada de descubrimiento: revisamos su producto y el equipo.",
+    "oportunidadId": "opp-001",
+    "empresaId": "emp-001",
+    "contactoId": "con-001"
+  },
+  {
+    "id": "act-036",
+    "tipo": "llamada",
+    "fecha": "2027-01-06",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-012",
+    "empresaId": "emp-024",
+    "contactoId": "con-029"
+  },
+  {
+    "id": "act-037",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-06",
+    "resumen": "Pidió reagendar la llamada para la próxima semana.",
+    "oportunidadId": "opp-029",
+    "empresaId": "emp-006",
+    "contactoId": "con-009"
+  },
+  {
+    "id": "act-038",
+    "tipo": "correo",
+    "fecha": "2027-01-05",
+    "resumen": "Correo de seguimiento sin respuesta.",
+    "oportunidadId": "opp-005",
+    "empresaId": "emp-010",
+    "contactoId": "con-013"
+  },
+  {
+    "id": "act-039",
+    "tipo": "correo",
+    "fecha": "2027-01-05",
+    "resumen": "Correo de seguimiento sin respuesta.",
+    "oportunidadId": "opp-001",
+    "empresaId": "emp-001",
+    "contactoId": "con-001"
+  },
+  {
+    "id": "act-040",
+    "tipo": "correo",
+    "fecha": "2027-01-04",
+    "resumen": "Envié presentación de servicios.",
+    "oportunidadId": "opp-001",
+    "empresaId": "emp-001",
+    "contactoId": "con-001"
+  },
+  {
+    "id": "act-041",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2027-01-03",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-023",
+    "empresaId": "emp-019",
+    "contactoId": "con-024"
+  },
+  {
+    "id": "act-042",
+    "tipo": "whatsapp",
+    "fecha": "2027-01-03",
+    "resumen": "Mensaje de seguimiento por WhatsApp.",
+    "oportunidadId": "opp-023",
+    "empresaId": "emp-019",
+    "contactoId": "con-024"
+  },
+  {
+    "id": "act-043",
+    "tipo": "nota",
+    "fecha": "2027-01-03",
+    "resumen": "Usan Next.js y Tailwind; sin diseñador en el equipo.",
+    "oportunidadId": "opp-002",
+    "empresaId": "emp-002",
+    "contactoId": "con-003"
+  },
+  {
+    "id": "act-044",
+    "tipo": "correo",
+    "fecha": "2027-01-02",
+    "resumen": "Confirmó recepción de la propuesta.",
+    "oportunidadId": "opp-001",
+    "empresaId": "emp-001",
+    "contactoId": "con-001"
+  },
+  {
+    "id": "act-045",
+    "tipo": "llamada",
+    "fecha": "2027-01-01",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-008",
+    "empresaId": "emp-016",
+    "contactoId": "con-019"
+  },
+  {
+    "id": "act-046",
+    "tipo": "llamada",
+    "fecha": "2027-01-01",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-022",
+    "empresaId": "emp-012",
+    "contactoId": "con-015"
+  },
+  {
+    "id": "act-047",
+    "tipo": "llamada",
+    "fecha": "2026-12-31",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-025",
+    "empresaId": "emp-029",
+    "contactoId": "con-034"
+  },
+  {
+    "id": "act-048",
+    "tipo": "llamada",
+    "fecha": "2026-12-30",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-003",
+    "empresaId": "emp-003",
+    "contactoId": "con-006"
+  },
+  {
+    "id": "act-049",
+    "tipo": "llamada",
+    "fecha": "2026-12-30",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-030",
+    "empresaId": "emp-011",
+    "contactoId": "con-014"
+  },
+  {
+    "id": "act-050",
+    "tipo": "whatsapp",
+    "fecha": "2026-12-29",
+    "resumen": "Pidió reagendar la llamada para la próxima semana.",
+    "oportunidadId": "opp-008",
+    "empresaId": "emp-016",
+    "contactoId": "con-019"
+  },
+  {
+    "id": "act-051",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-29",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-025",
+    "empresaId": "emp-029",
+    "contactoId": "con-034"
+  },
+  {
+    "id": "act-052",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-29",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-023",
+    "empresaId": "emp-019",
+    "contactoId": "con-024"
+  },
+  {
+    "id": "act-053",
+    "tipo": "llamada",
+    "fecha": "2026-12-28",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-014",
+    "empresaId": "emp-026",
+    "contactoId": "con-032"
+  },
+  {
+    "id": "act-054",
+    "tipo": "llamada",
+    "fecha": "2026-12-27",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-016",
+    "empresaId": "emp-031",
+    "contactoId": "con-035"
+  },
+  {
+    "id": "act-055",
+    "tipo": "llamada",
+    "fecha": "2026-12-27",
+    "resumen": "Llamada de descubrimiento: revisamos su producto y el equipo.",
+    "oportunidadId": "opp-016",
+    "empresaId": "emp-031",
+    "contactoId": "con-035"
+  },
+  {
+    "id": "act-056",
+    "tipo": "whatsapp",
+    "fecha": "2026-12-27",
+    "resumen": "Pidió reagendar la llamada para la próxima semana.",
+    "oportunidadId": "opp-024",
+    "empresaId": "emp-022",
+    "contactoId": "con-027"
+  },
+  {
+    "id": "act-057",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-26",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-003",
+    "empresaId": "emp-003",
+    "contactoId": "con-006"
+  },
+  {
+    "id": "act-058",
+    "tipo": "llamada",
+    "fecha": "2026-12-26",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-024",
+    "empresaId": "emp-022",
+    "contactoId": "con-027"
+  },
+  {
+    "id": "act-059",
+    "tipo": "correo",
+    "fecha": "2026-12-26",
+    "resumen": "Correo de seguimiento sin respuesta.",
+    "oportunidadId": "opp-029",
+    "empresaId": "emp-006",
+    "contactoId": "con-009"
+  },
+  {
+    "id": "act-060",
+    "tipo": "whatsapp",
+    "fecha": "2026-12-25",
+    "resumen": "Mensaje de seguimiento por WhatsApp.",
+    "oportunidadId": "opp-022",
+    "empresaId": "emp-012",
+    "contactoId": "con-015"
+  },
+  {
+    "id": "act-061",
+    "tipo": "nota",
+    "fecha": "2026-12-24",
+    "resumen": "Tienen 3 productos con UI distinta.",
+    "oportunidadId": "opp-025",
+    "empresaId": "emp-029",
+    "contactoId": "con-034"
+  },
+  {
+    "id": "act-062",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-21",
+    "resumen": "Primer mensaje por LinkedIn.",
+    "oportunidadId": "opp-005",
+    "empresaId": "emp-010",
+    "contactoId": "con-013"
+  },
+  {
+    "id": "act-063",
+    "tipo": "correo",
+    "fecha": "2026-12-21",
+    "resumen": "Confirmó recepción de la propuesta.",
+    "oportunidadId": "opp-029",
+    "empresaId": "emp-006",
+    "contactoId": "con-009"
+  },
+  {
+    "id": "act-064",
+    "tipo": "llamada",
+    "fecha": "2026-12-21",
+    "resumen": "Llamada de descubrimiento: revisamos su producto y el equipo.",
+    "oportunidadId": "opp-025",
+    "empresaId": "emp-029",
+    "contactoId": "con-034"
+  },
+  {
+    "id": "act-065",
+    "tipo": "nota",
+    "fecha": "2026-12-20",
+    "resumen": "Usan Next.js y Tailwind; sin diseñador en el equipo.",
+    "oportunidadId": "opp-022",
+    "empresaId": "emp-012",
+    "contactoId": "con-015"
+  },
+  {
+    "id": "act-066",
+    "tipo": "correo",
+    "fecha": "2026-12-19",
+    "resumen": "Envié propuesta en PDF.",
+    "oportunidadId": "opp-003",
+    "empresaId": "emp-003",
+    "contactoId": "con-006"
+  },
+  {
+    "id": "act-067",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-19",
+    "resumen": "Respondió interesado en una auditoría.",
+    "oportunidadId": "opp-025",
+    "empresaId": "emp-029",
+    "contactoId": "con-034"
+  },
+  {
+    "id": "act-068",
+    "tipo": "llamada",
+    "fecha": "2026-12-18",
+    "resumen": "Llamada de descubrimiento: revisamos su producto y el equipo.",
+    "oportunidadId": "opp-019",
+    "empresaId": "emp-038",
+    "contactoId": "con-044"
+  },
+  {
+    "id": "act-069",
+    "tipo": "llamada",
+    "fecha": "2026-12-18",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-019",
+    "empresaId": "emp-038",
+    "contactoId": "con-044"
+  },
+  {
+    "id": "act-070",
+    "tipo": "llamada",
+    "fecha": "2026-12-17",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-026",
+    "empresaId": "emp-008",
+    "contactoId": "con-012"
+  },
+  {
+    "id": "act-071",
+    "tipo": "whatsapp",
+    "fecha": "2026-12-17",
+    "resumen": "Mensaje de seguimiento por WhatsApp.",
+    "oportunidadId": "opp-006",
+    "empresaId": "emp-014",
+    "contactoId": "con-016"
+  },
+  {
+    "id": "act-072",
+    "tipo": "nota",
+    "fecha": "2026-12-15",
+    "resumen": "Deciden en enero después de su planeación anual.",
+    "oportunidadId": "opp-023",
+    "empresaId": "emp-019",
+    "contactoId": "con-024"
+  },
+  {
+    "id": "act-073",
+    "tipo": "whatsapp",
+    "fecha": "2026-12-15",
+    "resumen": "Mensaje de seguimiento por WhatsApp.",
+    "oportunidadId": "opp-026",
+    "empresaId": "emp-008",
+    "contactoId": "con-012"
+  },
+  {
+    "id": "act-074",
+    "tipo": "correo",
+    "fecha": "2026-12-14",
+    "resumen": "Correo de seguimiento sin respuesta.",
+    "oportunidadId": "opp-006",
+    "empresaId": "emp-014",
+    "contactoId": "con-016"
+  },
+  {
+    "id": "act-075",
+    "tipo": "correo",
+    "fecha": "2026-12-14",
+    "resumen": "Envié propuesta en PDF.",
+    "oportunidadId": "opp-010",
+    "empresaId": "emp-020",
+    "contactoId": "con-025"
+  },
+  {
+    "id": "act-076",
+    "tipo": "reunión",
+    "fecha": "2026-12-13",
+    "resumen": "Presentación de resultados de la auditoría.",
+    "oportunidadId": "opp-010",
+    "empresaId": "emp-020",
+    "contactoId": "con-025"
+  },
+  {
+    "id": "act-077",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-13",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-023",
+    "empresaId": "emp-019",
+    "contactoId": "con-024"
+  },
+  {
+    "id": "act-078",
+    "tipo": "reunión",
+    "fecha": "2026-12-12",
+    "resumen": "Presentación de resultados de la auditoría.",
+    "oportunidadId": "opp-022",
+    "empresaId": "emp-012",
+    "contactoId": "con-015"
+  },
+  {
+    "id": "act-079",
+    "tipo": "llamada",
+    "fecha": "2026-12-11",
+    "resumen": "Llamada breve para resolver dudas de la propuesta.",
+    "oportunidadId": "opp-015",
+    "empresaId": "emp-028",
+    "contactoId": "con-033"
+  },
+  {
+    "id": "act-080",
+    "tipo": "correo",
+    "fecha": "2026-12-10",
+    "resumen": "Envié propuesta en PDF.",
+    "oportunidadId": "opp-024",
+    "empresaId": "emp-022",
+    "contactoId": "con-027"
+  },
+  {
+    "id": "act-081",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-09",
+    "resumen": "Respondió interesado en una auditoría.",
+    "oportunidadId": "opp-024",
+    "empresaId": "emp-022",
+    "contactoId": "con-027"
+  },
+  {
+    "id": "act-082",
+    "tipo": "correo",
+    "fecha": "2026-12-08",
+    "resumen": "Confirmó recepción de la propuesta.",
+    "oportunidadId": "opp-004",
+    "empresaId": "emp-005",
+    "contactoId": "con-008"
+  },
+  {
+    "id": "act-083",
+    "tipo": "correo",
+    "fecha": "2026-12-08",
+    "resumen": "Envié presentación de servicios.",
+    "oportunidadId": "opp-024",
+    "empresaId": "emp-022",
+    "contactoId": "con-027"
+  },
+  {
+    "id": "act-084",
+    "tipo": "correo",
+    "fecha": "2026-12-07",
+    "resumen": "Confirmó recepción de la propuesta.",
+    "oportunidadId": "opp-002",
+    "empresaId": "emp-002",
+    "contactoId": "con-003"
+  },
+  {
+    "id": "act-085",
+    "tipo": "llamada",
+    "fecha": "2026-12-07",
+    "resumen": "Llamada de descubrimiento: revisamos su producto y el equipo.",
+    "oportunidadId": "opp-030",
+    "empresaId": "emp-011",
+    "contactoId": "con-014"
+  },
+  {
+    "id": "act-086",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-07",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-004",
+    "empresaId": "emp-005",
+    "contactoId": "con-008"
+  },
+  {
+    "id": "act-087",
+    "tipo": "reunión",
+    "fecha": "2026-12-06",
+    "resumen": "Reunión de arranque.",
+    "oportunidadId": "opp-007",
+    "empresaId": "emp-015",
+    "contactoId": "con-017"
+  },
+  {
+    "id": "act-088",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-06",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-013",
+    "empresaId": "emp-025",
+    "contactoId": "con-031"
+  },
+  {
+    "id": "act-089",
+    "tipo": "llamada",
+    "fecha": "2026-12-05",
+    "resumen": "Llamada de descubrimiento: revisamos su producto y el equipo.",
+    "oportunidadId": "opp-021",
+    "empresaId": "emp-007",
+    "contactoId": "con-011"
+  },
+  {
+    "id": "act-090",
+    "tipo": "whatsapp",
+    "fecha": "2026-12-04",
+    "resumen": "Envió capturas de su dashboard actual.",
+    "oportunidadId": "opp-004",
+    "empresaId": "emp-005",
+    "contactoId": "con-008"
+  },
+  {
+    "id": "act-091",
+    "tipo": "whatsapp",
+    "fecha": "2026-12-04",
+    "resumen": "Envió capturas de su dashboard actual.",
+    "oportunidadId": "opp-026",
+    "empresaId": "emp-008",
+    "contactoId": "con-012"
+  },
+  {
+    "id": "act-092",
+    "tipo": "whatsapp",
+    "fecha": "2026-12-04",
+    "resumen": "Envió capturas de su dashboard actual.",
+    "oportunidadId": "opp-027",
+    "empresaId": "emp-017",
+    "contactoId": "con-020"
+  },
+  {
+    "id": "act-093",
+    "tipo": "correo",
+    "fecha": "2026-12-03",
+    "resumen": "Confirmó recepción de la propuesta.",
+    "oportunidadId": "opp-009",
+    "empresaId": "emp-018",
+    "contactoId": "con-021"
+  },
+  {
+    "id": "act-094",
+    "tipo": "correo",
+    "fecha": "2026-12-02",
+    "resumen": "Correo de seguimiento sin respuesta.",
+    "oportunidadId": "opp-002",
+    "empresaId": "emp-002",
+    "contactoId": "con-003"
+  },
+  {
+    "id": "act-095",
+    "tipo": "llamada",
+    "fecha": "2026-12-02",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-013",
+    "empresaId": "emp-025",
+    "contactoId": "con-031"
+  },
+  {
+    "id": "act-096",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-02",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-021",
+    "empresaId": "emp-007",
+    "contactoId": "con-011"
+  },
+  {
+    "id": "act-097",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-12-01",
+    "resumen": "Conectamos en LinkedIn.",
+    "oportunidadId": "opp-021",
+    "empresaId": "emp-007",
+    "contactoId": "con-011"
+  },
+  {
+    "id": "act-098",
+    "tipo": "llamada",
+    "fecha": "2026-11-30",
+    "resumen": "Llamada de descubrimiento: revisamos su producto y el equipo.",
+    "oportunidadId": "opp-021",
+    "empresaId": "emp-007",
+    "contactoId": "con-011"
+  },
+  {
+    "id": "act-099",
+    "tipo": "correo",
+    "fecha": "2026-11-28",
+    "resumen": "Correo de seguimiento sin respuesta.",
+    "oportunidadId": "opp-030",
+    "empresaId": "emp-011",
+    "contactoId": "con-014"
+  },
+  {
+    "id": "act-100",
+    "tipo": "correo",
+    "fecha": "2026-11-27",
+    "resumen": "Envié presentación de servicios.",
+    "oportunidadId": "opp-007",
+    "empresaId": "emp-015",
+    "contactoId": "con-017"
+  },
+  {
+    "id": "act-101",
+    "tipo": "correo",
+    "fecha": "2026-11-27",
+    "resumen": "Envié presentación de servicios.",
+    "oportunidadId": "opp-013",
+    "empresaId": "emp-025",
+    "contactoId": "con-031"
+  },
+  {
+    "id": "act-102",
+    "tipo": "nota",
+    "fecha": "2026-11-26",
+    "resumen": "Deciden en enero después de su planeación anual.",
+    "oportunidadId": "opp-004",
+    "empresaId": "emp-005",
+    "contactoId": "con-008"
+  },
+  {
+    "id": "act-103",
+    "tipo": "correo",
+    "fecha": "2026-11-26",
+    "resumen": "Confirmó recepción de la propuesta.",
+    "oportunidadId": "opp-013",
+    "empresaId": "emp-025",
+    "contactoId": "con-031"
+  },
+  {
+    "id": "act-104",
+    "tipo": "correo",
+    "fecha": "2026-11-25",
+    "resumen": "Confirmó recepción de la propuesta.",
+    "oportunidadId": "opp-014",
+    "empresaId": "emp-026",
+    "contactoId": "con-032"
+  },
+  {
+    "id": "act-105",
+    "tipo": "nota",
+    "fecha": "2026-11-24",
+    "resumen": "Deciden en enero después de su planeación anual.",
+    "oportunidadId": "opp-009",
+    "empresaId": "emp-018",
+    "contactoId": "con-021"
+  },
+  {
+    "id": "act-106",
+    "tipo": "correo",
+    "fecha": "2026-11-24",
+    "resumen": "Confirmó recepción de la propuesta.",
+    "oportunidadId": "opp-027",
+    "empresaId": "emp-017",
+    "contactoId": "con-020"
+  },
+  {
+    "id": "act-107",
+    "tipo": "llamada",
+    "fecha": "2026-11-23",
+    "resumen": "Hablamos de tiempos y presupuesto.",
+    "oportunidadId": "opp-006",
+    "empresaId": "emp-014",
+    "contactoId": "con-016"
+  },
+  {
+    "id": "act-108",
+    "tipo": "whatsapp",
+    "fecha": "2026-11-21",
+    "resumen": "Envió capturas de su dashboard actual.",
+    "oportunidadId": "opp-030",
+    "empresaId": "emp-011",
+    "contactoId": "con-014"
+  },
+  {
+    "id": "act-109",
+    "tipo": "correo",
+    "fecha": "2026-11-19",
+    "resumen": "Envié presentación de servicios.",
+    "oportunidadId": "opp-027",
+    "empresaId": "emp-017",
+    "contactoId": "con-020"
+  },
+  {
+    "id": "act-110",
+    "tipo": "reunión",
+    "fecha": "2026-11-18",
+    "resumen": "Reunión de arranque.",
+    "oportunidadId": "opp-028",
+    "empresaId": "emp-036",
+    "contactoId": "con-042"
+  },
+  {
+    "id": "act-111",
+    "tipo": "correo",
+    "fecha": "2026-11-18",
+    "resumen": "Envié presentación de servicios.",
+    "oportunidadId": "opp-027",
+    "empresaId": "emp-017",
+    "contactoId": "con-020"
+  },
+  {
+    "id": "act-112",
+    "tipo": "whatsapp",
+    "fecha": "2026-11-17",
+    "resumen": "Mensaje de seguimiento por WhatsApp.",
+    "oportunidadId": "opp-004",
+    "empresaId": "emp-005",
+    "contactoId": "con-008"
+  },
+  {
+    "id": "act-113",
+    "tipo": "correo",
+    "fecha": "2026-11-17",
+    "resumen": "Envié propuesta en PDF.",
+    "oportunidadId": "opp-028",
+    "empresaId": "emp-036",
+    "contactoId": "con-042"
+  },
+  {
+    "id": "act-114",
+    "tipo": "nota",
+    "fecha": "2026-11-17",
+    "resumen": "Tienen 3 productos con UI distinta.",
+    "oportunidadId": "opp-027",
+    "empresaId": "emp-017",
+    "contactoId": "con-020"
+  },
+  {
+    "id": "act-115",
+    "tipo": "reunión",
+    "fecha": "2026-11-16",
+    "resumen": "Reunión de arranque.",
+    "oportunidadId": "opp-030",
+    "empresaId": "emp-011",
+    "contactoId": "con-014"
+  },
+  {
+    "id": "act-116",
+    "tipo": "correo",
+    "fecha": "2026-11-14",
+    "resumen": "Confirmó recepción de la propuesta.",
+    "oportunidadId": "opp-014",
+    "empresaId": "emp-026",
+    "contactoId": "con-032"
+  },
+  {
+    "id": "act-117",
+    "tipo": "whatsapp",
+    "fecha": "2026-11-13",
+    "resumen": "Envió capturas de su dashboard actual.",
+    "oportunidadId": "opp-021",
+    "empresaId": "emp-007",
+    "contactoId": "con-011"
+  },
+  {
+    "id": "act-118",
+    "tipo": "nota",
+    "fecha": "2026-11-13",
+    "resumen": "Tienen 3 productos con UI distinta.",
+    "oportunidadId": "opp-021",
+    "empresaId": "emp-007",
+    "contactoId": "con-011"
+  },
+  {
+    "id": "act-119",
+    "tipo": "whatsapp",
+    "fecha": "2026-11-10",
+    "resumen": "Mensaje de seguimiento por WhatsApp.",
+    "oportunidadId": "opp-028",
+    "empresaId": "emp-036",
+    "contactoId": "con-042"
+  },
+  {
+    "id": "act-120",
+    "tipo": "mensaje de linkedin",
+    "fecha": "2026-11-09",
+    "resumen": "Respondió interesado en una auditoría.",
+    "oportunidadId": "opp-021",
+    "empresaId": "emp-007",
+    "contactoId": "con-011"
+  }
+]

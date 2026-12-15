@@ -1,0 +1,1036 @@
+[
+  {
+    "id": "opp-001",
+    "empresaId": "emp-001",
+    "contactoId": "con-001",
+    "nombre": "Design system · Nova Logística",
+    "servicio": "Design system",
+    "valor": 120000,
+    "probabilidad": 60,
+    "etapa": "Propuesta enviada",
+    "estado": "Abierta",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2027-01-02"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2027-01-08"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2027-01-09"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2027-01-12"
+      },
+      {
+        "etapa": "Propuesta enviada",
+        "desde": "2027-01-14"
+      }
+    ],
+    "fechaCreacion": "2027-01-02",
+    "fechaCierreEstimada": "2027-03-02",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": {
+      "enlace": "https://docs.ejemplo.com/propuesta-novalogistica",
+      "fechaEnvio": "2027-01-14",
+      "monto": 26000
+    },
+    "ultimaActividad": "2027-01-14"
+  },
+  {
+    "id": "opp-002",
+    "empresaId": "emp-002",
+    "contactoId": "con-003",
+    "nombre": "Design system · Clínica Vértice",
+    "servicio": "Design system",
+    "valor": 125000,
+    "probabilidad": 20,
+    "etapa": "Conversación",
+    "estado": "Abierta",
+    "fuente": "Alianza",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-30"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-07"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-12-24"
+      }
+    ],
+    "fechaCreacion": "2026-11-30",
+    "fechaCierreEstimada": "2027-02-05",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-14"
+  },
+  {
+    "id": "opp-003",
+    "empresaId": "emp-003",
+    "contactoId": "con-006",
+    "nombre": "Auditoría · Pago Claro",
+    "servicio": "Auditoría",
+    "valor": 29000,
+    "probabilidad": 40,
+    "etapa": "Diagnóstico",
+    "estado": "Abierta",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-12-03"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-21"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-12-26"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2027-01-09"
+      }
+    ],
+    "fechaCreacion": "2026-12-03",
+    "fechaCierreEstimada": "2027-01-30",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-14"
+  },
+  {
+    "id": "opp-004",
+    "empresaId": "emp-005",
+    "contactoId": "con-008",
+    "nombre": "Rediseño de producto · Aula Norte",
+    "servicio": "Rediseño de producto",
+    "valor": 85000,
+    "probabilidad": 80,
+    "etapa": "Negociación",
+    "estado": "Abierta",
+    "fuente": "Contenido en LinkedIn",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-17"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-05"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-12-08"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2026-12-22"
+      },
+      {
+        "etapa": "Propuesta enviada",
+        "desde": "2026-12-30"
+      },
+      {
+        "etapa": "Negociación",
+        "desde": "2027-01-05"
+      }
+    ],
+    "fechaCreacion": "2026-11-17",
+    "fechaCierreEstimada": "2027-01-30",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": {
+      "enlace": "https://docs.ejemplo.com/propuesta-aulanorte",
+      "fechaEnvio": "2026-12-30",
+      "monto": 85000
+    },
+    "ultimaActividad": "2027-01-09"
+  },
+  {
+    "id": "opp-005",
+    "empresaId": "emp-010",
+    "contactoId": "con-013",
+    "nombre": "Design system · Cimiento Digital",
+    "servicio": "Design system",
+    "valor": 128000,
+    "probabilidad": 10,
+    "etapa": "Contactado",
+    "estado": "Abierta",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-12-16"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-17"
+      }
+    ],
+    "fechaCreacion": "2026-12-16",
+    "fechaCierreEstimada": "2027-02-03",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-14"
+  },
+  {
+    "id": "opp-006",
+    "empresaId": "emp-014",
+    "contactoId": "con-016",
+    "nombre": "Auditoría · Kinetia",
+    "servicio": "Auditoría",
+    "valor": 17000,
+    "probabilidad": 10,
+    "etapa": "Contactado",
+    "estado": "Abierta",
+    "fuente": "Sitio web",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-07"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2027-01-10"
+      }
+    ],
+    "fechaCreacion": "2026-11-07",
+    "fechaCierreEstimada": "2027-02-26",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-09"
+  },
+  {
+    "id": "opp-007",
+    "empresaId": "emp-015",
+    "contactoId": "con-017",
+    "nombre": "Design system · Puerto Ágil",
+    "servicio": "Design system",
+    "valor": 179000,
+    "probabilidad": 10,
+    "etapa": "Contactado",
+    "estado": "Abierta",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-23"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2027-01-05"
+      }
+    ],
+    "fechaCreacion": "2026-11-23",
+    "fechaCierreEstimada": "2027-02-23",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-10"
+  },
+  {
+    "id": "opp-008",
+    "empresaId": "emp-016",
+    "contactoId": "con-019",
+    "nombre": "Rediseño de producto · Saber Más",
+    "servicio": "Rediseño de producto",
+    "valor": 121000,
+    "probabilidad": 10,
+    "etapa": "Contactado",
+    "estado": "Abierta",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-16"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-11-27"
+      }
+    ],
+    "fechaCreacion": "2026-11-16",
+    "fechaCierreEstimada": "2027-02-28",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-11"
+  },
+  {
+    "id": "opp-009",
+    "empresaId": "emp-018",
+    "contactoId": "con-021",
+    "nombre": "Design system · Nodo Rural",
+    "servicio": "Design system",
+    "valor": 137000,
+    "probabilidad": 10,
+    "etapa": "Contactado",
+    "estado": "Abierta",
+    "fuente": "Alianza",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-23"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-14"
+      }
+    ],
+    "fechaCreacion": "2026-11-23",
+    "fechaCierreEstimada": "2027-03-07",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2026-12-03"
+  },
+  {
+    "id": "opp-010",
+    "empresaId": "emp-020",
+    "contactoId": "con-025",
+    "nombre": "Mantenimiento · Clave Fiscal",
+    "servicio": "Mantenimiento",
+    "valor": 29000,
+    "probabilidad": 40,
+    "etapa": "Diagnóstico",
+    "estado": "Abierta",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-12-07"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-28"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2027-01-06"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2027-01-10"
+      }
+    ],
+    "fechaCreacion": "2026-12-07",
+    "fechaCierreEstimada": "2027-02-03",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-14"
+  },
+  {
+    "id": "opp-011",
+    "empresaId": "emp-023",
+    "contactoId": "con-028",
+    "nombre": "Mantenimiento · Cobalto Envíos",
+    "servicio": "Mantenimiento",
+    "valor": 39000,
+    "probabilidad": 5,
+    "etapa": "Por contactar",
+    "estado": "Abierta",
+    "fuente": "Contenido en LinkedIn",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2027-01-06"
+      }
+    ],
+    "fechaCreacion": "2027-01-06",
+    "fechaCierreEstimada": "2027-02-04",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-14"
+  },
+  {
+    "id": "opp-012",
+    "empresaId": "emp-024",
+    "contactoId": "con-029",
+    "nombre": "Auditoría · Monte Capital",
+    "servicio": "Auditoría",
+    "valor": 25000,
+    "probabilidad": 10,
+    "etapa": "Contactado",
+    "estado": "Abierta",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-12-27"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-30"
+      }
+    ],
+    "fechaCreacion": "2026-12-27",
+    "fechaCierreEstimada": "2027-01-26",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-15"
+  },
+  {
+    "id": "opp-013",
+    "empresaId": "emp-025",
+    "contactoId": "con-031",
+    "nombre": "Auditoría · Pixel Aula",
+    "servicio": "Auditoría",
+    "valor": 21000,
+    "probabilidad": 10,
+    "etapa": "Contactado",
+    "estado": "Abierta",
+    "fuente": "Plataforma",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-26"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-23"
+      }
+    ],
+    "fechaCreacion": "2026-11-26",
+    "fechaCierreEstimada": "2027-03-13",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-12"
+  },
+  {
+    "id": "opp-014",
+    "empresaId": "emp-026",
+    "contactoId": "con-032",
+    "nombre": "Rediseño de producto · Sendero Viajes",
+    "servicio": "Rediseño de producto",
+    "valor": 111000,
+    "probabilidad": 20,
+    "etapa": "Conversación",
+    "estado": "Abierta",
+    "fuente": "Referido",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-14"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-11-28"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-12-12"
+      }
+    ],
+    "fechaCreacion": "2026-11-14",
+    "fechaCierreEstimada": "2027-02-24",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-15"
+  },
+  {
+    "id": "opp-015",
+    "empresaId": "emp-028",
+    "contactoId": "con-033",
+    "nombre": "Rediseño de producto · Quanta Ops",
+    "servicio": "Rediseño de producto",
+    "valor": 122000,
+    "probabilidad": 10,
+    "etapa": "Contactado",
+    "estado": "Abierta",
+    "fuente": "Contenido en LinkedIn",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-09"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-13"
+      }
+    ],
+    "fechaCreacion": "2026-11-09",
+    "fechaCierreEstimada": "2027-02-14",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-15"
+  },
+  {
+    "id": "opp-016",
+    "empresaId": "emp-031",
+    "contactoId": "con-035",
+    "nombre": "Design system · Ceiba Finanzas",
+    "servicio": "Design system",
+    "valor": 130000,
+    "probabilidad": 10,
+    "etapa": "Contactado",
+    "estado": "Abierta",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2027-01-02"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2027-01-07"
+      }
+    ],
+    "fechaCreacion": "2027-01-02",
+    "fechaCierreEstimada": "2027-03-13",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2026-12-27"
+  },
+  {
+    "id": "opp-017",
+    "empresaId": "emp-032",
+    "contactoId": "con-037",
+    "nombre": "Rediseño de producto · Mapa Escolar",
+    "servicio": "Rediseño de producto",
+    "valor": 103000,
+    "probabilidad": 5,
+    "etapa": "Por contactar",
+    "estado": "Abierta",
+    "fuente": "Referido",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2027-01-11"
+      }
+    ],
+    "fechaCreacion": "2027-01-11",
+    "fechaCierreEstimada": "2027-03-13",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-15"
+  },
+  {
+    "id": "opp-018",
+    "empresaId": "emp-037",
+    "contactoId": "con-043",
+    "nombre": "Design system · Ola Market",
+    "servicio": "Design system",
+    "valor": 177000,
+    "probabilidad": 5,
+    "etapa": "Por contactar",
+    "estado": "Abierta",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2027-01-08"
+      }
+    ],
+    "fechaCreacion": "2027-01-08",
+    "fechaCierreEstimada": "2027-02-14",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-14"
+  },
+  {
+    "id": "opp-019",
+    "empresaId": "emp-038",
+    "contactoId": "con-044",
+    "nombre": "Rediseño de producto · Pulso Fitness",
+    "servicio": "Rediseño de producto",
+    "valor": 121000,
+    "probabilidad": 10,
+    "etapa": "Contactado",
+    "estado": "Abierta",
+    "fuente": "Contenido en LinkedIn",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2027-01-08"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2027-01-15"
+      }
+    ],
+    "fechaCreacion": "2027-01-08",
+    "fechaCierreEstimada": "2027-03-02",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2026-12-18"
+  },
+  {
+    "id": "opp-020",
+    "empresaId": "emp-040",
+    "contactoId": "con-045",
+    "nombre": "Auditoría · Cauce Educativo",
+    "servicio": "Auditoría",
+    "valor": 25000,
+    "probabilidad": 5,
+    "etapa": "Por contactar",
+    "estado": "Abierta",
+    "fuente": "Plataforma",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2027-01-06"
+      }
+    ],
+    "fechaCreacion": "2027-01-06",
+    "fechaCierreEstimada": "2027-02-19",
+    "fechaCierre": null,
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-13"
+  },
+  {
+    "id": "opp-021",
+    "empresaId": "emp-007",
+    "contactoId": "con-011",
+    "nombre": "Rediseño de producto · Brisa Pagos",
+    "servicio": "Rediseño de producto",
+    "valor": 95000,
+    "probabilidad": 100,
+    "etapa": "Ganada",
+    "estado": "Ganada",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-07"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-11-17"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-11-23"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2026-11-26"
+      },
+      {
+        "etapa": "Propuesta enviada",
+        "desde": "2026-12-01"
+      },
+      {
+        "etapa": "Negociación",
+        "desde": "2026-12-02"
+      }
+    ],
+    "fechaCreacion": "2026-11-07",
+    "fechaCierreEstimada": null,
+    "fechaCierre": "2026-12-05",
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": {
+      "enlace": "https://docs.ejemplo.com/propuesta-brisapagos",
+      "fechaEnvio": "2026-12-01",
+      "monto": 95000
+    },
+    "ultimaActividad": "2026-12-05"
+  },
+  {
+    "id": "opp-022",
+    "empresaId": "emp-012",
+    "contactoId": "con-015",
+    "nombre": "Design system · Faro Seguros",
+    "servicio": "Design system",
+    "valor": 111000,
+    "probabilidad": 100,
+    "etapa": "Ganada",
+    "estado": "Ganada",
+    "fuente": "Referido",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-12-07"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-10"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-12-15"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2026-12-22"
+      },
+      {
+        "etapa": "Propuesta enviada",
+        "desde": "2026-12-23"
+      },
+      {
+        "etapa": "Negociación",
+        "desde": "2026-12-29"
+      }
+    ],
+    "fechaCreacion": "2026-12-07",
+    "fechaCierreEstimada": null,
+    "fechaCierre": "2027-01-11",
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": {
+      "enlace": "https://docs.ejemplo.com/propuesta-faroseguros",
+      "fechaEnvio": "2026-12-23",
+      "monto": 111000
+    },
+    "ultimaActividad": "2027-01-01"
+  },
+  {
+    "id": "opp-023",
+    "empresaId": "emp-019",
+    "contactoId": "con-024",
+    "nombre": "Auditoría · Tándem RH",
+    "servicio": "Auditoría",
+    "valor": 20000,
+    "probabilidad": 100,
+    "etapa": "Ganada",
+    "estado": "Ganada",
+    "fuente": "Referido",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-12-13"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-15"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-12-18"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2026-12-24"
+      },
+      {
+        "etapa": "Propuesta enviada",
+        "desde": "2026-12-25"
+      },
+      {
+        "etapa": "Negociación",
+        "desde": "2027-01-04"
+      }
+    ],
+    "fechaCreacion": "2026-12-13",
+    "fechaCierreEstimada": null,
+    "fechaCierre": "2027-01-08",
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": {
+      "enlace": "https://docs.ejemplo.com/propuesta-tandemrh",
+      "fechaEnvio": "2026-12-25",
+      "monto": 20000
+    },
+    "ultimaActividad": "2027-01-03"
+  },
+  {
+    "id": "opp-024",
+    "empresaId": "emp-022",
+    "contactoId": "con-027",
+    "nombre": "Design system · Raíz Escolar",
+    "servicio": "Design system",
+    "valor": 134000,
+    "probabilidad": 100,
+    "etapa": "Ganada",
+    "estado": "Ganada",
+    "fuente": "Referido",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-12-07"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-14"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-12-15"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2026-12-20"
+      },
+      {
+        "etapa": "Propuesta enviada",
+        "desde": "2026-12-26"
+      },
+      {
+        "etapa": "Negociación",
+        "desde": "2026-12-27"
+      }
+    ],
+    "fechaCreacion": "2026-12-07",
+    "fechaCierreEstimada": null,
+    "fechaCierre": "2026-12-28",
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": {
+      "enlace": "https://docs.ejemplo.com/propuesta-raizescolar",
+      "fechaEnvio": "2026-12-26",
+      "monto": 134000
+    },
+    "ultimaActividad": "2026-12-27"
+  },
+  {
+    "id": "opp-025",
+    "empresaId": "emp-029",
+    "contactoId": "con-034",
+    "nombre": "Auditoría · Vital Lab",
+    "servicio": "Auditoría",
+    "valor": 17000,
+    "probabilidad": 100,
+    "etapa": "Ganada",
+    "estado": "Ganada",
+    "fuente": "Alianza",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-12-18"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-20"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-12-21"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2026-12-25"
+      },
+      {
+        "etapa": "Propuesta enviada",
+        "desde": "2026-12-30"
+      },
+      {
+        "etapa": "Negociación",
+        "desde": "2027-01-01"
+      }
+    ],
+    "fechaCreacion": "2026-12-18",
+    "fechaCierreEstimada": null,
+    "fechaCierre": "2027-01-03",
+    "motivoPerdida": null,
+    "responsable": "Fran",
+    "propuesta": {
+      "enlace": "https://docs.ejemplo.com/propuesta-vitallab",
+      "fechaEnvio": "2026-12-30",
+      "monto": 17000
+    },
+    "ultimaActividad": "2026-12-31"
+  },
+  {
+    "id": "opp-026",
+    "empresaId": "emp-008",
+    "contactoId": "con-012",
+    "nombre": "Design system · Kora Retail",
+    "servicio": "Design system",
+    "valor": 119000,
+    "probabilidad": 0,
+    "etapa": "Perdida",
+    "estado": "Perdida",
+    "fuente": "Contenido en LinkedIn",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-24"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-15"
+      }
+    ],
+    "fechaCreacion": "2026-11-24",
+    "fechaCierreEstimada": null,
+    "fechaCierre": "2026-12-31",
+    "motivoPerdida": "Sin respuesta",
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2026-12-17"
+  },
+  {
+    "id": "opp-027",
+    "empresaId": "emp-017",
+    "contactoId": "con-020",
+    "nombre": "Rediseño de producto · Vela Crédito",
+    "servicio": "Rediseño de producto",
+    "valor": 119000,
+    "probabilidad": 0,
+    "etapa": "Perdida",
+    "estado": "Perdida",
+    "fuente": "Contenido en LinkedIn",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-12"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-06"
+      }
+    ],
+    "fechaCreacion": "2026-11-12",
+    "fechaCierreEstimada": null,
+    "fechaCierre": "2026-12-28",
+    "motivoPerdida": "Sin respuesta",
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2026-12-04"
+  },
+  {
+    "id": "opp-028",
+    "empresaId": "emp-036",
+    "contactoId": "con-042",
+    "nombre": "Auditoría · Trazo Legal",
+    "servicio": "Auditoría",
+    "valor": 28000,
+    "probabilidad": 0,
+    "etapa": "Perdida",
+    "estado": "Perdida",
+    "fuente": "Contenido en LinkedIn",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-10-24"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-11-18"
+      }
+    ],
+    "fechaCreacion": "2026-10-24",
+    "fechaCierreEstimada": null,
+    "fechaCierre": "2026-11-25",
+    "motivoPerdida": "Sin respuesta",
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2026-11-18"
+  },
+  {
+    "id": "opp-029",
+    "empresaId": "emp-006",
+    "contactoId": "con-009",
+    "nombre": "Design system · Orbe Salud",
+    "servicio": "Design system",
+    "valor": 134000,
+    "probabilidad": 0,
+    "etapa": "Perdida",
+    "estado": "Perdida",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-12-21"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-12-24"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-12-27"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2027-01-04"
+      }
+    ],
+    "fechaCreacion": "2026-12-21",
+    "fechaCierreEstimada": null,
+    "fechaCierre": "2027-01-06",
+    "motivoPerdida": "Lo hará internamente",
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2027-01-06"
+  },
+  {
+    "id": "opp-030",
+    "empresaId": "emp-011",
+    "contactoId": "con-014",
+    "nombre": "Auditoría · Lumen Analytics",
+    "servicio": "Auditoría",
+    "valor": 27000,
+    "probabilidad": 0,
+    "etapa": "Perdida",
+    "estado": "Perdida",
+    "fuente": "Contacto directo",
+    "historialEtapas": [
+      {
+        "etapa": "Por contactar",
+        "desde": "2026-11-14"
+      },
+      {
+        "etapa": "Contactado",
+        "desde": "2026-11-15"
+      },
+      {
+        "etapa": "Conversación",
+        "desde": "2026-12-13"
+      },
+      {
+        "etapa": "Diagnóstico",
+        "desde": "2026-12-23"
+      },
+      {
+        "etapa": "Propuesta enviada",
+        "desde": "2026-12-28"
+      }
+    ],
+    "fechaCreacion": "2026-11-14",
+    "fechaCierreEstimada": null,
+    "fechaCierre": "2027-01-11",
+    "motivoPerdida": "Eligió a otro proveedor",
+    "responsable": "Fran",
+    "propuesta": null,
+    "ultimaActividad": "2026-12-30"
+  }
+]

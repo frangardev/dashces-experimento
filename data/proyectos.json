@@ -1,0 +1,74 @@
+[
+  {
+    "id": "pro-001",
+    "nombre": "Rediseño de producto · Brisa Pagos",
+    "empresaId": "emp-007",
+    "oportunidadId": "opp-021",
+    "valor": 95000,
+    "etapa": "Arranque",
+    "fechaInicio": "2026-12-05",
+    "fechaEntrega": "2027-02-23",
+    "avance": 10,
+    "responsable": "Fran"
+  },
+  {
+    "id": "pro-002",
+    "nombre": "Design system · Faro Seguros",
+    "empresaId": "emp-012",
+    "oportunidadId": "opp-022",
+    "valor": 111000,
+    "etapa": "En curso",
+    "fechaInicio": "2027-01-11",
+    "fechaEntrega": "2027-02-04",
+    "avance": 60,
+    "responsable": "Fran"
+  },
+  {
+    "id": "pro-003",
+    "nombre": "Auditoría · Tándem RH",
+    "empresaId": "emp-019",
+    "oportunidadId": "opp-023",
+    "valor": 20000,
+    "etapa": "En curso",
+    "fechaInicio": "2027-01-08",
+    "fechaEntrega": "2027-01-12",
+    "avance": 80,
+    "responsable": "Fran"
+  },
+  {
+    "id": "pro-004",
+    "nombre": "Design system · Raíz Escolar",
+    "empresaId": "emp-022",
+    "oportunidadId": "opp-024",
+    "valor": 134000,
+    "etapa": "Revisión",
+    "fechaInicio": "2026-12-28",
+    "fechaEntrega": "2027-01-20",
+    "avance": 90,
+    "responsable": "Fran"
+  },
+  {
+    "id": "pro-005",
+    "nombre": "Auditoría · Vital Lab",
+    "empresaId": "emp-029",
+    "oportunidadId": "opp-025",
+    "valor": 17000,
+    "etapa": "Entregado",
+    "fechaInicio": "2027-01-03",
+    "fechaEntrega": "2027-01-09",
+    "avance": 100,
+    "responsable": "Fran"
+  },
+  {
+    "id": "pro-006",
+    "nombre": "Mantenimiento mensual · Brisa Pagos",
+    "empresaId": "emp-007",
+    "oportunidadId": null,
+    "valor": 25000,
+    "etapa": "Arranque",
+    "fechaInicio": "2026-10-12",
+    "fechaEntrega": "2027-02-24",
+    "avance": 10,
+    "responsable": "Fran"
+  }
+]
