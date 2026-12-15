@@ -77,7 +77,9 @@ Decisiones tomadas al preparar el repositorio (15 de diciembre de 2026) que pued
 - **Banderas de Claude Code** (revisadas con `claude --help` 2.1.347 y la [referencia de la CLI](https://code.claude.com/docs/en/cli-reference)):
   - `-p --output-format json --model <modelo> --setting-sources project --strict-mcp-config --permission-mode acceptEdits --no-session-persistence`, más `--mcp-config .mcp.json` solo en C.
   - `--allowedTools "Bash(npm *)" "Bash(git *)" "PowerShell(npm *)" "PowerShell(git *)" Skill "mcp__dashces__*"`: la misma lista en las tres versiones (en A y B no hay skill ni MCP que usar). `acceptEdits` solo aprueba ediciones dentro de la carpeta de la corrida; en modo `-p`, lo que pediría permiso y no está en la lista se niega.
-  - Variable de entorno `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
+  - Variables de entorno `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` y `MCP_TIMEOUT=120000`. En la serie de prueba (`c-99`), con el tiempo de espera por defecto de 30 s el MCP empezó como `failed` y Claude lo tuvo que reconectar.
+  - Los comandos que no son npm ni git (`node -e`, `sed`, `grep` por Bash) se niegan; Claude sigue con las herramientas de lectura. Se cuentan por página en `metricas.json` (`permisosNegados`). En `c-99` fueron de 2 a 8 por página.
+  - Las skills que trae Claude Code (`dataviz`, `code-review`, `run`…) están disponibles en las tres versiones; las skills sincronizadas de `~/.claude/skills/synced` no se cargaron con `--setting-sources project`.
   - El prompt se pasa por la entrada estándar.
   - La documentación no aclara si `--setting-sources project` excluye `~/.claude/CLAUDE.md` y `~/.claude/skills/`, por eso `correr-serie.mjs` se detiene si los encuentra, y la verificación de aislamiento guarda también el evento `system/init` (`aislamiento-init.json`).
 - **Nombres.** La serie `<versión>-<n>` usa la letra de la versión: `a-1`, `b-2`, `c-1`. Su carpeta de corrida es `../corridas/<versión>-<n>`, su rama `run/<versión>-<n>` y sus resultados `resultados/<versión>-<n>/`.

@@ -82,28 +82,6 @@ const desactivaciones = [...fuente.values()].reduce(
   0,
 );
 
-// ── 2. Uso del sistema: importaciones de @dashces/ui ──────────────────────────────────────────────
-console.log('▸ Uso de @dashces/ui');
-const RE_IMPORT_DS = /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]@dashces\/ui['"]/g;
-const usosDS = {};
-const archivosQueImportanDS = new Set();
-for (const [archivo, codigo] of fuente) {
-  for (const m of codigo.matchAll(RE_IMPORT_DS)) {
-    archivosQueImportanDS.add(relativa(dir, archivo));
-    for (const parte of m[1].split(',')) {
-      const limpia = parte.trim().replace(/^type\s+/, '');
-      if (!limpia) continue;
-      const [original, alias] = limpia.split(/\s+as\s+/).map((s) => s.trim());
-      const local = alias ?? original;
-      if (!/^[A-Z]/.test(original)) continue;
-      const usos = (codigo.match(new RegExp(`<${local}[\\s/>.]`, 'g')) ?? []).length;
-      usosDS[original] = (usosDS[original] ?? 0) + usos;
-    }
-  }
-}
-
-// ── 3. Componentes propios ───────────────────────────────────────────────────────────────────────
-console.log('▸ Componentes propios');
 // Componentes del sistema: exportaciones en mayúscula de @dashces/ui (de la corrida o, si no está, de main).
 function componentesDelSistema() {
   for (const base of [dir, EXPERIMENTO]) {
@@ -124,6 +102,30 @@ function componentesDelSistema() {
   return [];
 }
 const COMPONENTES_DS = componentesDelSistema();
+
+// ── 2. Uso del sistema: importaciones de @dashces/ui ──────────────────────────────────────────────
+console.log('▸ Uso de @dashces/ui');
+const RE_IMPORT_DS = /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]@dashces\/ui['"]/g;
+const usosDS = {};
+const archivosQueImportanDS = new Set();
+for (const [archivo, codigo] of fuente) {
+  for (const m of codigo.matchAll(RE_IMPORT_DS)) {
+    archivosQueImportanDS.add(relativa(dir, archivo));
+    for (const parte of m[1].split(',')) {
+      const limpia = parte.trim().replace(/^type\s+/, '');
+      if (!limpia) continue;
+      const [original, alias] = limpia.split(/\s+as\s+/).map((s) => s.trim());
+      const local = alias ?? original;
+      if (!/^[A-Z]/.test(original)) continue;
+      if (COMPONENTES_DS.length && !COMPONENTES_DS.includes(original)) continue; // tipos y utilidades
+      const usos = (codigo.match(new RegExp(`<${local}[\\s/>.]`, 'g')) ?? []).length;
+      usosDS[original] = (usosDS[original] ?? 0) + usos;
+    }
+  }
+}
+
+// ── 3. Componentes propios ───────────────────────────────────────────────────────────────────────
+console.log('▸ Componentes propios');
 
 // Palabras que delatan que un componente propio hace lo mismo que uno del sistema (heurística: revisar a mano).
 const SINONIMOS = {
@@ -149,14 +151,14 @@ const SINONIMOS = {
   Select: ['select', 'selector', 'dropdown'],
   Sidebar: ['sidebar', 'menulateral', 'navegacion', 'nav'],
   SignalBadge: ['signal', 'senal'],
-  StageStepper: ['stepper', 'pasos'],
-  StatCard: ['statcard', 'stat', 'metric', 'metrica', 'kpi', 'indicador'],
-  StatusLabel: ['status', 'estado', 'badge', 'etiqueta', 'pill', 'chip'],
+  StageStepper: ['stepper', 'pasos', 'indicadoretapas', 'progresoetapas'],
+  StatCard: ['statcard', 'stat', 'kpi', 'metriccard', 'tarjetametrica'],
+  StatusLabel: ['status', 'badge', 'etiquetaestado', 'pill', 'chip'],
   TaskCheck: ['taskcheck'],
-  TaskRow: ['taskrow', 'tarea'],
+  TaskRow: ['taskrow', 'filatarea', 'tarearow'],
   Textarea: ['textarea', 'areatexto'],
   TextureDefs: ['texture', 'textura'],
-  Timeline: ['timeline', 'historial', 'cronologia', 'actividad'],
+  Timeline: ['timeline', 'historial', 'cronologia'],
   Toast: ['toast', 'aviso', 'notificacion'],
 };
 const normalizar = (s) =>
@@ -283,6 +285,7 @@ const costoPorPagina = paginas.map((p) => {
     costoUsd: s.total_cost_usd ?? null,
     duracionMs: s.duration_ms ?? null,
     turnos: s.num_turns ?? null,
+    permisosNegados: (s.permission_denials ?? []).length,
     tokensEntrada: u.input_tokens ?? null,
     tokensSalida: u.output_tokens ?? null,
     tokensCacheEscritura: u.cache_creation_input_tokens ?? null,
@@ -362,6 +365,7 @@ const metricas = {
     costoUsd: sumar('costoUsd'),
     duracionMs: sumar('duracionMs'),
     turnos: sumar('turnos'),
+    permisosNegados: sumar('permisosNegados'),
     tokensEntrada: sumar('tokensEntrada'),
     tokensSalida: sumar('tokensSalida'),
     tokensCacheEscritura: sumar('tokensCacheEscritura'),

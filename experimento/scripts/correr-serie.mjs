@@ -83,7 +83,9 @@ function banderasClaude(formato) {
   ];
 }
 
-const ENTORNO_CLAUDE = { CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' };
+// MCP_TIMEOUT: el MCP de Chromatic puede tardar en arrancar; con el valor por defecto (30 s) la sesión
+// empezaba con el servidor "failed" (serie de prueba c-99).
+const ENTORNO_CLAUDE = { CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1', MCP_TIMEOUT: '120000' };
 
 function claude(prompt, formato) {
   // El prompt va por stdin para no depender de cómo se escapan los argumentos en Windows.
