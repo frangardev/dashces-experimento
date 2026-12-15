@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dashces": {
+      "type": "http",
+      "url": "https://main--6b1d6a55b8c116bd1e6df473.chromatic.com/mcp"
+    }
+  }
+}
