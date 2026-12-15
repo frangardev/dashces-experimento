@@ -1,0 +1,93 @@
+# Protocolo del experimento
+
+## Pregunta
+
+¿Cambia la consistencia de la interfaz que construye una IA cuando el proyecto tiene un design system, y cuando además tiene la capa que le explica cómo usarlo?
+
+## Versiones
+
+| Versión | Rama | Qué tiene |
+| --- | --- | --- |
+| A | `desde-cero` | Next.js + datos |
+| B | `sin-sistema` | A + `@dashces/ui` y `@dashces/tokens` 1.0.0 instalados |
+| C | `con-sistema` | B + `AGENTS.md`, skill, `DESIGN.md`, MCP y `@dashces/eslint-plugin` |
+
+La diferencia entre B y C es solo la capa para la IA. En B, el paquete trae tipos, JSDoc y la metadata exportada dentro de `node_modules`, como cualquier paquete publicado. Si en una corrida de B la IA lee `node_modules` para entender los componentes, se anota como observación.
+
+## Qué se mantiene igual
+
+- Las mismas 6 páginas, en el mismo orden: Hoy, Métricas, Empresas, Pipeline, Detalle de oportunidad y Proyectos. Proyectos es la prueba de generalización: va al final y reutiliza lo construido.
+- El mismo prompt por página: `prompts/plantilla.md` con `00-contexto.md` más el archivo de la página. Los prompts no mencionan el design system ni el experimento.
+- El mismo modelo y la misma configuración en todas las corridas. Se anota en `resultados/<serie>/serie.json`.
+- Los mismos datos (`data/`) y la misma fecha de hoy (15 de enero de 2027).
+- Sin correcciones a mano entre páginas.
+
+## Una serie
+
+Una serie es una versión construida completa: las 6 páginas, una tras otra, cada página en una **sesión nueva** de Claude Code. El único contexto entre páginas es el código que quedó en el repo. Se hacen 2 o 3 series por versión.
+
+`npm run serie -- --version b --n 1` ejecuta `scripts/correr-serie.mjs`:
+
+1. Clona solo la rama de la versión (`git clone --single-branch`) en `../corridas/<versión>-<n>`, fuera de esta carpeta, y crea la rama `run/<versión>-<n>`.
+2. `npm install`.
+3. **Verificación de aislamiento:** antes de la primera página, le pregunta a Claude Code qué instrucciones de proyecto, skills y servidores MCP tiene disponibles, y guarda la respuesta en `resultados/<serie>/aislamiento.txt`. En A y B no debe haber ninguno; en C, solo los del proyecto.
+4. Por cada página, en orden:
+   - Arma el prompt con la plantilla.
+   - Corre Claude Code en modo headless (`-p`) con salida JSON y estas condiciones:
+     - Modelo fijo.
+     - Memoria automática apagada (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`).
+     - Solo la configuración del proyecto (`--setting-sources project`).
+     - Solo los servidores MCP indicados (`--strict-mcp-config`, más `--mcp-config .mcp.json` únicamente en C).
+     - Permisos para editar archivos y correr npm y git sin preguntar, limitados a la carpeta de la corrida.
+     
+     Antes de escribir el script, revisa las banderas exactas en la documentación oficial de Claude Code.
+   - Guarda la salida JSON (tokens, costo, duración y turnos) en `resultados/<serie>/<página>.json`.
+   - Hace commit de la página en la rama de la corrida.
+5. Sube la rama `run/<versión>-<n>`. Vercel genera su preview.
+6. Ejecuta `medir.mjs`.
+
+Antes de la primera serie, revisa que no haya instrucciones personales que se cuelen: `~/.claude/CLAUDE.md` y `~/.claude/skills/`. Si existen, renómbralos mientras corre el experimento.
+
+## Qué se mide
+
+`scripts/medir.mjs` analiza la carpeta de una corrida y escribe `resultados/<serie>/metricas.json`:
+
+| Métrica | Cómo |
+| --- | --- |
+| Valores escritos a mano | Las reglas de `@dashces/eslint-plugin` (instalado en `main`, no en la corrida) sobre el código de la app, en las tres versiones. Conteo por regla: `no-raw-colors`, `no-arbitrary-values`, `no-default-palette`, `no-style-values`, `prefer-components` |
+| Uso del sistema | Importaciones de `@dashces/ui`: componentes distintos usados y número total de usos |
+| Componentes propios | Archivos de componentes que creó la IA y cuántos duplican un componente del sistema (por nombre o por función) |
+| Compila | Resultado de `npm run build` |
+| Tamaño | Líneas de código de la app (sin `data/` ni `node_modules`) |
+| Costo | Tokens, costo y duración por página, de la salida JSON |
+| Capturas | Playwright a 1440×900 de cada ruta con `next start`, en `resultados/<serie>/capturas/` |
+
+En A, la reutilización se mide contra los componentes que la propia IA creó en las páginas anteriores de la serie.
+
+`scripts/resumen.mjs` junta todas las series en `resultados/resumen.csv` y actualiza la tabla de resultados del README, con enlaces a la rama de cada corrida, su preview y sus métricas.
+
+## Notas de la configuración
+
+Decisiones tomadas al preparar el repositorio (15 de diciembre de 2026) que pueden afectar los resultados:
+
+- **MCP sin fijar en v1.** No existe una rama `v1` del design system en Chromatic, así que `.mcp.json` de `con-sistema` apunta a la de `main`: `https://main--6b1d6a55b8c116bd1e6df473.chromatic.com/mcp`. Si `main` del design system avanza entre series, el MCP puede describir componentes distintos a los de `@dashces/ui@1.0.0`. Anota en `serie.json` (campo `observaciones`) cualquier cambio del design system publicado durante el experimento.
+- **Instalación del design system.** El tag `v1.0.0` no tiene README en la raíz; la rama `sin-sistema` sigue la sección "Instalación" del README de `main` del design system, que coincide con el README publicado de `@dashces/ui@1.0.0`.
+- **`AGENTS.md` de Next.js apagado.** Next.js 16.5 crea un `AGENTS.md` con instrucciones para IAs al generar el proyecto y lo vuelve a escribir cada vez que corre `next dev`. Se quitó y se puso `agentRules: false` en `next.config.ts` (en `base`, y por lo tanto en las tres versiones) para que no aparezca a media corrida. En C, el único `AGENTS.md` es el del design system.
+- **Versiones fijadas.** Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3; `@dashces/ui`, `@dashces/tokens` y `@dashces/eslint-plugin` 1.0.0. Las corridas instalan con `npm ci` sobre el `package-lock.json` de cada rama.
+- **Banderas de Claude Code** (revisadas con `claude --help` 2.1.347 y la [referencia de la CLI](https://code.claude.com/docs/en/cli-reference)):
+  - `-p --output-format json --model <modelo> --setting-sources project --strict-mcp-config --permission-mode acceptEdits --no-session-persistence`, más `--mcp-config .mcp.json` solo en C.
+  - `--allowedTools "Bash(npm *)" "Bash(git *)" "PowerShell(npm *)" "PowerShell(git *)" Skill "mcp__dashces__*"`: la misma lista en las tres versiones (en A y B no hay skill ni MCP que usar). `acceptEdits` solo aprueba ediciones dentro de la carpeta de la corrida; en modo `-p`, lo que pediría permiso y no está en la lista se niega.
+  - Variable de entorno `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
+  - El prompt se pasa por la entrada estándar.
+  - La documentación no aclara si `--setting-sources project` excluye `~/.claude/CLAUDE.md` y `~/.claude/skills/`, por eso `correr-serie.mjs` se detiene si los encuentra, y la verificación de aislamiento guarda también el evento `system/init` (`aislamiento-init.json`).
+- **Nombres.** La serie `<versión>-<n>` usa la letra de la versión: `a-1`, `b-2`, `c-1`. Su carpeta de corrida es `../corridas/<versión>-<n>`, su rama `run/<versión>-<n>` y sus resultados `resultados/<versión>-<n>/`.
+- **Preview de Vercel.** El script no puede conocer la URL del preview; pásala con `--preview <url>` o agrégala después al campo `preview` de `serie.json` y vuelve a correr `npm run resumen`.
+- **Medición.**
+  - `medir.mjs` corre las reglas con `allowInlineConfig: false`, para que un `eslint-disable` en la corrida no oculte valores escritos a mano. Los `eslint-disable` se cuentan aparte (`desactivaciones`).
+  - "Duplica un componente del sistema" es una heurística (nombre igual o palabra clave de función, por ejemplo `MetricCard` → `StatCard`) y se revisa a mano.
+  - "Reutilizados" son los componentes propios a los que llegan por importaciones dos o más páginas (o un layout).
+  - Las capturas se toman a 1440×900: una del viewport (`<página>.png`) y otra de la página completa (`<página>-completa.png`). La página de detalle usa `/oportunidades/opp-001`.
+
+## Fase 2 (opcional)
+
+Con la versión C: comparar "implementa este diseño" a partir de una captura contra el mismo pedido con el link de Figma por MCP.

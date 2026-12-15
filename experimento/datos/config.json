@@ -1,0 +1,73 @@
+{
+  "hoy": "2027-01-15",
+  "moneda": "MXN",
+  "locale": "es-MX",
+  "metaMensualIngresos": 150000,
+  "diasParaEstancada": 14,
+  "etapas": [
+    "Por contactar",
+    "Contactado",
+    "Conversación",
+    "Diagnóstico",
+    "Propuesta enviada",
+    "Negociación"
+  ],
+  "probabilidadPorEtapa": {
+    "Por contactar": 5,
+    "Contactado": 10,
+    "Conversación": 20,
+    "Diagnóstico": 40,
+    "Propuesta enviada": 60,
+    "Negociación": 80
+  },
+  "etapasProyecto": [
+    "Arranque",
+    "En curso",
+    "Revisión",
+    "Entregado"
+  ],
+  "estadosEmpresa": [
+    "Identificada",
+    "Con contacto",
+    "En proceso",
+    "Cliente",
+    "Descartada"
+  ],
+  "fuentes": [
+    "Contacto directo",
+    "Contenido en LinkedIn",
+    "Referido",
+    "Alianza",
+    "Plataforma",
+    "Sitio web"
+  ],
+  "servicios": [
+    "Auditoría",
+    "Design system",
+    "Rediseño de producto",
+    "Mantenimiento"
+  ],
+  "motivosPerdida": [
+    "Sin respuesta",
+    "Sin presupuesto",
+    "Eligió a otro proveedor",
+    "Lo hará internamente",
+    "No es el momento",
+    "No encaja"
+  ],
+  "tiposActividad": [
+    "llamada",
+    "correo",
+    "whatsapp",
+    "mensaje de linkedin",
+    "reunión",
+    "nota"
+  ],
+  "tiposTarea": [
+    "enviar propuesta",
+    "seguimiento",
+    "llamada",
+    "buscar contacto",
+    "preparar diagnóstico"
+  ]
+}

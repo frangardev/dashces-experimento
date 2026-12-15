@@ -1,0 +1,452 @@
+[
+  {
+    "id": "con-001",
+    "empresaId": "emp-001",
+    "nombre": "Valeria Mendoza",
+    "puesto": "Head of Product",
+    "correo": "valeria@novalogistica.mx",
+    "telefono": "+52 264 363 9027",
+    "linkedin": "linkedin.com/in/valeria-mendoza",
+    "notas": ""
+  },
+  {
+    "id": "con-002",
+    "empresaId": "emp-001",
+    "nombre": "Javier Vargas",
+    "puesto": "CTO",
+    "correo": "javier@novalogistica.mx",
+    "telefono": "+52 161 716 9251",
+    "linkedin": "linkedin.com/in/javier-vargas",
+    "notas": ""
+  },
+  {
+    "id": "con-003",
+    "empresaId": "emp-002",
+    "nombre": "Andrea Ruiz",
+    "puesto": "Directora de Operaciones",
+    "correo": "andrea@clinicavertice.mx",
+    "telefono": "+52 811 954 2076",
+    "linkedin": "linkedin.com/in/andrea-ruiz",
+    "notas": ""
+  },
+  {
+    "id": "con-004",
+    "empresaId": "emp-002",
+    "nombre": "Tomás Aguilar",
+    "puesto": "CTO",
+    "correo": "tomas@clinicavertice.mx",
+    "telefono": "+52 736 180 1304",
+    "linkedin": "linkedin.com/in/tomas-aguilar",
+    "notas": ""
+  },
+  {
+    "id": "con-005",
+    "empresaId": "emp-002",
+    "nombre": "Héctor Ortega",
+    "puesto": "Head of Product",
+    "correo": "hector@clinicavertice.mx",
+    "telefono": "+52 700 175 6675",
+    "linkedin": "linkedin.com/in/hector-ortega",
+    "notas": ""
+  },
+  {
+    "id": "con-006",
+    "empresaId": "emp-003",
+    "nombre": "Lucía Espinoza",
+    "puesto": "CTO",
+    "correo": "lucia@pagoclaro.mx",
+    "telefono": "+52 147 407 7990",
+    "linkedin": "linkedin.com/in/lucia-espinoza",
+    "notas": ""
+  },
+  {
+    "id": "con-007",
+    "empresaId": "emp-003",
+    "nombre": "Jorge Fuentes",
+    "puesto": "CTO",
+    "correo": "jorge@pagoclaro.mx",
+    "telefono": "+52 863 550 3955",
+    "linkedin": "linkedin.com/in/jorge-fuentes",
+    "notas": ""
+  },
+  {
+    "id": "con-008",
+    "empresaId": "emp-005",
+    "nombre": "Sebastián Salinas",
+    "puesto": "CTO",
+    "correo": "sebastian@aulanorte.cl",
+    "telefono": "+56 429 633 6139",
+    "linkedin": "linkedin.com/in/sebastian-salinas",
+    "notas": ""
+  },
+  {
+    "id": "con-009",
+    "empresaId": "emp-006",
+    "nombre": "Mariana Cabrera",
+    "puesto": "Head of Product",
+    "correo": "mariana@orbesalud.es",
+    "telefono": "+34 261 321 4077",
+    "linkedin": "linkedin.com/in/mariana-cabrera",
+    "notas": ""
+  },
+  {
+    "id": "con-010",
+    "empresaId": "emp-006",
+    "nombre": "Pablo Varela",
+    "puesto": "CTO",
+    "correo": "pablo@orbesalud.es",
+    "telefono": "+34 965 327 9842",
+    "linkedin": "linkedin.com/in/pablo-varela",
+    "notas": ""
+  },
+  {
+    "id": "con-011",
+    "empresaId": "emp-007",
+    "nombre": "Héctor Pineda",
+    "puesto": "CTO",
+    "correo": "hector@brisapagos.mx",
+    "telefono": "+52 810 148 9050",
+    "linkedin": "linkedin.com/in/hector-pineda",
+    "notas": ""
+  },
+  {
+    "id": "con-012",
+    "empresaId": "emp-008",
+    "nombre": "María José Ibarra",
+    "puesto": "CTO",
+    "correo": "maria@koraretail.mx",
+    "telefono": "+52 270 739 8095",
+    "linkedin": "linkedin.com/in/maria-ibarra",
+    "notas": ""
+  },
+  {
+    "id": "con-013",
+    "empresaId": "emp-010",
+    "nombre": "Mariana Pineda",
+    "puesto": "CEO",
+    "correo": "mariana@cimientodigital.mx",
+    "telefono": "+52 188 462 2203",
+    "linkedin": "linkedin.com/in/mariana-pineda",
+    "notas": ""
+  },
+  {
+    "id": "con-014",
+    "empresaId": "emp-011",
+    "nombre": "Rodrigo Fuentes",
+    "puesto": "CTO",
+    "correo": "rodrigo@lumenanalytics.co",
+    "telefono": "+57 946 816 6696",
+    "linkedin": "linkedin.com/in/rodrigo-fuentes",
+    "notas": ""
+  },
+  {
+    "id": "con-015",
+    "empresaId": "emp-012",
+    "nombre": "Fernanda Navarro",
+    "puesto": "CEO",
+    "correo": "fernanda@faroseguros.es",
+    "telefono": "+34 712 899 6922",
+    "linkedin": "linkedin.com/in/fernanda-navarro",
+    "notas": ""
+  },
+  {
+    "id": "con-016",
+    "empresaId": "emp-014",
+    "nombre": "Ricardo Lozano",
+    "puesto": "Head of Product",
+    "correo": "ricardo@kinetia.cl",
+    "telefono": "+56 735 862 8969",
+    "linkedin": "linkedin.com/in/ricardo-lozano",
+    "notas": ""
+  },
+  {
+    "id": "con-017",
+    "empresaId": "emp-015",
+    "nombre": "Fernanda Ibarra",
+    "puesto": "CTO",
+    "correo": "fernanda@puertoagil.cl",
+    "telefono": "+56 321 324 7451",
+    "linkedin": "linkedin.com/in/fernanda-ibarra",
+    "notas": ""
+  },
+  {
+    "id": "con-018",
+    "empresaId": "emp-015",
+    "nombre": "Ximena Montes",
+    "puesto": "CTO",
+    "correo": "ximena@puertoagil.cl",
+    "telefono": "+56 771 228 4053",
+    "linkedin": "linkedin.com/in/ximena-montes",
+    "notas": ""
+  },
+  {
+    "id": "con-019",
+    "empresaId": "emp-016",
+    "nombre": "Daniela Vargas",
+    "puesto": "CEO",
+    "correo": "daniela@sabermas.mx",
+    "telefono": "+52 418 713 8748",
+    "linkedin": "linkedin.com/in/daniela-vargas",
+    "notas": ""
+  },
+  {
+    "id": "con-020",
+    "empresaId": "emp-017",
+    "nombre": "Luis Ortega",
+    "puesto": "CTO",
+    "correo": "luis@velacredito.co",
+    "telefono": "+57 896 542 6288",
+    "linkedin": "linkedin.com/in/luis-ortega",
+    "notas": ""
+  },
+  {
+    "id": "con-021",
+    "empresaId": "emp-018",
+    "nombre": "Paula Ibarra",
+    "puesto": "Head of Product",
+    "correo": "paula@nodorural.mx",
+    "telefono": "+52 313 469 1248",
+    "linkedin": "linkedin.com/in/paula-ibarra",
+    "notas": ""
+  },
+  {
+    "id": "con-022",
+    "empresaId": "emp-018",
+    "nombre": "Camila Rojas",
+    "puesto": "CTO",
+    "correo": "camila@nodorural.mx",
+    "telefono": "+52 465 255 4200",
+    "linkedin": "linkedin.com/in/camila-rojas",
+    "notas": ""
+  },
+  {
+    "id": "con-023",
+    "empresaId": "emp-018",
+    "nombre": "Luis Montes",
+    "puesto": "Head of Product",
+    "correo": "luis@nodorural.mx",
+    "telefono": "+52 937 551 8718",
+    "linkedin": "linkedin.com/in/luis-montes",
+    "notas": ""
+  },
+  {
+    "id": "con-024",
+    "empresaId": "emp-019",
+    "nombre": "Daniela Tapia",
+    "puesto": "CTO",
+    "correo": "daniela@tandemrh.es",
+    "telefono": "+34 490 592 7413",
+    "linkedin": "linkedin.com/in/daniela-tapia",
+    "notas": ""
+  },
+  {
+    "id": "con-025",
+    "empresaId": "emp-020",
+    "nombre": "Pablo Salinas",
+    "puesto": "CTO",
+    "correo": "pablo@clavefiscal.mx",
+    "telefono": "+52 376 986 1773",
+    "linkedin": "linkedin.com/in/pablo-salinas",
+    "notas": ""
+  },
+  {
+    "id": "con-026",
+    "empresaId": "emp-020",
+    "nombre": "Andrés Espinoza",
+    "puesto": "CTO",
+    "correo": "andres@clavefiscal.mx",
+    "telefono": "+52 268 815 8566",
+    "linkedin": "linkedin.com/in/andres-espinoza",
+    "notas": ""
+  },
+  {
+    "id": "con-027",
+    "empresaId": "emp-022",
+    "nombre": "Isabel Fuentes",
+    "puesto": "CTO",
+    "correo": "isabel@raizescolar.co",
+    "telefono": "+57 242 222 8030",
+    "linkedin": "linkedin.com/in/isabel-fuentes",
+    "notas": ""
+  },
+  {
+    "id": "con-028",
+    "empresaId": "emp-023",
+    "nombre": "Ricardo Navarro",
+    "puesto": "Head of Product",
+    "correo": "ricardo@cobaltoenvios.mx",
+    "telefono": "+52 135 558 2380",
+    "linkedin": "linkedin.com/in/ricardo-navarro",
+    "notas": ""
+  },
+  {
+    "id": "con-029",
+    "empresaId": "emp-024",
+    "nombre": "Emilio Navarro",
+    "puesto": "Head of Product",
+    "correo": "emilio@montecapital.mx",
+    "telefono": "+52 460 387 1698",
+    "linkedin": "linkedin.com/in/emilio-navarro",
+    "notas": ""
+  },
+  {
+    "id": "con-030",
+    "empresaId": "emp-024",
+    "nombre": "Emilio Hernández",
+    "puesto": "CTO",
+    "correo": "emilio@montecapital.mx",
+    "telefono": "+52 708 791 4894",
+    "linkedin": "linkedin.com/in/emilio-hernandez",
+    "notas": ""
+  },
+  {
+    "id": "con-031",
+    "empresaId": "emp-025",
+    "nombre": "Carlos Fuentes",
+    "puesto": "CEO",
+    "correo": "carlos@pixelaula.es",
+    "telefono": "+34 740 269 9334",
+    "linkedin": "linkedin.com/in/carlos-fuentes",
+    "notas": ""
+  },
+  {
+    "id": "con-032",
+    "empresaId": "emp-026",
+    "nombre": "Lucía Montes",
+    "puesto": "Head of Product",
+    "correo": "lucia@senderoviajes.cl",
+    "telefono": "+56 182 607 5456",
+    "linkedin": "linkedin.com/in/lucia-montes",
+    "notas": ""
+  },
+  {
+    "id": "con-033",
+    "empresaId": "emp-028",
+    "nombre": "Andrés Aguilar",
+    "puesto": "CEO",
+    "correo": "andres@quantaops.mx",
+    "telefono": "+52 844 457 5004",
+    "linkedin": "linkedin.com/in/andres-aguilar",
+    "notas": ""
+  },
+  {
+    "id": "con-034",
+    "empresaId": "emp-029",
+    "nombre": "Andrés Castillo",
+    "puesto": "CTO",
+    "correo": "andres@vitallab.co",
+    "telefono": "+57 326 268 2390",
+    "linkedin": "linkedin.com/in/andres-castillo",
+    "notas": ""
+  },
+  {
+    "id": "con-035",
+    "empresaId": "emp-031",
+    "nombre": "Gabriela Rojas",
+    "puesto": "Head of Product",
+    "correo": "gabriela@ceibafinanzas.mx",
+    "telefono": "+52 549 697 6067",
+    "linkedin": "linkedin.com/in/gabriela-rojas",
+    "notas": ""
+  },
+  {
+    "id": "con-036",
+    "empresaId": "emp-031",
+    "nombre": "Sebastián Fuentes",
+    "puesto": "CTO",
+    "correo": "sebastian@ceibafinanzas.mx",
+    "telefono": "+52 646 102 6565",
+    "linkedin": "linkedin.com/in/sebastian-fuentes",
+    "notas": ""
+  },
+  {
+    "id": "con-037",
+    "empresaId": "emp-032",
+    "nombre": "Jorge Espinoza",
+    "puesto": "CTO",
+    "correo": "jorge@mapaescolar.mx",
+    "telefono": "+52 771 126 3661",
+    "linkedin": "linkedin.com/in/jorge-espinoza",
+    "notas": ""
+  },
+  {
+    "id": "con-038",
+    "empresaId": "emp-033",
+    "nombre": "Lucía Ruiz",
+    "puesto": "CEO",
+    "correo": "lucia@optimaclinicas.es",
+    "telefono": "+34 976 644 6015",
+    "linkedin": "linkedin.com/in/lucia-ruiz",
+    "notas": ""
+  },
+  {
+    "id": "con-039",
+    "empresaId": "emp-033",
+    "nombre": "Carlos Rojas",
+    "puesto": "CTO",
+    "correo": "carlos@optimaclinicas.es",
+    "telefono": "+34 322 602 5196",
+    "linkedin": "linkedin.com/in/carlos-rojas",
+    "notas": ""
+  },
+  {
+    "id": "con-040",
+    "empresaId": "emp-033",
+    "nombre": "Ximena Ruiz",
+    "puesto": "Head of Product",
+    "correo": "ximena@optimaclinicas.es",
+    "telefono": "+34 313 110 4090",
+    "linkedin": "linkedin.com/in/ximena-ruiz",
+    "notas": ""
+  },
+  {
+    "id": "con-041",
+    "empresaId": "emp-034",
+    "nombre": "Lucía Rojas",
+    "puesto": "CTO",
+    "correo": "lucia@nubecontable.cl",
+    "telefono": "+56 793 112 3860",
+    "linkedin": "linkedin.com/in/lucia-rojas",
+    "notas": ""
+  },
+  {
+    "id": "con-042",
+    "empresaId": "emp-036",
+    "nombre": "Paula Aguilar",
+    "puesto": "CTO",
+    "correo": "paula@trazolegal.mx",
+    "telefono": "+52 653 190 9322",
+    "linkedin": "linkedin.com/in/paula-aguilar",
+    "notas": ""
+  },
+  {
+    "id": "con-043",
+    "empresaId": "emp-037",
+    "nombre": "Tomás Castillo",
+    "puesto": "Head of Product",
+    "correo": "tomas@olamarket.co",
+    "telefono": "+57 988 812 4787",
+    "linkedin": "linkedin.com/in/tomas-castillo",
+    "notas": ""
+  },
+  {
+    "id": "con-044",
+    "empresaId": "emp-038",
+    "nombre": "Isabel Tapia",
+    "puesto": "CTO",
+    "correo": "isabel@pulsofitness.mx",
+    "telefono": "+52 928 694 4566",
+    "linkedin": "linkedin.com/in/isabel-tapia",
+    "notas": ""
+  },
+  {
+    "id": "con-045",
+    "empresaId": "emp-040",
+    "nombre": "Luis Pineda",
+    "puesto": "Head of Product",
+    "correo": "luis@cauceeducativo.mx",
+    "telefono": "+52 569 464 5710",
+    "linkedin": "linkedin.com/in/luis-pineda",
+    "notas": ""
+  }
+]

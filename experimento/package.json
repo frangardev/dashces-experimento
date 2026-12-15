@@ -1,0 +1,20 @@
+{
+  "name": "dashces-experimento",
+  "private": true,
+  "type": "module",
+  "description": "Scripts del experimento: corren las series, las miden y resumen los resultados.",
+  "scripts": {
+    "preparar": "playwright install chromium",
+    "serie": "node scripts/correr-serie.mjs",
+    "medir": "node scripts/medir.mjs",
+    "resumen": "node scripts/resumen.mjs"
+  },
+  "devDependencies": {
+    "@dashces/eslint-plugin": "1.0.0",
+    "@dashces/ui": "1.0.0",
+    "eslint": "10.17.0",
+    "playwright": "1.66.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  }
+}
