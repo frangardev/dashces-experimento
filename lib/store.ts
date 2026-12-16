@@ -8,14 +8,17 @@ import {
   contactos as contactosBase,
   empresas as empresasBase,
   oportunidades as oportunidadesBase,
+  proyectos as proyectosBase,
   tareas as tareasBase,
 } from "@/lib/datos";
 import type {
   Actividad,
   Contacto,
   Empresa,
+  MotivoPerdida,
   Oportunidad,
   Prioridad,
+  Proyecto,
   Servicio,
   Fuente,
   Tarea,
@@ -32,6 +35,7 @@ export interface Datos {
   oportunidades: Oportunidad[];
   actividades: Actividad[];
   tareas: Tarea[];
+  proyectos: Proyecto[];
 }
 
 export type EstadoCRM =
@@ -49,6 +53,7 @@ function datosBase(): Datos {
     oportunidades: oportunidadesBase,
     actividades: actividadesBase,
     tareas: tareasBase,
+    proyectos: proyectosBase,
   };
 }
 
@@ -61,6 +66,8 @@ function leer(): EstadoCRM {
     if (!datos || claves.some((k) => !Array.isArray(datos[k]))) {
       return { estado: "error", mensaje: "Los datos guardados en este navegador están incompletos." };
     }
+    // Datos guardados antes de que los proyectos vivieran en el navegador.
+    if (!Array.isArray(datos.proyectos)) datos.proyectos = proyectosBase;
     return { estado: "listo", datos: datos as Datos };
   } catch {
     return { estado: "error", mensaje: "No se pudieron leer los datos guardados en este navegador." };
@@ -247,10 +254,11 @@ export interface NuevoContactoInput {
  * Agrega un contacto. Si la empresa estaba Identificada pasa a Con contacto, y
  * las tareas pendientes de "buscar contacto" de esa empresa se dan por hechas.
  */
-export function crearContacto(input: NuevoContactoInput) {
+export function crearContacto(input: NuevoContactoInput): string {
+  const id = nuevoId("con");
   actualizar((d) => ({
     ...d,
-    contactos: [...d.contactos, { id: nuevoId("con"), ...input, notas: "" }],
+    contactos: [...d.contactos, { id, ...input, notas: "" }],
     empresas: d.empresas.map((e) =>
       e.id === input.empresaId && e.estado === "Identificada"
         ? { ...e, estado: "Con contacto", ultimaActividad: masReciente(e.ultimaActividad, HOY) }
@@ -262,6 +270,7 @@ export function crearContacto(input: NuevoContactoInput) {
         : t,
     ),
   }));
+  return id;
 }
 
 export interface NuevaEmpresaInput {
@@ -419,4 +428,112 @@ export function crearTareasBuscarContacto(
     return { ...d, tareas: [...d.tareas, ...nuevas] };
   });
   return creadas;
+}
+
+// ─── Pipeline: cambio de etapa y cierre ──────────────────────────────────
+
+/** Mueve una oportunidad abierta a otra etapa y le asigna la probabilidad por defecto de esa etapa. */
+export function moverEtapa(id: string, etapa: EtapaAbierta) {
+  actualizar((d) => ({
+    ...d,
+    oportunidades: d.oportunidades.map((o) =>
+      o.id === id && o.estado === "Abierta" && o.etapa !== etapa
+        ? {
+            ...o,
+            etapa,
+            probabilidad: config.probabilidadPorEtapa[etapa],
+            historialEtapas: [...o.historialEtapas, { etapa, desde: HOY }],
+          }
+        : o,
+    ),
+  }));
+}
+
+/** Recalcula el estado de la empresa después de cerrar una oportunidad (las descartadas no se tocan). */
+function recalcularEmpresa(d: Datos, empresaId: string): Datos {
+  return {
+    ...d,
+    empresas: d.empresas.map((e) =>
+      e.id === empresaId && e.estado !== "Descartada" ? { ...e, estado: estadoSegunDatos(d, e.id) } : e,
+    ),
+  };
+}
+
+/** Al cerrar una oportunidad sus tareas pendientes dejan de tener sentido: se dan por hechas. */
+function cerrarTareas(d: Datos, oportunidadId: string): Datos {
+  return {
+    ...d,
+    tareas: d.tareas.map((t) =>
+      t.oportunidadId === oportunidadId && t.estado === "Pendiente"
+        ? { ...t, estado: "Hecha", completadaEl: HOY }
+        : t,
+    ),
+  };
+}
+
+export function marcarPerdida(id: string, motivo: MotivoPerdida) {
+  actualizar((d) => {
+    const o = d.oportunidades.find((x) => x.id === id);
+    if (!o || o.estado !== "Abierta") return d;
+    const r: Datos = {
+      ...d,
+      oportunidades: d.oportunidades.map((x) =>
+        x.id === id
+          ? { ...x, estado: "Perdida", etapa: "Perdida", probabilidad: 0, motivoPerdida: motivo, fechaCierre: HOY }
+          : x,
+      ),
+    };
+    return recalcularEmpresa(cerrarTareas(r, id), o.empresaId);
+  });
+}
+
+export interface ProyectoNuevoInput {
+  fechaInicio: string;
+  fechaEntrega: string;
+}
+
+/**
+ * Marca una oportunidad como ganada con su valor final; la empresa pasa a
+ * Cliente. Si se pasa `proyecto`, crea el proyecto en Arranque y devuelve su id.
+ */
+export function marcarGanada(id: string, valorFinal: number, proyecto?: ProyectoNuevoInput): string | null {
+  const proyectoId = proyecto ? nuevoId("pro") : null;
+  actualizar((d) => {
+    const o = d.oportunidades.find((x) => x.id === id);
+    if (!o || o.estado !== "Abierta") return d;
+    let r: Datos = {
+      ...d,
+      oportunidades: d.oportunidades.map((x) =>
+        x.id === id
+          ? {
+              ...x,
+              estado: "Ganada",
+              etapa: "Ganada",
+              probabilidad: 100,
+              valor: valorFinal,
+              fechaCierre: HOY,
+              motivoPerdida: null,
+            }
+          : x,
+      ),
+    };
+    r = recalcularEmpresa(cerrarTareas(r, id), o.empresaId);
+    if (proyecto && proyectoId) {
+      const nuevo: Proyecto = {
+        id: proyectoId,
+        nombre: o.nombre,
+        empresaId: o.empresaId,
+        oportunidadId: o.id,
+        valor: valorFinal,
+        etapa: "Arranque",
+        fechaInicio: proyecto.fechaInicio,
+        fechaEntrega: proyecto.fechaEntrega,
+        avance: 0,
+        responsable: o.responsable,
+      };
+      r = { ...r, proyectos: [...r.proyectos, nuevo] };
+    }
+    return r;
+  });
+  return proyectoId;
 }

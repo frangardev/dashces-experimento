@@ -232,6 +232,37 @@ function SelectorEmpresa({
   );
 }
 
+/** Selector de empresa para usar dentro de un fieldset que ya tiene su leyenda. */
+function SelectorEmpresaSinEtiqueta({
+  datos,
+  valor,
+  onCambio,
+}: {
+  datos: Datos;
+  valor: string;
+  onCambio: (id: string) => void;
+}) {
+  const empresas = datos.empresas
+    .filter((e) => e.estado !== "Descartada")
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, config.locale));
+  return (
+    <select
+      required
+      aria-label="Empresa existente"
+      className={claseCampo}
+      value={valor}
+      onChange={(e) => onCambio(e.target.value)}
+    >
+      <option value="">Elige una empresa…</option>
+      {empresas.map((e) => (
+        <option key={e.id} value={e.id}>
+          {e.nombre}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 function SelectorOportunidad({
   datos,
   empresaId,
@@ -779,38 +810,84 @@ export function FormNuevaEmpresa({ onListo }: AlListo) {
 
 // ─── Nueva oportunidad ────────────────────────────────────────────────────
 
+const CONTACTO_NUEVO = "__nuevo__";
+
 export function FormNuevaOportunidad({ empresaId: empresaInicial, onListo }: AlListo & { empresaId?: string }) {
   const datos = useDatos();
-  const { avisar, abrir } = usePanel();
+  const { avisar } = usePanel();
+  const [modoEmpresa, setModoEmpresa] = useState<"existente" | "nueva">("existente");
   const [empresaId, setEmpresaId] = useState(empresaInicial ?? "");
-  const [o, setO] = useState({
-    contactoId: datos ? contactoPorDefecto(datos, empresaInicial ?? "", null) : "",
-    servicio: config.servicios[0] as Servicio,
-    valor: "",
-    etapa: config.etapas[0] as EtapaAbierta,
-    fechaCierreEstimada: "",
+  const [nuevaEmpresa, setNuevaEmpresa] = useState({ nombre: "", sitioWeb: "" });
+  const [nuevoContacto, setNuevoContacto] = useState({ nombre: "", puesto: "", correo: "" });
+  const [o, setO] = useState(() => {
+    const inicial = datos?.empresas.find((e) => e.id === empresaInicial);
+    return {
+      contactoId: (datos && contactoPorDefecto(datos, empresaInicial ?? "", null)) || CONTACTO_NUEVO,
+      servicio: config.servicios[0] as Servicio,
+      valor: "",
+      etapa: config.etapas[0] as EtapaAbierta,
+      fuente: inicial?.fuente ?? (config.fuentes[0] as Fuente),
+      fechaCierreEstimada: "",
+    };
   });
   const [paso, setPaso] = useState(() => borradorTarea(datos ? nombreEmpresa(datos, empresaId) : ""));
+  const idDuplicada = useId();
   if (!datos) return null;
   const set = (parcial: Partial<typeof o>) => setO({ ...o, ...parcial });
-  const empresa = datos.empresas.find((e) => e.id === empresaId);
-  const contactos = datos.contactos.filter((c) => c.empresaId === empresaId);
+  const esNueva = modoEmpresa === "nueva";
+  const empresa = esNueva ? undefined : datos.empresas.find((e) => e.id === empresaId);
+  const nombreNueva = nuevaEmpresa.nombre.trim();
+  const duplicada = esNueva
+    ? datos.empresas.find((x) => nombreNueva !== "" && x.nombre.trim().toLowerCase() === nombreNueva.toLowerCase())
+    : undefined;
+  const nombreParaTitulo = esNueva ? nombreNueva : (empresa?.nombre ?? "");
+  const contactos = empresa ? datos.contactos.filter((c) => c.empresaId === empresa.id) : [];
+  // Con empresa nueva, o sin contactos registrados, el contacto se captura aquí mismo.
+  const capturaContacto = esNueva || (empresa !== undefined && (contactos.length === 0 || o.contactoId === CONTACTO_NUEVO));
   const valor = Number(o.valor);
+  const empresaLista = esNueva ? nombreNueva !== "" && !duplicada : Boolean(empresa);
+  const contactoListo = capturaContacto ? nuevoContacto.nombre.trim() !== "" : Boolean(o.contactoId);
+
+  function renombrarPaso(nombre: string) {
+    if (!paso.tituloEditado) setPaso({ ...paso, titulo: tituloSugerido(paso.tipo, nombre) });
+  }
 
   return (
     <Formulario
       textoEnviar="Crear oportunidad"
-      deshabilitado={!empresa || !o.contactoId || !(valor > 0) || !borradorValido(paso)}
+      deshabilitado={!empresaLista || !contactoListo || !(valor > 0) || !borradorValido(paso)}
       onSubmit={() => {
-        if (!empresa) return;
+        if (!empresaLista || !contactoListo) return;
+        const antes = instantanea();
+        const idEmpresa = esNueva
+          ? crearEmpresa({
+              nombre: nombreNueva,
+              sitioWeb: dominio(nuevaEmpresa.sitioWeb),
+              industria: "",
+              tamano: "",
+              fuente: o.fuente,
+              porQueEncaja: "",
+              senalDeCompra: null,
+            })
+          : empresaId;
+        const idContacto = capturaContacto
+          ? crearContacto({
+              empresaId: idEmpresa,
+              nombre: nuevoContacto.nombre.trim(),
+              puesto: nuevoContacto.puesto.trim(),
+              correo: nuevoContacto.correo.trim(),
+              telefono: "",
+              linkedin: "",
+            })
+          : o.contactoId;
         crearOportunidad(
           {
-            empresaId,
-            contactoId: o.contactoId,
+            empresaId: idEmpresa,
+            contactoId: idContacto,
             servicio: o.servicio,
             valor,
             etapa: o.etapa,
-            fuente: empresa.fuente,
+            fuente: o.fuente,
             fechaCierreEstimada: o.fechaCierreEstimada || null,
           },
           {
@@ -821,42 +898,135 @@ export function FormNuevaOportunidad({ empresaId: empresaInicial, onListo }: AlL
             prioridad: paso.prioridad,
           },
         );
-        avisar(`Oportunidad creada: ${o.servicio} · ${empresa.nombre}`);
+        avisar(`Oportunidad creada: ${o.servicio} · ${nombreParaTitulo} en ${o.etapa}`, antes);
         onListo();
       }}
     >
-      <SelectorEmpresa
-        datos={datos}
-        valor={empresaId}
-        onCambio={(id) => {
-          setEmpresaId(id);
-          set({ contactoId: contactoPorDefecto(datos, id, null) });
-          if (!paso.tituloEditado) setPaso({ ...paso, titulo: tituloSugerido(paso.tipo, nombreEmpresa(datos, id)) });
-        }}
-      />
-      {empresa && contactos.length === 0 ? (
-        <div className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          {empresa.nombre} no tiene contactos. Una oportunidad necesita a alguien con quién hablar.{" "}
-          <button
-            type="button"
-            className="font-semibold underline"
-            onClick={() => abrir({ tipo: "agregar-contacto", empresaId })}
-          >
-            Agregar contacto
-          </button>
+      <fieldset className="space-y-3">
+        <legend className="mb-1 text-sm font-medium text-zinc-700">Empresa</legend>
+        <div className="flex gap-4 text-sm text-zinc-800">
+          {(
+            [
+              ["existente", "Existente"],
+              ["nueva", "Nueva"],
+            ] as const
+          ).map(([v, etiqueta]) => (
+            <label key={v} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="modo-empresa"
+                checked={modoEmpresa === v}
+                onChange={() => {
+                  setModoEmpresa(v);
+                  renombrarPaso(v === "nueva" ? nombreNueva : nombreEmpresa(datos, empresaId));
+                }}
+                className="size-4 accent-indigo-600"
+              />
+              {etiqueta}
+            </label>
+          ))}
         </div>
-      ) : (
-        empresa && (
-          <Campo etiqueta="Contacto">
-            <select required className={claseCampo} value={o.contactoId} onChange={(e) => set({ contactoId: e.target.value })}>
-              {contactos.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nombre} · {c.puesto}
-                </option>
-              ))}
-            </select>
-          </Campo>
-        )
+        {esNueva ? (
+          <div className="grid grid-cols-2 gap-3">
+            <Campo etiqueta="Nombre">
+              <input
+                required
+                autoFocus
+                aria-describedby={duplicada ? idDuplicada : undefined}
+                className={claseCampo}
+                value={nuevaEmpresa.nombre}
+                onChange={(e) => {
+                  setNuevaEmpresa({ ...nuevaEmpresa, nombre: e.target.value });
+                  renombrarPaso(e.target.value.trim());
+                }}
+              />
+              {duplicada && (
+                <span id={idDuplicada} className="block text-xs text-red-700">
+                  Ya existe. Elige “Existente”.
+                </span>
+              )}
+            </Campo>
+            <Campo etiqueta="Sitio web (opcional)">
+              <input
+                inputMode="url"
+                placeholder="empresa.mx"
+                className={claseCampo}
+                value={nuevaEmpresa.sitioWeb}
+                onChange={(e) => setNuevaEmpresa({ ...nuevaEmpresa, sitioWeb: e.target.value })}
+              />
+            </Campo>
+          </div>
+        ) : (
+          <SelectorEmpresaSinEtiqueta
+            datos={datos}
+            valor={empresaId}
+            onCambio={(id) => {
+              setEmpresaId(id);
+              const elegida = datos.empresas.find((e) => e.id === id);
+              set({
+                contactoId: contactoPorDefecto(datos, id, null) || CONTACTO_NUEVO,
+                fuente: elegida?.fuente ?? o.fuente,
+              });
+              renombrarPaso(nombreEmpresa(datos, id));
+            }}
+          />
+        )}
+      </fieldset>
+
+      {(esNueva || empresa) && (
+        <>
+          {!esNueva && contactos.length > 0 && (
+            <Campo etiqueta="Contacto">
+              <select
+                required
+                className={claseCampo}
+                value={o.contactoId}
+                onChange={(e) => set({ contactoId: e.target.value })}
+              >
+                {contactos.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre} · {c.puesto}
+                  </option>
+                ))}
+                <option value={CONTACTO_NUEVO}>+ Nuevo contacto…</option>
+              </select>
+            </Campo>
+          )}
+          {capturaContacto && (
+            <Seccion titulo="Contacto nuevo">
+              {!esNueva && contactos.length === 0 && (
+                <p className="text-sm text-zinc-500">
+                  {empresa?.nombre} no tiene contactos. Agrega a la persona con quien vas a hablar.
+                </p>
+              )}
+              <Campo etiqueta="Nombre">
+                <input
+                  required
+                  className={claseCampo}
+                  value={nuevoContacto.nombre}
+                  onChange={(e) => setNuevoContacto({ ...nuevoContacto, nombre: e.target.value })}
+                />
+              </Campo>
+              <div className="grid grid-cols-2 gap-3">
+                <Campo etiqueta="Puesto (opcional)">
+                  <input
+                    className={claseCampo}
+                    value={nuevoContacto.puesto}
+                    onChange={(e) => setNuevoContacto({ ...nuevoContacto, puesto: e.target.value })}
+                  />
+                </Campo>
+                <Campo etiqueta="Correo (opcional)">
+                  <input
+                    type="email"
+                    className={claseCampo}
+                    value={nuevoContacto.correo}
+                    onChange={(e) => setNuevoContacto({ ...nuevoContacto, correo: e.target.value })}
+                  />
+                </Campo>
+              </div>
+            </Seccion>
+          )}
+        </>
       )}
       <div className="grid grid-cols-2 gap-3">
         <Campo etiqueta="Servicio">
@@ -887,19 +1057,26 @@ export function FormNuevaOportunidad({ empresaId: empresaInicial, onListo }: AlL
             ))}
           </select>
         </Campo>
-        <Campo etiqueta="Cierre estimado">
-          <input
-            type="date"
-            min={HOY}
-            className={claseCampo}
-            value={o.fechaCierreEstimada}
-            onChange={(e) => set({ fechaCierreEstimada: e.target.value })}
-          />
+        <Campo etiqueta="Fuente">
+          <select className={claseCampo} value={o.fuente} onChange={(e) => set({ fuente: e.target.value as Fuente })}>
+            {config.fuentes.map((f) => (
+              <option key={f}>{f}</option>
+            ))}
+          </select>
         </Campo>
       </div>
-      <Seccion titulo="Próximo paso">
+      <Campo etiqueta="Cierre estimado (opcional)">
+        <input
+          type="date"
+          min={HOY}
+          className={claseCampo}
+          value={o.fechaCierreEstimada}
+          onChange={(e) => set({ fechaCierreEstimada: e.target.value })}
+        />
+      </Campo>
+      <Seccion titulo="Próximo paso (obligatorio)">
         <p className="text-sm text-zinc-500">Toda oportunidad abierta necesita una tarea pendiente.</p>
-        <CamposTarea valor={paso} onCambio={setPaso} empresa={empresa?.nombre ?? ""} />
+        <CamposTarea valor={paso} onCambio={setPaso} empresa={nombreParaTitulo} />
       </Seccion>
     </Formulario>
   );
