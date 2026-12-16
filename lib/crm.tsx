@@ -152,6 +152,22 @@ export interface PerderOportunidad {
   quitarTareas: boolean;
 }
 
+/** Campos editables de una oportunidad abierta. */
+export type EdicionOportunidad = Partial<
+  Pick<
+    Oportunidad,
+    | "valor"
+    | "probabilidad"
+    | "fechaCierreEstimada"
+    | "responsable"
+    | "servicio"
+    | "fuente"
+    | "contactoId"
+    | "propuesta"
+    | "notas"
+  >
+>;
+
 /** Estado anterior de una oportunidad y su empresa, para deshacer un cambio. */
 export interface Instantanea {
   oportunidad: Oportunidad;
@@ -174,6 +190,8 @@ interface CrmContexto {
   crearOportunidad: (oportunidad: NuevaOportunidad) => Oportunidad;
   /** Cambia de etapa abierta y asigna la probabilidad por defecto de la etapa. */
   moverOportunidad: (id: string, etapa: EtapaAbierta) => Instantanea | null;
+  /** Edita los datos de una oportunidad abierta. Devuelve la instantánea previa para deshacer. */
+  editarOportunidad: (id: string, cambios: EdicionOportunidad) => Instantanea | null;
   ganarOportunidad: (datos: GanarOportunidad) => Proyecto | null;
   perderOportunidad: (datos: PerderOportunidad) => void;
   /** Deshace un cambio con la instantánea que devolvió. */
@@ -470,6 +488,19 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
     [actualizar, config.probabilidadPorEtapa, hoy, instantanea],
   );
 
+  const editarOportunidad = useCallback(
+    (id: string, cambios: EdicionOportunidad) => {
+      const previa = instantanea(id);
+      if (!previa || previa.oportunidad.estado !== "Abierta") return null;
+      actualizar((d) => ({
+        ...d,
+        oportunidades: d.oportunidades.map((o) => (o.id === id && o.estado === "Abierta" ? { ...o, ...cambios } : o)),
+      }));
+      return previa;
+    },
+    [actualizar, instantanea],
+  );
+
   const ganarOportunidad = useCallback(
     ({ oportunidadId, valorFinal, proyecto: datosProyecto }: GanarOportunidad) => {
       const previa = instantanea(oportunidadId);
@@ -575,12 +606,14 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
       crearContacto,
       crearOportunidad,
       moverOportunidad,
+      editarOportunidad,
       ganarOportunidad,
       perderOportunidad,
       restaurarOportunidad,
     }),
     [
       moverOportunidad,
+      editarOportunidad,
       ganarOportunidad,
       perderOportunidad,
       restaurarOportunidad,

@@ -19,6 +19,7 @@ import {
 } from "./formularios";
 import { FormDescartar, FormEstadoLote } from "./formulariosEmpresas";
 import { FormGanar, FormPerder } from "./formulariosOportunidades";
+import { FormActividadOportunidad, FormEditarOportunidad } from "./formulariosDetalle";
 
 export type FormularioNuevo = "empresa" | "oportunidad" | "tarea" | "actividad";
 
@@ -30,7 +31,9 @@ export type Panel =
   | { tipo: "descartar"; empresaIds: string[] }
   | { tipo: "estado-lote"; empresaIds: string[] }
   | { tipo: "ganar"; oportunidadId: string }
-  | { tipo: "perder"; oportunidadId: string };
+  | { tipo: "perder"; oportunidadId: string }
+  | { tipo: "editar-oportunidad"; oportunidadId: string }
+  | { tipo: "actividad-oportunidad"; oportunidadId: string };
 
 interface PanelesContexto {
   abrir: (panel: Panel) => void;
@@ -197,6 +200,22 @@ function ContenidoPanel({
       descripcion = oportunidad?.nombre;
       enviar = "Marcar como perdida";
       cuerpo = <FormPerder {...props} oportunidadId={panel.oportunidadId} />;
+      break;
+    }
+    case "editar-oportunidad": {
+      const oportunidad = datos?.oportunidades.find((o) => o.id === panel.oportunidadId);
+      titulo = "Editar oportunidad";
+      descripcion = oportunidad?.nombre;
+      enviar = "Guardar cambios";
+      cuerpo = <FormEditarOportunidad {...props} oportunidadId={panel.oportunidadId} />;
+      break;
+    }
+    case "actividad-oportunidad": {
+      const oportunidad = datos?.oportunidades.find((o) => o.id === panel.oportunidadId);
+      titulo = "Registrar actividad";
+      descripcion = oportunidad?.nombre;
+      enviar = "Registrar actividad";
+      cuerpo = <FormActividadOportunidad {...props} oportunidadId={panel.oportunidadId} />;
       break;
     }
   }
