@@ -1,0 +1,339 @@
+// Estado del CRM en el navegador. Parte de los JSON de data/ y guarda los
+// cambios en localStorage. Las páginas lo leen con `useCRM()`.
+
+import { useSyncExternalStore } from "react";
+import {
+  HOY,
+  actividades as actividadesBase,
+  contactos as contactosBase,
+  empresas as empresasBase,
+  oportunidades as oportunidadesBase,
+  tareas as tareasBase,
+} from "@/lib/datos";
+import type {
+  Actividad,
+  Contacto,
+  Empresa,
+  Oportunidad,
+  Prioridad,
+  Servicio,
+  Fuente,
+  Tarea,
+  TipoActividad,
+  TipoTarea,
+  EtapaAbierta,
+} from "@/lib/tipos";
+import { config } from "@/lib/datos";
+
+export interface Datos {
+  empresas: Empresa[];
+  contactos: Contacto[];
+  oportunidades: Oportunidad[];
+  actividades: Actividad[];
+  tareas: Tarea[];
+}
+
+export type EstadoCRM =
+  | { estado: "cargando" }
+  | { estado: "error"; mensaje: string }
+  | { estado: "listo"; datos: Datos };
+
+const CLAVE = "crm:datos:v1";
+const CARGANDO: EstadoCRM = { estado: "cargando" };
+
+function datosBase(): Datos {
+  return {
+    empresas: empresasBase,
+    contactos: contactosBase,
+    oportunidades: oportunidadesBase,
+    actividades: actividadesBase,
+    tareas: tareasBase,
+  };
+}
+
+function leer(): EstadoCRM {
+  try {
+    const crudo = window.localStorage.getItem(CLAVE);
+    if (crudo === null) return { estado: "listo", datos: datosBase() };
+    const datos = JSON.parse(crudo) as Partial<Datos>;
+    const claves: (keyof Datos)[] = ["empresas", "contactos", "oportunidades", "actividades", "tareas"];
+    if (!datos || claves.some((k) => !Array.isArray(datos[k]))) {
+      return { estado: "error", mensaje: "Los datos guardados en este navegador están incompletos." };
+    }
+    return { estado: "listo", datos: datos as Datos };
+  } catch {
+    return { estado: "error", mensaje: "No se pudieron leer los datos guardados en este navegador." };
+  }
+}
+
+let actual: EstadoCRM | null = null;
+const suscriptores = new Set<() => void>();
+
+function emitir() {
+  suscriptores.forEach((fn) => fn());
+}
+
+function suscribir(fn: () => void) {
+  suscriptores.add(fn);
+  const alCambiarEnOtraPestana = (e: StorageEvent) => {
+    if (e.key === CLAVE || e.key === null) {
+      actual = leer();
+      emitir();
+    }
+  };
+  window.addEventListener("storage", alCambiarEnOtraPestana);
+  return () => {
+    suscriptores.delete(fn);
+    window.removeEventListener("storage", alCambiarEnOtraPestana);
+  };
+}
+
+function obtener(): EstadoCRM {
+  if (actual === null) actual = leer();
+  return actual;
+}
+
+export function useCRM(): EstadoCRM {
+  return useSyncExternalStore(suscribir, obtener, () => CARGANDO);
+}
+
+/** Vuelve a leer lo guardado (por ejemplo, después de un error). */
+export function reintentar() {
+  actual = leer();
+  emitir();
+}
+
+/** Borra los cambios locales y vuelve a los datos de data/. */
+export function restablecer() {
+  try {
+    window.localStorage.removeItem(CLAVE);
+  } catch {
+    // Si localStorage no está disponible, seguimos en memoria.
+  }
+  actual = { estado: "listo", datos: datosBase() };
+  emitir();
+}
+
+function guardar(datos: Datos) {
+  actual = { estado: "listo", datos };
+  try {
+    window.localStorage.setItem(CLAVE, JSON.stringify(datos));
+  } catch {
+    // Sin espacio o sin permiso: el cambio queda en memoria para esta sesión.
+  }
+  emitir();
+}
+
+function actualizar(fn: (d: Datos) => Datos) {
+  const e = obtener();
+  if (e.estado !== "listo") return;
+  guardar(fn(e.datos));
+}
+
+/** Copia del estado actual, para poder deshacer una acción con `restaurar`. */
+export function instantanea(): Datos | null {
+  const e = obtener();
+  return e.estado === "listo" ? e.datos : null;
+}
+
+export function restaurar(datos: Datos) {
+  guardar(datos);
+}
+
+let contador = 0;
+function nuevoId(prefijo: string) {
+  contador += 1;
+  return `${prefijo}-${Date.now().toString(36)}${contador.toString(36)}`;
+}
+
+function masReciente(a: string, b: string) {
+  return a >= b ? a : b;
+}
+
+// ─── Acciones ──────────────────────────────────────────────────────────────
+
+export interface NuevaTareaInput {
+  titulo: string;
+  tipo: TipoTarea;
+  vencimiento: string;
+  hora: string | null;
+  prioridad: Prioridad;
+  empresaId: string;
+  oportunidadId: string | null;
+}
+
+export interface NuevaActividadInput {
+  tipo: TipoActividad;
+  fecha: string;
+  resumen: string;
+  empresaId: string;
+  oportunidadId: string;
+  contactoId: string;
+}
+
+function tareaDesde(input: NuevaTareaInput): Tarea {
+  return {
+    id: nuevoId("tar"),
+    ...input,
+    estado: "Pendiente",
+    completadaEl: null,
+  };
+}
+
+function conActividad(d: Datos, input: NuevaActividadInput): Datos {
+  const actividad: Actividad = { id: nuevoId("act"), ...input };
+  return {
+    ...d,
+    actividades: [actividad, ...d.actividades],
+    oportunidades: d.oportunidades.map((o) =>
+      o.id === input.oportunidadId
+        ? { ...o, ultimaActividad: masReciente(o.ultimaActividad, input.fecha) }
+        : o,
+    ),
+    empresas: d.empresas.map((e) =>
+      e.id === input.empresaId
+        ? { ...e, ultimaActividad: masReciente(e.ultimaActividad, input.fecha) }
+        : e,
+    ),
+  };
+}
+
+export function crearTarea(input: NuevaTareaInput) {
+  actualizar((d) => ({ ...d, tareas: [...d.tareas, tareaDesde(input)] }));
+}
+
+export function registrarActividad(input: NuevaActividadInput, siguiente?: NuevaTareaInput) {
+  actualizar((d) => {
+    const conAct = conActividad(d, input);
+    return siguiente ? { ...conAct, tareas: [...conAct.tareas, tareaDesde(siguiente)] } : conAct;
+  });
+}
+
+export function completarTarea(
+  id: string,
+  extras: { actividad?: NuevaActividadInput; siguiente?: NuevaTareaInput } = {},
+) {
+  actualizar((d) => {
+    let r: Datos = {
+      ...d,
+      tareas: d.tareas.map((t) =>
+        t.id === id ? { ...t, estado: "Hecha", completadaEl: HOY } : t,
+      ),
+    };
+    if (extras.actividad) r = conActividad(r, extras.actividad);
+    if (extras.siguiente) r = { ...r, tareas: [...r.tareas, tareaDesde(extras.siguiente)] };
+    return r;
+  });
+}
+
+export function posponerTarea(id: string, vencimiento: string) {
+  actualizar((d) => ({
+    ...d,
+    tareas: d.tareas.map((t) => (t.id === id ? { ...t, vencimiento } : t)),
+  }));
+}
+
+export interface NuevoContactoInput {
+  empresaId: string;
+  nombre: string;
+  puesto: string;
+  correo: string;
+  telefono: string;
+  linkedin: string;
+}
+
+/**
+ * Agrega un contacto. Si la empresa estaba Identificada pasa a Con contacto, y
+ * las tareas pendientes de "buscar contacto" de esa empresa se dan por hechas.
+ */
+export function crearContacto(input: NuevoContactoInput) {
+  actualizar((d) => ({
+    ...d,
+    contactos: [...d.contactos, { id: nuevoId("con"), ...input, notas: "" }],
+    empresas: d.empresas.map((e) =>
+      e.id === input.empresaId && e.estado === "Identificada"
+        ? { ...e, estado: "Con contacto", ultimaActividad: masReciente(e.ultimaActividad, HOY) }
+        : e,
+    ),
+    tareas: d.tareas.map((t) =>
+      t.empresaId === input.empresaId && t.tipo === "buscar contacto" && t.estado === "Pendiente"
+        ? { ...t, estado: "Hecha", completadaEl: HOY }
+        : t,
+    ),
+  }));
+}
+
+export interface NuevaEmpresaInput {
+  nombre: string;
+  sitioWeb: string;
+  industria: string;
+  tamano: string;
+  fuente: Fuente;
+  porQueEncaja: string;
+  senalDeCompra: string | null;
+}
+
+export function crearEmpresa(input: NuevaEmpresaInput): string {
+  const id = nuevoId("emp");
+  actualizar((d) => ({
+    ...d,
+    empresas: [
+      ...d.empresas,
+      {
+        id,
+        ...input,
+        pais: "MX",
+        estado: "Identificada",
+        fechaAlta: HOY,
+        responsable: "Fran",
+        ultimaActividad: HOY,
+      },
+    ],
+  }));
+  return id;
+}
+
+export interface NuevaOportunidadInput {
+  empresaId: string;
+  contactoId: string;
+  servicio: Servicio;
+  valor: number;
+  etapa: EtapaAbierta;
+  fuente: Fuente;
+  fechaCierreEstimada: string | null;
+}
+
+/** Crea la oportunidad junto con su primera tarea: ninguna oportunidad abierta queda sin próximo paso. */
+export function crearOportunidad(input: NuevaOportunidadInput, primeraTarea: Omit<NuevaTareaInput, "oportunidadId" | "empresaId">) {
+  const id = nuevoId("opp");
+  actualizar((d) => {
+    const empresa = d.empresas.find((e) => e.id === input.empresaId);
+    const indice = config.etapas.indexOf(input.etapa);
+    const oportunidad: Oportunidad = {
+      id,
+      ...input,
+      nombre: `${input.servicio} · ${empresa?.nombre ?? ""}`,
+      probabilidad: config.probabilidadPorEtapa[input.etapa],
+      estado: "Abierta",
+      historialEtapas: config.etapas.slice(0, indice + 1).map((etapa) => ({ etapa, desde: HOY })),
+      fechaCreacion: HOY,
+      fechaCierre: null,
+      motivoPerdida: null,
+      responsable: "Fran",
+      propuesta: null,
+      ultimaActividad: HOY,
+    };
+    return {
+      ...d,
+      oportunidades: [...d.oportunidades, oportunidad],
+      empresas: d.empresas.map((e) =>
+        e.id === input.empresaId && e.estado !== "Cliente" ? { ...e, estado: "En proceso" } : e,
+      ),
+      tareas: [
+        ...d.tareas,
+        tareaDesde({ ...primeraTarea, empresaId: input.empresaId, oportunidadId: id }),
+      ],
+    };
+  });
+  return id;
+}
