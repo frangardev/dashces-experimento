@@ -26,6 +26,7 @@ import type {
   TipoActividad,
   TipoTarea,
   EtapaAbierta,
+  EtapaProyecto,
   EstadoEmpresa,
   MotivoPerdida,
 } from "@/lib/tipos";
@@ -196,6 +197,10 @@ interface CrmContexto {
   perderOportunidad: (datos: PerderOportunidad) => void;
   /** Deshace un cambio con la instantánea que devolvió. */
   restaurarOportunidad: (instantanea: Instantanea) => void;
+  /** Cambia la etapa de un proyecto. Al entregarlo, el avance pasa a 100%. Devuelve el proyecto previo para deshacer. */
+  moverProyecto: (id: string, etapa: EtapaProyecto) => Proyecto | null;
+  /** Deshace un cambio de proyecto con el proyecto previo. */
+  restaurarProyecto: (proyecto: Proyecto) => void;
 }
 
 /** Estado de la empresa cuando se queda sin oportunidades abiertas. */
@@ -590,6 +595,31 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
     [actualizar],
   );
 
+  const moverProyecto = useCallback(
+    (id: string, etapa: EtapaProyecto) => {
+      if (carga.estado !== "listo") return null;
+      const previo = carga.datos.proyectos.find((p) => p.id === id);
+      if (!previo || previo.etapa === etapa) return null;
+      actualizar((d) => ({
+        ...d,
+        proyectos: d.proyectos.map((p) =>
+          p.id === id ? { ...p, etapa, avance: etapa === "Entregado" ? 100 : p.avance } : p,
+        ),
+      }));
+      return previo;
+    },
+    [actualizar, carga],
+  );
+
+  const restaurarProyecto = useCallback(
+    (proyecto: Proyecto) =>
+      actualizar((d) => ({
+        ...d,
+        proyectos: d.proyectos.map((p) => (p.id === proyecto.id ? proyecto : p)),
+      })),
+    [actualizar],
+  );
+
   const valor = useMemo<CrmContexto>(
     () => ({
       carga,
@@ -610,8 +640,12 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
       ganarOportunidad,
       perderOportunidad,
       restaurarOportunidad,
+      moverProyecto,
+      restaurarProyecto,
     }),
     [
+      moverProyecto,
+      restaurarProyecto,
       moverOportunidad,
       editarOportunidad,
       ganarOportunidad,
