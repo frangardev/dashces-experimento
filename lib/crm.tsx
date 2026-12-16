@@ -26,6 +26,7 @@ import type {
   TipoActividad,
   TipoTarea,
   EtapaAbierta,
+  EstadoEmpresa,
 } from "@/lib/tipos";
 
 export interface DatosCrm {
@@ -102,6 +103,17 @@ export interface NuevaEmpresa {
   industria: string;
   fuente: Fuente;
   porQueEncaja: string;
+  tamano?: string;
+  pais?: string;
+  senalDeCompra?: string | null;
+}
+
+/** Cambio manual de estado de una empresa (lote, descartar o deshacer). */
+export interface CambioEstadoEmpresa {
+  empresaId: string;
+  estado: EstadoEmpresa;
+  /** Obligatorio al descartar; se borra al salir de Descartada. */
+  motivoDescarte?: string | null;
 }
 
 export interface NuevoContacto {
@@ -134,6 +146,7 @@ interface CrmContexto {
   crearTarea: (tarea: NuevaTarea) => Tarea;
   registrarActividad: (actividad: NuevaActividad) => void;
   crearEmpresa: (empresa: NuevaEmpresa) => Empresa;
+  cambiarEstadoEmpresas: (cambios: CambioEstadoEmpresa[]) => void;
   crearContacto: (contacto: NuevoContacto) => Contacto;
   crearOportunidad: (oportunidad: NuevaOportunidad) => Oportunidad;
 }
@@ -276,12 +289,12 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
         nombre: nueva.nombre,
         sitioWeb: nueva.sitioWeb,
         industria: nueva.industria,
-        tamano: "",
-        pais: "MX",
+        tamano: nueva.tamano ?? "",
+        pais: nueva.pais || "MX",
         fuente: nueva.fuente,
         estado: "Identificada",
         porQueEncaja: nueva.porQueEncaja,
-        senalDeCompra: null,
+        senalDeCompra: nueva.senalDeCompra || null,
         fechaAlta: hoy,
         responsable: "Fran",
         ultimaActividad: hoy,
@@ -290,6 +303,25 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
       return empresa;
     },
     [actualizar, hoy],
+  );
+
+  const cambiarEstadoEmpresas = useCallback(
+    (cambios: CambioEstadoEmpresa[]) => {
+      const porId = new Map(cambios.map((c) => [c.empresaId, c]));
+      actualizar((d) => ({
+        ...d,
+        empresas: d.empresas.map((e) => {
+          const cambio = porId.get(e.id);
+          if (!cambio) return e;
+          return {
+            ...e,
+            estado: cambio.estado,
+            motivoDescarte: cambio.estado === "Descartada" ? (cambio.motivoDescarte ?? null) : null,
+          };
+        }),
+      }));
+    },
+    [actualizar],
   );
 
   const crearContacto = useCallback(
@@ -379,10 +411,12 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
       crearTarea,
       registrarActividad,
       crearEmpresa,
+      cambiarEstadoEmpresas,
       crearContacto,
       crearOportunidad,
     }),
     [
+      cambiarEstadoEmpresas,
       carga,
       config,
       hoy,

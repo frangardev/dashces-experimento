@@ -17,14 +17,17 @@ import {
   FormTarea,
   type InicialTarea,
 } from "./formularios";
+import { FormDescartar, FormEstadoLote } from "./formulariosEmpresas";
 
 export type FormularioNuevo = "empresa" | "oportunidad" | "tarea" | "actividad";
 
 export type Panel =
-  | { tipo: "nuevo"; formulario: FormularioNuevo; tarea?: InicialTarea }
+  | { tipo: "nuevo"; formulario: FormularioNuevo; tarea?: InicialTarea; empresaId?: string }
   | { tipo: "completar"; tareaId: string }
   | { tipo: "posponer"; tareaId: string }
-  | { tipo: "contacto"; empresaId: string };
+  | { tipo: "contacto"; empresaId: string }
+  | { tipo: "descartar"; empresaIds: string[] }
+  | { tipo: "estado-lote"; empresaIds: string[] };
 
 interface PanelesContexto {
   abrir: (panel: Panel) => void;
@@ -118,7 +121,7 @@ function ContenidoPanel({
       const formularios: Record<FormularioNuevo, ReactNode> = {
         tarea: <FormTarea {...props} inicial={panel.tarea} />,
         actividad: <FormActividad {...props} inicial={panel.tarea} />,
-        oportunidad: <FormOportunidad {...props} />,
+        oportunidad: <FormOportunidad {...props} inicial={{ empresaId: panel.empresaId }} />,
         empresa: <FormEmpresa {...props} />,
       };
       cuerpo = (
@@ -157,6 +160,24 @@ function ContenidoPanel({
       descripcion = empresa ? `${empresa.nombre}${empresa.industria ? ` · ${empresa.industria}` : ""}` : undefined;
       enviar = "Agregar contacto";
       cuerpo = <FormContacto {...props} empresaId={panel.empresaId} />;
+      break;
+    }
+    case "descartar": {
+      const nombres = panel.empresaIds
+        .map((id) => datos?.empresas.find((e) => e.id === id)?.nombre)
+        .filter(Boolean);
+      titulo = nombres.length === 1 ? "Descartar empresa" : `Descartar ${nombres.length} empresas`;
+      descripcion = nombres.length === 1 ? nombres[0] : undefined;
+      enviar = "Descartar";
+      cuerpo = <FormDescartar {...props} empresaIds={panel.empresaIds} />;
+      break;
+    }
+    case "estado-lote": {
+      const n = panel.empresaIds.length;
+      titulo = "Cambiar estado";
+      descripcion = `${n} ${n === 1 ? "empresa seleccionada" : "empresas seleccionadas"}`;
+      enviar = "Cambiar estado";
+      cuerpo = <FormEstadoLote {...props} empresaIds={panel.empresaIds} />;
       break;
     }
   }

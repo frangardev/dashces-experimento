@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Button, Checkbox, Input, Select, Textarea, useToast } from "@dashces/ui";
 import { useCrm, useDatos } from "@/lib/crm";
 import { fechaLarga, proximoLunes, sumarDias } from "@/lib/fechas";
 import { tituloSugerido, tipoSugeridoPorEtapa } from "@/lib/hoy";
+import { PAISES, TAMANOS, limpiarSitio, nombrePais, pareceSitio, valoresDistintos } from "@/lib/empresas";
 import type {
   EtapaAbierta,
   Fuente,
@@ -187,44 +188,107 @@ export function FormActividad({
 
 export function FormEmpresa({ idFormulario, onListo }: PropsFormulario) {
   const { config, crearEmpresa } = useCrm();
+  const datos = useDatos();
   const { toast } = useToast();
+  const idIndustrias = useId();
   const [nombre, setNombre] = useState("");
   const [sitioWeb, setSitioWeb] = useState("");
   const [industria, setIndustria] = useState("");
+  const [tamano, setTamano] = useState("");
+  const [pais, setPais] = useState("MX");
   const [fuente, setFuente] = useState<Fuente>("Contacto directo");
   const [porQueEncaja, setPorQueEncaja] = useState("");
-  const [error, setError] = useState<string>();
+  const [senal, setSenal] = useState("");
+  const [errores, setErrores] = useState<{ nombre?: string; sitio?: string }>({});
+
+  const empresas = datos?.empresas ?? [];
+  const industrias = valoresDistintos(empresas, "industria");
+  const paises = [...new Set([...PAISES, ...valoresDistintos(empresas, "pais")])];
 
   function enviar(evento: FormEvent) {
     evento.preventDefault();
-    if (!nombre.trim()) {
-      setError("Escribe el nombre de la empresa.");
-      return;
-    }
-    crearEmpresa({ nombre: nombre.trim(), sitioWeb: sitioWeb.trim(), industria: industria.trim(), fuente, porQueEncaja });
-    toast({ title: "Empresa agregada", description: `${nombre.trim()} · Identificada`, tone: "success" });
+    const sitio = limpiarSitio(sitioWeb);
+    const repetida = sitio ? empresas.find((e) => limpiarSitio(e.sitioWeb).toLowerCase() === sitio.toLowerCase()) : undefined;
+    const nuevosErrores = {
+      nombre: nombre.trim() ? undefined : "Escribe el nombre de la empresa.",
+      sitio: !sitio
+        ? "Escribe el sitio web, por ejemplo empresa.mx."
+        : !pareceSitio(sitio)
+          ? "Escribe un sitio válido, por ejemplo empresa.mx."
+          : repetida
+            ? `Ya tienes ${repetida.nombre} con este sitio web.`
+            : undefined,
+    };
+    setErrores(nuevosErrores);
+    if (nuevosErrores.nombre || nuevosErrores.sitio) return;
+    crearEmpresa({
+      nombre: nombre.trim(),
+      sitioWeb: sitio,
+      industria: industria.trim(),
+      tamano,
+      pais,
+      fuente,
+      porQueEncaja: porQueEncaja.trim(),
+      senalDeCompra: senal.trim() || null,
+    });
+    toast({ title: "Empresa agregada", description: `${nombre.trim()} · Sin contacto`, tone: "success" });
     onListo();
   }
 
   return (
     <form id={idFormulario} className={claseFormulario} onSubmit={enviar} noValidate>
-      <Input label="Nombre" value={nombre} error={error} onChange={(e) => setNombre(e.target.value)} />
-      <Input label="Sitio web" placeholder="empresa.mx" value={sitioWeb} onChange={(e) => setSitioWeb(e.target.value)} />
-      <div className="grid grid-cols-2 gap-4">
-        <Input label="Industria" value={industria} onChange={(e) => setIndustria(e.target.value)} />
-        <Select
-          label="Fuente"
-          options={opciones(config.fuentes)}
-          value={fuente}
-          onChange={(e) => setFuente(e.target.value as Fuente)}
-        />
-      </div>
-      <Textarea
-        label="Por qué encaja"
-        hint="Qué viste que te hace pensar que necesitan tu servicio."
-        value={porQueEncaja}
-        onChange={(e) => setPorQueEncaja(e.target.value)}
+      <Input label="Nombre" value={nombre} error={errores.nombre} autoFocus onChange={(e) => setNombre(e.target.value)} />
+      <Input
+        label="Sitio web"
+        placeholder="empresa.mx"
+        type="url"
+        inputMode="url"
+        value={sitioWeb}
+        error={errores.sitio}
+        onChange={(e) => setSitioWeb(e.target.value)}
       />
+      <fieldset className="flex flex-col gap-4 border-t border-border pt-4">
+        <legend className="text-label-strong text-text">Opcional</legend>
+        <div className="grid grid-cols-2 gap-4">
+          <Input label="Industria" list={idIndustrias} value={industria} onChange={(e) => setIndustria(e.target.value)} />
+          <datalist id={idIndustrias}>
+            {industrias.map((i) => (
+              <option key={i} value={i} />
+            ))}
+          </datalist>
+          <Select
+            label="Tamaño"
+            placeholder="Sin definir"
+            options={TAMANOS.map((t) => ({ value: t, label: `${t} personas` }))}
+            value={tamano}
+            onChange={(e) => setTamano(e.target.value)}
+          />
+          <Select
+            label="País"
+            options={paises.map((p) => ({ value: p, label: nombrePais(p) }))}
+            value={pais}
+            onChange={(e) => setPais(e.target.value)}
+          />
+          <Select
+            label="Fuente"
+            options={opciones(config.fuentes)}
+            value={fuente}
+            onChange={(e) => setFuente(e.target.value as Fuente)}
+          />
+        </div>
+        <Textarea
+          label="Por qué encaja"
+          hint="Qué viste que te hace pensar que necesitan tu servicio."
+          value={porQueEncaja}
+          onChange={(e) => setPorQueEncaja(e.target.value)}
+        />
+        <Input
+          label="Señal de compra"
+          placeholder="Levantó ronda, busca diseñador…"
+          value={senal}
+          onChange={(e) => setSenal(e.target.value)}
+        />
+      </fieldset>
     </form>
   );
 }
@@ -250,9 +314,16 @@ export function FormContacto({ idFormulario, onListo, empresaId }: PropsFormular
     };
     setErrores(nuevosErrores);
     if (nuevosErrores.nombre || nuevosErrores.medio) return;
+    const empresa = datos?.empresas.find((e) => e.id === empresaId);
     crearContacto({ empresaId, nombre: nombre.trim(), puesto: puesto.trim(), correo: correo.trim(), telefono: telefono.trim() });
-    const empresa = datos ? nombreEmpresa(datos.empresas, empresaId) : "";
-    toast({ title: "Contacto agregado", description: `${empresa} pasó a Con contacto.`, tone: "success" });
+    toast({
+      title: "Contacto agregado",
+      description:
+        empresa?.estado === "Identificada"
+          ? `${empresa.nombre} pasó a Con contacto.`
+          : `${nombre.trim()} · ${empresa?.nombre ?? ""}`,
+      tone: "success",
+    });
     onListo();
   }
 
@@ -275,12 +346,18 @@ export function FormContacto({ idFormulario, onListo, empresaId }: PropsFormular
 // ---------------------------------------------------------------------------
 // Nueva oportunidad
 
-export function FormOportunidad({ idFormulario, onListo }: PropsFormulario) {
+export function FormOportunidad({
+  idFormulario,
+  onListo,
+  inicial,
+}: PropsFormulario & { inicial?: { empresaId?: string } }) {
   const { config, hoy, crearOportunidad } = useCrm();
   const datos = useDatos();
   const { toast } = useToast();
-  const [empresaId, setEmpresaId] = useState("");
-  const [contactoId, setContactoId] = useState("");
+  const [empresaId, setEmpresaId] = useState(inicial?.empresaId ?? "");
+  const [contactoId, setContactoId] = useState(
+    () => datos?.contactos.find((c) => c.empresaId === inicial?.empresaId)?.id ?? "",
+  );
   const [servicio, setServicio] = useState<Servicio>(config.servicios[0]);
   const [valor, setValor] = useState("");
   const [etapa, setEtapa] = useState<EtapaAbierta>("Por contactar");
