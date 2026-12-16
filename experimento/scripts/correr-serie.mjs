@@ -98,12 +98,45 @@ function claude(prompt, formato) {
   });
 }
 
-// 0. Instrucciones personales que podrían colarse.
+/** Separa la salida stream-json en eventos. */
+function parsearEventos(stdout) {
+  return stdout
+    .split('\n')
+    .filter((l) => l.trim().startsWith('{'))
+    .map((l) => {
+      try {
+        return JSON.parse(l);
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+}
+
+/** Commit de main del design system en este momento, para saber si el MCP (que sirve main) cambió. */
+async function commitDelDesignSystem() {
+  try {
+    const r = await fetch('https://api.github.com/repos/frangardev/dashces-ds/commits/main', {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
+    if (!r.ok) return null;
+    const datos = await r.json();
+    return { sha: datos.sha, fecha: datos.commit?.committer?.date ?? null };
+  } catch {
+    return null;
+  }
+}
+
+// 0. Instrucciones personales que podrían colarse. ~/.claude/skills/synced (skills sincronizadas desde
+// claude.ai) no se carga con --setting-sources project (comprobado en la serie de prueba c-99).
 const dirUsuario = path.join(os.homedir(), '.claude');
-const personales = [path.join(dirUsuario, 'CLAUDE.md'), path.join(dirUsuario, 'skills')].filter((p) => {
-  if (!fs.existsSync(p)) return false;
-  return fs.statSync(p).isDirectory() ? fs.readdirSync(p).length > 0 : true;
-});
+const dirSkills = path.join(dirUsuario, 'skills');
+const personales = [
+  path.join(dirUsuario, 'CLAUDE.md'),
+  ...(fs.existsSync(dirSkills)
+    ? fs.readdirSync(dirSkills).filter((n) => n !== 'synced').map((n) => path.join(dirSkills, n))
+    : []),
+].filter((p) => fs.existsSync(p));
 if (personales.length && !args['ignorar-usuario']) {
   fallar(
     `Hay instrucciones personales que se pueden colar en la corrida:\n  ${personales.join('\n  ')}\n` +
@@ -148,14 +181,19 @@ const datosSerie = leerJson(archivoSerie) ?? {
   claudeCode: versionClaude,
   node: process.version,
   sistema: `${os.type()} ${os.release()}`,
-  banderas: banderasClaude('json'),
+  banderas: banderasClaude('stream-json'),
   entorno: ENTORNO_CLAUDE,
+  // El MCP de la versión C sirve la documentación de main del design system: se anota su commit al
+  // empezar y al terminar. Si cambian, el MCP pudo describir algo distinto durante la serie.
+  designSystemMain: { inicio: await commitDelDesignSystem(), fin: null },
   preview: args.preview && args.preview !== true ? args.preview : null,
   observaciones: [],
   inicio: new Date().toISOString(),
   fin: null,
   paginas: [],
 };
+datosSerie.designSystemMain ??= { inicio: null, fin: null };
+datosSerie.observaciones ??= [];
 escribirJson(archivoSerie, datosSerie);
 
 // 3. Verificación de aislamiento.
@@ -167,17 +205,7 @@ if (!retomando) {
     '2) skills disponibles; 3) servidores MCP conectados y sus herramientas. ' +
     'Si no hay alguno, dilo explícitamente.';
   const r = claude(pregunta, 'stream-json');
-  const eventos = r.stdout
-    .split('\n')
-    .filter((l) => l.trim().startsWith('{'))
-    .map((l) => {
-      try {
-        return JSON.parse(l);
-      } catch {
-        return null;
-      }
-    })
-    .filter(Boolean);
+  const eventos = parsearEventos(r.stdout);
   const init = eventos.find((e) => e.type === 'system' && e.subtype === 'init') ?? null;
   const resultado = eventos.find((e) => e.type === 'result') ?? null;
   escribirJson(path.join(dirResultados, 'aislamiento-init.json'), init);
@@ -215,17 +243,45 @@ if (retomando) {
   if (empezar < 0) fallar(`No existe la página ${args.desde}. Opciones: ${paginas.map((p) => p.slug).join(', ')}`);
 }
 
+const MAX_INTENTOS = 3;
+
 for (const pagina of paginas.slice(empezar)) {
   console.log(`\n▸ Página ${pagina.slug}: ${pagina.nombre}`);
   const inicio = Date.now();
-  const r = claude(armarPrompt(pagina), 'json');
+  const intentos = [];
   let salida;
-  try {
-    salida = JSON.parse(r.stdout);
-  } catch {
-    salida = { is_error: true, codigo: r.status, stdout: r.stdout, stderr: r.stderr };
+  for (let intento = 1; intento <= MAX_INTENTOS; intento++) {
+    // stream-json guarda cada evento de la sesión (herramientas usadas, lecturas, MCP…); el último
+    // evento "result" tiene lo mismo que --output-format json (costo, tokens, turnos).
+    const r = claude(armarPrompt(pagina), 'stream-json');
+    const eventos = parsearEventos(r.stdout);
+    const init = eventos.find((e) => e.type === 'system' && e.subtype === 'init');
+    salida = eventos.findLast((e) => e.type === 'result') ?? {
+      is_error: true,
+      codigo: r.status,
+      stderr: r.stderr,
+    };
+    fs.writeFileSync(path.join(dirResultados, `${pagina.slug}.jsonl`), r.stdout, 'utf8');
+    escribirJson(path.join(dirResultados, `${pagina.slug}.json`), salida);
+
+    // En C, si el MCP no conectó al arrancar, la página no cuenta: se descartan sus cambios y se repite.
+    const mcp = (init?.mcp_servers ?? []).find((s) => s.name === 'dashces');
+    const mcpFallo = version === 'c' && mcp?.status !== 'connected';
+    intentos.push({ intento, mcpEstado: mcp?.status ?? null, costoUsd: salida.total_cost_usd ?? null });
+    if (!mcpFallo) break;
+    console.log(`  ⚠ el MCP dashces arrancó como "${mcp?.status ?? 'ausente'}" (intento ${intento} de ${MAX_INTENTOS})`);
+    if (intento < MAX_INTENTOS) {
+      fs.renameSync(
+        path.join(dirResultados, `${pagina.slug}.jsonl`),
+        path.join(dirResultados, `${pagina.slug}.intento-${intento}.jsonl`),
+      );
+      ejecutar('git', ['reset', '--hard', '-q'], { cwd: dir, silencioso: true });
+      ejecutar('git', ['clean', '-fdq'], { cwd: dir, silencioso: true });
+      await new Promise((r) => setTimeout(r, 30_000));
+    } else {
+      datosSerie.observaciones.push(`${pagina.slug}: el MCP no conectó en ${MAX_INTENTOS} intentos; se quedó el último.`);
+    }
   }
-  escribirJson(path.join(dirResultados, `${pagina.slug}.json`), salida);
 
   ejecutar('git', ['add', '-A'], { cwd: dir, silencioso: true });
   ejecutar('git', ['commit', '--allow-empty', '-q', '-m', `Página: ${pagina.nombre}`], { cwd: dir, silencioso: true });
@@ -238,6 +294,7 @@ for (const pagina of paginas.slice(empezar)) {
     commit,
     error: Boolean(salida.is_error),
     segundos: Math.round((Date.now() - inicio) / 1000),
+    intentos,
   });
   escribirJson(archivoSerie, datosSerie);
   console.log(
@@ -248,6 +305,14 @@ for (const pagina of paginas.slice(empezar)) {
 }
 
 datosSerie.fin = new Date().toISOString();
+datosSerie.designSystemMain.fin = await commitDelDesignSystem();
+const { inicio: dsInicio, fin: dsFin } = datosSerie.designSystemMain;
+if (dsInicio?.sha && dsFin?.sha && dsInicio.sha !== dsFin.sha) {
+  datosSerie.observaciones.push(
+    `main del design system cambió durante la serie (${dsInicio.sha.slice(0, 7)} → ${dsFin.sha.slice(0, 7)}): el MCP pudo servir documentación distinta.`,
+  );
+  console.log('  ⚠ main del design system cambió durante la serie (anotado en serie.json)');
+}
 escribirJson(archivoSerie, datosSerie);
 
 // 5. Subir la rama de la corrida (Vercel genera su preview).

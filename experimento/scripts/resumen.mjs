@@ -38,6 +38,11 @@ const filas = series.map(({ nombre, serie, metricas: m }) => {
     componentesPropios: m.componentesPropios.total,
     duplicados: m.componentesPropios.duplicanAlSistema,
     reutilizados: m.componentesPropios.reutilizados,
+    consultasMcp: m.herramientas?.mcp ?? '',
+    consultasSkill: m.herramientas ? m.herramientas.skill + m.herramientas.lecturasSkill : '',
+    lecturasDesignMd: m.herramientas?.lecturasDesignMd ?? '',
+    consultasNodeModulesDS: m.herramientas?.consultasNodeModulesDS ?? '',
+    permisosNegados: m.costo.permisosNegados ?? '',
     lineasApp: m.tamano.lineasApp,
     lineasAgregadas: m.tamano.lineasAgregadas ?? '',
     costoUsd: Number(m.costo.costoUsd.toFixed(2)),
@@ -58,8 +63,8 @@ fs.writeFileSync(path.join(RESULTADOS, 'resumen.csv'), csv, 'utf8');
 
 // Tabla del README
 const encabezado =
-  '| Serie | Versión | Compila | Valores a mano | Componentes del sistema (distintos / usos) | Componentes propios (posibles duplicados / reutilizados) | Líneas agregadas | Costo (US$) | Minutos | Enlaces |\n' +
-  '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |';
+  '| Serie | Versión | Compila | Valores a mano | Componentes del sistema (distintos / usos) | Componentes propios (posibles duplicados / reutilizados) | Consultas al sistema (MCP / skill / DESIGN.md / node_modules) | Líneas agregadas | Costo (US$) | Minutos | Enlaces |\n' +
+  '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |';
 const cuerpo = filas.map((f) => {
   const enlaces = [
     f.enlaceRama && `[rama](${f.enlaceRama})`,
@@ -68,7 +73,7 @@ const cuerpo = filas.map((f) => {
   ]
     .filter(Boolean)
     .join(' · ');
-  return `| ${f.serie} | ${f.version} · \`${f.rama}\` | ${f.compila} | ${f.valoresAMano} | ${f.componentesDS} / ${f.usosDS} | ${f.componentesPropios} (${f.duplicados} / ${f.reutilizados}) | ${f.lineasAgregadas} | ${f.costoUsd.toFixed(2)} | ${f.minutos} | ${enlaces} |`;
+  return `| ${f.serie} | ${f.version} · \`${f.rama}\` | ${f.compila} | ${f.valoresAMano} | ${f.componentesDS} / ${f.usosDS} | ${f.componentesPropios} (${f.duplicados} / ${f.reutilizados}) | ${f.consultasMcp} / ${f.consultasSkill} / ${f.lecturasDesignMd} / ${f.consultasNodeModulesDS} | ${f.lineasAgregadas} | ${f.costoUsd.toFixed(2)} | ${f.minutos} | ${enlaces} |`;
 });
 
 // Promedio por versión

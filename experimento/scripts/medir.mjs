@@ -294,6 +294,63 @@ const costoPorPagina = paginas.map((p) => {
 });
 const sumar = (campo) => costoPorPagina.reduce((t, p) => t + (p[campo] ?? 0), 0);
 
+// ── 6b. Herramientas: de dónde sacó la IA cómo usar el sistema ───────────────────────────────────
+// Sale de <página>.jsonl (stream-json de correr-serie.mjs): cada tool_use de la sesión, subagentes incluidos.
+console.log('▸ Herramientas usadas');
+function herramientasDePagina(slug) {
+  const archivo = path.join(dirResultados, `${slug}.jsonl`);
+  if (!fs.existsSync(archivo)) return null;
+  const r = {
+    llamadas: 0,
+    porHerramienta: {},
+    mcp: 0,
+    mcpPorHerramienta: {},
+    skill: 0,
+    skillsInvocadas: {},
+    lecturasSkill: 0,
+    lecturasDesignMd: 0,
+    lecturasAgentsMd: 0,
+    consultasNodeModulesDS: 0,
+    mcpEstadoInicial: null,
+  };
+  for (const linea of fs.readFileSync(archivo, 'utf8').split('\n')) {
+    if (!linea.trim().startsWith('{')) continue;
+    let e;
+    try {
+      e = JSON.parse(linea);
+    } catch {
+      continue;
+    }
+    if (e.type === 'system' && e.subtype === 'init') {
+      r.mcpEstadoInicial = (e.mcp_servers ?? []).find((s) => s.name === 'dashces')?.status ?? null;
+    }
+    if (e.type !== 'assistant') continue;
+    for (const b of e.message?.content ?? []) {
+      if (b.type !== 'tool_use') continue;
+      r.llamadas++;
+      r.porHerramienta[b.name] = (r.porHerramienta[b.name] ?? 0) + 1;
+      const entrada = JSON.stringify(b.input ?? {}).replace(/\\\\/g, '/');
+      if (b.name.startsWith('mcp__dashces__')) {
+        r.mcp++;
+        const corto = b.name.replace('mcp__dashces__', '');
+        r.mcpPorHerramienta[corto] = (r.mcpPorHerramienta[corto] ?? 0) + 1;
+      }
+      if (b.name === 'Skill') {
+        r.skill++;
+        const nombre = b.input?.skill ?? b.input?.name ?? '?';
+        r.skillsInvocadas[nombre] = (r.skillsInvocadas[nombre] ?? 0) + 1;
+      }
+      if (/\.claude\/skills\//.test(entrada)) r.lecturasSkill++;
+      if (/DESIGN\.md/.test(entrada)) r.lecturasDesignMd++;
+      if (/AGENTS\.md/.test(entrada)) r.lecturasAgentsMd++;
+      if (/node_modules\/@dashces/.test(entrada)) r.consultasNodeModulesDS++;
+    }
+  }
+  return r;
+}
+const herramientasPorPagina = paginas.map((p) => ({ slug: p.slug, ...(herramientasDePagina(p.slug) ?? { falta: true }) }));
+const sumarH = (campo) => herramientasPorPagina.reduce((t, p) => t + (p[campo] ?? 0), 0);
+
 // ── 7. Capturas ──────────────────────────────────────────────────────────────────────────────────
 const capturas = [];
 if (!args['sin-capturas'] && compila) {
@@ -371,6 +428,17 @@ const metricas = {
     tokensCacheEscritura: sumar('tokensCacheEscritura'),
     tokensCacheLectura: sumar('tokensCacheLectura'),
     porPagina: costoPorPagina,
+  },
+  herramientas: {
+    nota: 'Llamadas a herramientas de cada sesión (de <página>.jsonl). lecturas*/consultas* cuentan las llamadas cuya entrada menciona esa ruta.',
+    llamadas: sumarH('llamadas'),
+    mcp: sumarH('mcp'),
+    skill: sumarH('skill'),
+    lecturasSkill: sumarH('lecturasSkill'),
+    lecturasDesignMd: sumarH('lecturasDesignMd'),
+    lecturasAgentsMd: sumarH('lecturasAgentsMd'),
+    consultasNodeModulesDS: sumarH('consultasNodeModulesDS'),
+    porPagina: herramientasPorPagina,
   },
   capturas,
 };
