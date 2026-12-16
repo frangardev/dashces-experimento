@@ -15,14 +15,14 @@ const series = fs
   .filter((d) => d.isDirectory())
   .map((d) => {
     const dir = path.join(RESULTADOS, d.name);
-    return { nombre: d.name, serie: leerJson(path.join(dir, 'serie.json'), {}), metricas: leerJson(path.join(dir, 'metricas.json')) };
+    return { nombre: d.name, serie: leerJson(path.join(dir, 'serie.json'), {}), metricas: leerJson(path.join(dir, 'metricas.json')), revision: leerJson(path.join(dir, 'revision.json')) };
   })
   .filter((s) => s.metricas)
   .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
 
 const REGLAS = ['no-raw-colors', 'no-arbitrary-values', 'no-default-palette', 'no-style-values', 'prefer-components'];
 
-const filas = series.map(({ nombre, serie, metricas: m }) => {
+const filas = series.map(({ nombre, serie, metricas: m, revision }) => {
   const version = VERSIONES[nombre.split('-')[0]];
   return {
     serie: nombre,
@@ -30,6 +30,8 @@ const filas = series.map(({ nombre, serie, metricas: m }) => {
     rama: m.rama ?? serie.rama ?? version?.rama ?? '',
     modelo: serie.modelo ?? '',
     compila: m.compila ? 'sí' : 'no',
+    revisionVisual: revision?.promedio ?? '',
+    ...Object.fromEntries(Object.entries(revision?.calificaciones ?? {}).map(([k, v]) => [`visual_${k}`, v])),
     valoresAMano: m.valoresAMano.total,
     ...Object.fromEntries(REGLAS.map((r) => [r, m.valoresAMano.porRegla[r] ?? 0])),
     desactivaciones: m.valoresAMano.desactivaciones,
@@ -63,8 +65,8 @@ fs.writeFileSync(path.join(RESULTADOS, 'resumen.csv'), csv, 'utf8');
 
 // Tabla del README
 const encabezado =
-  '| Serie | Versión | Compila | Valores a mano | Componentes del sistema (distintos / usos) | Componentes propios (posibles duplicados / reutilizados) | Consultas al sistema (MCP / skill / DESIGN.md / node_modules) | Líneas agregadas | Costo (US$) | Minutos | Enlaces |\n' +
-  '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |';
+  '| Serie | Versión | Compila | Revisión visual (1–5) | Valores a mano | Componentes del sistema (distintos / usos) | Componentes propios (posibles duplicados / reutilizados) | Consultas al sistema (MCP / skill / DESIGN.md / node_modules) | Líneas agregadas | Costo (US$) | Minutos | Enlaces |\n' +
+  '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |';
 const cuerpo = filas.map((f) => {
   const enlaces = [
     f.enlaceRama && `[rama](${f.enlaceRama})`,
@@ -73,7 +75,7 @@ const cuerpo = filas.map((f) => {
   ]
     .filter(Boolean)
     .join(' · ');
-  return `| ${f.serie} | ${f.version} · \`${f.rama}\` | ${f.compila} | ${f.valoresAMano} | ${f.componentesDS} / ${f.usosDS} | ${f.componentesPropios} (${f.duplicados} / ${f.reutilizados}) | ${f.consultasMcp} / ${f.consultasSkill} / ${f.lecturasDesignMd} / ${f.consultasNodeModulesDS} | ${f.lineasAgregadas} | ${f.costoUsd.toFixed(2)} | ${f.minutos} | ${enlaces} |`;
+  return `| ${f.serie} | ${f.version} · \`${f.rama}\` | ${f.compila} | ${f.revisionVisual === '' ? '—' : f.revisionVisual} | ${f.valoresAMano} | ${f.componentesDS} / ${f.usosDS} | ${f.componentesPropios} (${f.duplicados} / ${f.reutilizados}) | ${f.consultasMcp} / ${f.consultasSkill} / ${f.lecturasDesignMd} / ${f.consultasNodeModulesDS} | ${f.lineasAgregadas} | ${f.costoUsd.toFixed(2)} | ${f.minutos} | ${enlaces} |`;
 });
 
 // Promedio por versión
@@ -83,7 +85,9 @@ const porVersion = Object.values(VERSIONES)
   .filter(({ lista }) => lista.length)
   .map(({ v, lista }) => {
     const r = (campo, dec = 1) => promedio(lista, campo).toFixed(dec);
-    return `| ${v.letra} · \`${v.rama}\` | ${lista.length} | ${r('valoresAMano')} | ${REGLAS.map((regla) => r(regla)).join(' | ')} | ${r('componentesDS')} | ${r('componentesPropios')} | ${r('duplicados')} | ${r('costoUsd', 2)} |`;
+    const conRevision = lista.filter((f) => f.revisionVisual !== '');
+    const visual = conRevision.length ? promedio(conRevision, 'revisionVisual').toFixed(2) : '—';
+    return `| ${v.letra} · \`${v.rama}\` | ${lista.length} | ${visual} | ${r('valoresAMano')} | ${REGLAS.map((regla) => r(regla)).join(' | ')} | ${r('componentesDS')} | ${r('componentesPropios')} | ${r('duplicados')} | ${r('costoUsd', 2)} |`;
   });
 
 const tabla = filas.length
@@ -95,8 +99,8 @@ const tabla = filas.length
       '',
       '### Promedio por versión',
       '',
-      `| Versión | Series | Valores a mano | ${REGLAS.map((r) => `\`${r}\``).join(' | ')} | Componentes del sistema | Componentes propios | Posibles duplicados | Costo (US$) |`,
-      `| --- | ---: | ---: | ${REGLAS.map(() => '---:').join(' | ')} | ---: | ---: | ---: | ---: |`,
+      `| Versión | Series | Revisión visual (1–5) | Valores a mano | ${REGLAS.map((r) => `\`${r}\``).join(' | ')} | Componentes del sistema | Componentes propios | Posibles duplicados | Costo (US$) |`,
+      `| --- | ---: | ---: | ---: | ${REGLAS.map(() => '---:').join(' | ')} | ---: | ---: | ---: | ---: |`,
       ...porVersion,
     ].join('\n')
   : '_Todavía no hay series medidas._';

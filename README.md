@@ -35,6 +35,7 @@ experimento/
   scripts/
     correr-serie.mjs   Corre una serie completa de una versión
     medir.mjs          Mide una corrida
+    revision-ciega.mjs Revisión visual a ciegas de las capturas
     resumen.mjs        Junta todas las series en resultados/ y en la tabla de abajo
 resultados/        Una carpeta por serie (serie.json, salida de cada página, métricas y capturas)
 ```
@@ -53,6 +54,9 @@ npm run serie -- --version a --n 1    # A: desde-cero
 npm run serie -- --version b --n 1    # B: sin-sistema
 npm run serie -- --version c --n 1    # C: con-sistema
 
+npm run revision:preparar # al final: revisión visual a ciegas (ver protocolo)
+npm run revision:revelar  # cuando termines de calificar
+
 npm run resumen           # actualiza resultados/resumen.csv y la tabla de abajo
 ```
 
@@ -66,4 +70,4 @@ Antes de la primera serie, aparta tus instrucciones personales de Claude Code (`
 _Todavía no hay series medidas._
 <!-- resultados:fin -->
 
-"Valores a mano" cuenta los errores de las reglas de `@dashces/eslint-plugin` sobre el código de cada corrida, en las tres versiones. Los posibles duplicados se detectan por nombre o función con una heurística y se revisan a mano.
+"Revisión visual" es el promedio (1 a 5) de una calificación a ciegas de las capturas: consistencia, jerarquía, color, espaciado y acabado. "Valores a mano" cuenta los errores de las reglas de `@dashces/eslint-plugin` sobre el código de cada corrida, en las tres versiones. Los posibles duplicados se detectan por nombre o función con una heurística y se revisan a mano.

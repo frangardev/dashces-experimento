@@ -66,6 +66,25 @@ En A, la reutilización se mide contra los componentes que la propia IA creó en
 
 `scripts/resumen.mjs` junta todas las series en `resultados/resumen.csv` y actualiza la tabla de resultados del README, con enlaces a la rama de cada corrida, su preview y sus métricas.
 
+## Revisión visual a ciegas
+
+Las reglas de `@dashces/eslint-plugin` miden "valores escritos a mano", pero en C la IA tiene esas mismas reglas y su `AGENTS.md` le pide corregir todos los errores: C tiende a 0 por cómo está armada. Esa métrica no basta para comparar la calidad visual, así que, cuando todas las series estén medidas, se califican las capturas sin saber de qué versión es cada una:
+
+1. `npm run revision:preparar` copia las capturas de todas las series a `resultados/revision-ciega/` con un código al azar por serie (por ejemplo `S3F2A`), en orden al azar, y crea la galería `index.html` y la hoja `calificaciones.csv`. La clave código → serie queda en `.clave.json` y no se abre hasta terminar.
+2. Se califica cada serie del 1 al 5, mirando sus 6 páginas juntas, en cinco criterios:
+
+   | Criterio | Pregunta |
+   | --- | --- |
+   | `consistencia` | ¿Las 6 páginas se sienten del mismo producto? Mismos patrones para lo mismo |
+   | `jerarquia` | ¿Se entiende de un vistazo qué es lo más importante y en qué orden leer? |
+   | `color` | ¿El color se usa con intención y con moderación? |
+   | `espaciado` | ¿Márgenes, separaciones y alineaciones son parejos? |
+   | `acabado` | ¿Se ve como un producto terminado? Nada roto, cortado o desbordado |
+
+3. `npm run revision:revelar` revela la clave y guarda las calificaciones en `resultados/<serie>/revision.json`. `npm run resumen` agrega el promedio a la tabla del README.
+
+Limitación: la versión A se reconoce por su estilo (no usa el tema de dashces), así que la revisión es ciega sobre todo entre B y C. Las series de una misma versión no se distinguen entre sí.
+
 ## Notas de la configuración
 
 Decisiones tomadas al preparar el repositorio (15 de diciembre de 2026) que pueden afectar los resultados:

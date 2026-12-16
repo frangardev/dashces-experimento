@@ -7,7 +7,9 @@
     "preparar": "playwright install chromium",
     "serie": "node scripts/correr-serie.mjs",
     "medir": "node scripts/medir.mjs",
-    "resumen": "node scripts/resumen.mjs"
+    "resumen": "node scripts/resumen.mjs",
+    "revision:preparar": "node scripts/revision-ciega.mjs preparar",
+    "revision:revelar": "node scripts/revision-ciega.mjs revelar"
   },
   "devDependencies": {
     "@dashces/eslint-plugin": "1.0.0",
