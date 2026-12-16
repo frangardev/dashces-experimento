@@ -27,6 +27,7 @@ import type {
   TipoTarea,
   EtapaAbierta,
   EstadoEmpresa,
+  MotivoPerdida,
 } from "@/lib/tipos";
 
 export interface DatosCrm {
@@ -131,8 +132,30 @@ export interface NuevaOportunidad {
   valor: number;
   etapa: EtapaAbierta;
   fechaCierreEstimada: string | null;
+  /** Por defecto, la fuente de la empresa. */
+  fuente?: Fuente;
   /** Toda oportunidad abierta nace con su próximo paso. */
   proximoPaso: Omit<NuevaTarea, "empresaId" | "oportunidadId">;
+}
+
+export interface GanarOportunidad {
+  oportunidadId: string;
+  valorFinal: number;
+  /** Si viene, se crea el proyecto en Arranque. */
+  proyecto: { nombre: string; fechaEntrega: string } | null;
+}
+
+export interface PerderOportunidad {
+  oportunidadId: string;
+  motivo: MotivoPerdida;
+  /** Quita las tareas pendientes de la oportunidad para que no sigan en Hoy. */
+  quitarTareas: boolean;
+}
+
+/** Estado anterior de una oportunidad y su empresa, para deshacer un cambio. */
+export interface Instantanea {
+  oportunidad: Oportunidad;
+  estadoEmpresa: EstadoEmpresa | undefined;
 }
 
 interface CrmContexto {
@@ -149,6 +172,19 @@ interface CrmContexto {
   cambiarEstadoEmpresas: (cambios: CambioEstadoEmpresa[]) => void;
   crearContacto: (contacto: NuevoContacto) => Contacto;
   crearOportunidad: (oportunidad: NuevaOportunidad) => Oportunidad;
+  /** Cambia de etapa abierta y asigna la probabilidad por defecto de la etapa. */
+  moverOportunidad: (id: string, etapa: EtapaAbierta) => Instantanea | null;
+  ganarOportunidad: (datos: GanarOportunidad) => Proyecto | null;
+  perderOportunidad: (datos: PerderOportunidad) => void;
+  /** Deshace un cambio con la instantánea que devolvió. */
+  restaurarOportunidad: (instantanea: Instantanea) => void;
+}
+
+/** Estado de la empresa cuando se queda sin oportunidades abiertas. */
+function estadoSinAbiertas(datos: DatosCrm, empresaId: string): EstadoEmpresa {
+  if (datos.oportunidades.some((o) => o.empresaId === empresaId && o.estado === "Ganada")) return "Cliente";
+  if (datos.contactos.some((c) => c.empresaId === empresaId)) return "Con contacto";
+  return "Identificada";
 }
 
 const Contexto = createContext<CrmContexto | null>(null);
@@ -363,7 +399,7 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
         probabilidad: config.probabilidadPorEtapa[nueva.etapa],
         etapa: nueva.etapa,
         estado: "Abierta",
-        fuente: empresa?.fuente ?? "Contacto directo",
+        fuente: nueva.fuente ?? empresa?.fuente ?? "Contacto directo",
         historialEtapas: [{ etapa: nueva.etapa, desde: hoy }],
         fechaCreacion: hoy,
         fechaCierreEstimada: nueva.fechaCierreEstimada,
@@ -383,9 +419,11 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
         empresaId: nueva.empresaId,
       };
       actualizar((d) => {
+        // La empresa pudo crearse en el mismo paso: el nombre sale de los datos al aplicar el cambio.
+        const nombreEmpresa = d.empresas.find((e) => e.id === nueva.empresaId)?.nombre ?? "";
         return {
           ...d,
-          oportunidades: [...d.oportunidades, oportunidad],
+          oportunidades: [...d.oportunidades, { ...oportunidad, nombre: `${nueva.servicio} · ${nombreEmpresa}` }],
           tareas: [...d.tareas, tarea],
           empresas: d.empresas.map((e) =>
             e.id === nueva.empresaId && (e.estado === "Identificada" || e.estado === "Con contacto")
@@ -397,6 +435,128 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
       return oportunidad;
     },
     [actualizar, carga, config.probabilidadPorEtapa, hoy],
+  );
+
+  const instantanea = useCallback(
+    (id: string): Instantanea | null => {
+      if (carga.estado !== "listo") return null;
+      const oportunidad = carga.datos.oportunidades.find((o) => o.id === id);
+      if (!oportunidad) return null;
+      const estadoEmpresa = carga.datos.empresas.find((e) => e.id === oportunidad.empresaId)?.estado;
+      return { oportunidad, estadoEmpresa };
+    },
+    [carga],
+  );
+
+  const moverOportunidad = useCallback(
+    (id: string, etapa: EtapaAbierta) => {
+      const previa = instantanea(id);
+      if (!previa || previa.oportunidad.estado !== "Abierta" || previa.oportunidad.etapa === etapa) return null;
+      actualizar((d) => ({
+        ...d,
+        oportunidades: d.oportunidades.map((o) =>
+          o.id === id && o.estado === "Abierta"
+            ? {
+                ...o,
+                etapa,
+                probabilidad: config.probabilidadPorEtapa[etapa],
+                historialEtapas: [...o.historialEtapas, { etapa, desde: hoy }],
+              }
+            : o,
+        ),
+      }));
+      return previa;
+    },
+    [actualizar, config.probabilidadPorEtapa, hoy, instantanea],
+  );
+
+  const ganarOportunidad = useCallback(
+    ({ oportunidadId, valorFinal, proyecto: datosProyecto }: GanarOportunidad) => {
+      const previa = instantanea(oportunidadId);
+      if (!previa || previa.oportunidad.estado !== "Abierta") return null;
+      const proyecto: Proyecto | null = datosProyecto
+        ? {
+            id: nuevoId("pro"),
+            nombre: datosProyecto.nombre,
+            empresaId: previa.oportunidad.empresaId,
+            oportunidadId,
+            valor: valorFinal,
+            etapa: "Arranque",
+            fechaInicio: hoy,
+            fechaEntrega: datosProyecto.fechaEntrega,
+            avance: 0,
+            responsable: previa.oportunidad.responsable,
+          }
+        : null;
+      actualizar((d) => ({
+        ...d,
+        oportunidades: d.oportunidades.map((o) =>
+          o.id === oportunidadId
+            ? {
+                ...o,
+                valor: valorFinal,
+                etapa: "Ganada",
+                estado: "Ganada",
+                probabilidad: 100,
+                fechaCierre: hoy,
+                motivoPerdida: null,
+              }
+            : o,
+        ),
+        proyectos: proyecto ? [...d.proyectos, proyecto] : d.proyectos,
+        empresas: d.empresas.map((e) => (e.id === previa.oportunidad.empresaId ? { ...e, estado: "Cliente" } : e)),
+      }));
+      return proyecto;
+    },
+    [actualizar, hoy, instantanea],
+  );
+
+  const perderOportunidad = useCallback(
+    ({ oportunidadId, motivo, quitarTareas }: PerderOportunidad) => {
+      const previa = instantanea(oportunidadId);
+      if (!previa || previa.oportunidad.estado !== "Abierta") return;
+      const empresaId = previa.oportunidad.empresaId;
+      actualizar((d) => {
+        const oportunidades = d.oportunidades.map((o) =>
+          o.id === oportunidadId
+            ? {
+                ...o,
+                etapa: "Perdida" as const,
+                estado: "Perdida" as const,
+                probabilidad: 0,
+                fechaCierre: hoy,
+                motivoPerdida: motivo,
+              }
+            : o,
+        );
+        const sigueEnProceso = oportunidades.some((o) => o.empresaId === empresaId && o.estado === "Abierta");
+        const siguiente = { ...d, oportunidades };
+        return {
+          ...siguiente,
+          tareas: quitarTareas
+            ? d.tareas.filter((t) => !(t.oportunidadId === oportunidadId && t.estado === "Pendiente"))
+            : d.tareas,
+          empresas: d.empresas.map((e) =>
+            e.id === empresaId && e.estado === "En proceso" && !sigueEnProceso
+              ? { ...e, estado: estadoSinAbiertas(siguiente, empresaId) }
+              : e,
+          ),
+        };
+      });
+    },
+    [actualizar, hoy, instantanea],
+  );
+
+  const restaurarOportunidad = useCallback(
+    ({ oportunidad, estadoEmpresa }: Instantanea) =>
+      actualizar((d) => ({
+        ...d,
+        oportunidades: d.oportunidades.map((o) => (o.id === oportunidad.id ? oportunidad : o)),
+        empresas: d.empresas.map((e) =>
+          e.id === oportunidad.empresaId && estadoEmpresa ? { ...e, estado: estadoEmpresa } : e,
+        ),
+      })),
+    [actualizar],
   );
 
   const valor = useMemo<CrmContexto>(
@@ -414,8 +574,16 @@ export function CrmProvider({ config, children }: { config: Config; children: Re
       cambiarEstadoEmpresas,
       crearContacto,
       crearOportunidad,
+      moverOportunidad,
+      ganarOportunidad,
+      perderOportunidad,
+      restaurarOportunidad,
     }),
     [
+      moverOportunidad,
+      ganarOportunidad,
+      perderOportunidad,
+      restaurarOportunidad,
       cambiarEstadoEmpresas,
       carga,
       config,

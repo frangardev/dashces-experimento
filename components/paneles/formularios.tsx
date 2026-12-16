@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { Button, Checkbox, Input, Select, Textarea, useToast } from "@dashces/ui";
+import { Button, Checkbox, Input, SegmentedControl, Select, Textarea, useToast } from "@dashces/ui";
 import { useCrm, useDatos } from "@/lib/crm";
 import { fechaLarga, proximoLunes, sumarDias } from "@/lib/fechas";
 import { tituloSugerido, tipoSugeridoPorEtapa } from "@/lib/hoy";
@@ -346,84 +346,226 @@ export function FormContacto({ idFormulario, onListo, empresaId }: PropsFormular
 // ---------------------------------------------------------------------------
 // Nueva oportunidad
 
+const CONTACTO_NUEVO = "__nuevo";
+
+type ErroresOportunidad = Partial<
+  Record<"empresa" | "nombreEmpresa" | "sitio" | "contacto" | "nombreContacto" | "medio" | "valor" | "paso" | "vence", string>
+>;
+
 export function FormOportunidad({
   idFormulario,
   onListo,
   inicial,
 }: PropsFormulario & { inicial?: { empresaId?: string } }) {
-  const { config, hoy, crearOportunidad } = useCrm();
+  const { config, hoy, crearOportunidad, crearEmpresa, crearContacto } = useCrm();
   const datos = useDatos();
   const { toast } = useToast();
+  const [modoEmpresa, setModoEmpresa] = useState<"existente" | "nueva">("existente");
   const [empresaId, setEmpresaId] = useState(inicial?.empresaId ?? "");
+  const [nuevaEmpresa, setNuevaEmpresa] = useState({ nombre: "", sitio: "" });
   const [contactoId, setContactoId] = useState(
     () => datos?.contactos.find((c) => c.empresaId === inicial?.empresaId)?.id ?? "",
   );
+  const [nuevoContacto, setNuevoContacto] = useState({ nombre: "", puesto: "", correo: "", telefono: "" });
   const [servicio, setServicio] = useState<Servicio>(config.servicios[0]);
   const [valor, setValor] = useState("");
   const [etapa, setEtapa] = useState<EtapaAbierta>("Por contactar");
+  const [fuente, setFuente] = useState<Fuente | "">("");
   const [cierre, setCierre] = useState("");
   const [tipoPaso, setTipoPaso] = useState<TipoTarea>("llamada");
+  const [tituloPaso, setTituloPaso] = useState("");
+  const [tituloEditado, setTituloEditado] = useState(false);
   const [vencePaso, setVencePaso] = useState(hoy);
-  const [errores, setErrores] = useState<{ empresa?: string; contacto?: string; valor?: string }>({});
+  const [errores, setErrores] = useState<ErroresOportunidad>({});
 
   if (!datos) return null;
   const empresas = datos.empresas
     .filter((e) => e.estado !== "Descartada")
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es-MX"));
-  const contactos = datos.contactos.filter((c) => c.empresaId === empresaId);
-  const empresa = nombreEmpresa(datos.empresas, empresaId);
+  const esNueva = modoEmpresa === "nueva";
+  const contactos = esNueva ? [] : datos.contactos.filter((c) => c.empresaId === empresaId);
+  const conContactoNuevo = esNueva || (empresaId !== "" && (contactos.length === 0 || contactoId === CONTACTO_NUEVO));
+  const empresaElegida = esNueva ? undefined : datos.empresas.find((e) => e.id === empresaId);
+  const empresa = esNueva ? nuevaEmpresa.nombre.trim() : nombreEmpresa(datos.empresas, empresaId);
+  // La fuente sigue a la de la empresa hasta que la cambies.
+  const fuenteVisible: Fuente = fuente || empresaElegida?.fuente || "Contacto directo";
+  const tituloVisible = tituloEditado ? tituloPaso : empresa ? tituloSugerido(tipoPaso, empresa) : "";
 
   function enviar(evento: FormEvent) {
     evento.preventDefault();
+    if (!datos) return;
     const monto = Number(valor);
-    const nuevosErrores = {
-      empresa: empresaId ? undefined : "Elige la empresa.",
-      contacto: !empresaId || contactoId ? undefined : "Elige un contacto. Si no hay, agrégalo primero.",
-      valor: valor && monto > 0 ? undefined : "Escribe el valor estimado en pesos.",
-    };
+    const sitio = limpiarSitio(nuevaEmpresa.sitio);
+    const repetida = esNueva
+      ? datos.empresas.find(
+          (e) =>
+            e.nombre.trim().toLowerCase() === nuevaEmpresa.nombre.trim().toLowerCase() ||
+            (sitio && limpiarSitio(e.sitioWeb).toLowerCase() === sitio.toLowerCase()),
+        )
+      : undefined;
+    const nuevosErrores: ErroresOportunidad = esNueva
+      ? {
+          nombreEmpresa: !nuevaEmpresa.nombre.trim()
+            ? "Escribe el nombre de la empresa."
+            : repetida
+              ? `Ya tienes ${repetida.nombre}. Elígela en “Existente”.`
+              : undefined,
+          sitio: sitio && !pareceSitio(sitio) ? "Escribe un sitio válido, por ejemplo empresa.mx." : undefined,
+        }
+      : {
+          empresa: empresaId ? undefined : "Elige la empresa.",
+          contacto: !empresaId || contactoId || conContactoNuevo ? undefined : "Elige un contacto.",
+        };
+    if (conContactoNuevo) {
+      nuevosErrores.nombreContacto = nuevoContacto.nombre.trim() ? undefined : "Escribe el nombre del contacto.";
+      nuevosErrores.medio =
+        nuevoContacto.correo.trim() || nuevoContacto.telefono.trim() ? undefined : "Agrega un correo o un teléfono.";
+    }
+    nuevosErrores.valor = valor && monto > 0 ? undefined : "Escribe el valor estimado en pesos.";
+    nuevosErrores.paso = tituloVisible.trim() ? undefined : "Escribe el próximo paso, empezando con un verbo.";
+    nuevosErrores.vence = vencePaso ? undefined : "Elige cuándo lo harás.";
     setErrores(nuevosErrores);
-    if (nuevosErrores.empresa || nuevosErrores.contacto || nuevosErrores.valor) return;
-    const oportunidad = crearOportunidad({
-      empresaId,
-      contactoId,
+    if (Object.values(nuevosErrores).some(Boolean)) return;
+
+    let idEmpresa = empresaId;
+    if (esNueva) {
+      idEmpresa = crearEmpresa({
+        nombre: nuevaEmpresa.nombre.trim(),
+        sitioWeb: sitio,
+        industria: "",
+        fuente: fuenteVisible,
+        porQueEncaja: "",
+      }).id;
+    }
+    let idContacto = contactoId;
+    if (conContactoNuevo) {
+      idContacto = crearContacto({
+        empresaId: idEmpresa,
+        nombre: nuevoContacto.nombre.trim(),
+        puesto: nuevoContacto.puesto.trim(),
+        correo: nuevoContacto.correo.trim(),
+        telefono: nuevoContacto.telefono.trim(),
+      }).id;
+    }
+    crearOportunidad({
+      empresaId: idEmpresa,
+      contactoId: idContacto,
       servicio,
       valor: monto,
       etapa,
+      fuente: fuenteVisible,
       fechaCierreEstimada: cierre || null,
       proximoPaso: {
-        titulo: tituloSugerido(tipoPaso, empresa),
+        titulo: tituloVisible.trim(),
         tipo: tipoPaso,
         vencimiento: vencePaso,
         prioridad: "Media",
       },
     });
-    toast({ title: "Oportunidad creada", description: oportunidad.nombre, tone: "success" });
+    toast({ title: "Oportunidad creada", description: `${servicio} · ${empresa} · ${etapa}`, tone: "success" });
     onListo();
   }
 
+  const cambiarContacto = (campo: keyof typeof nuevoContacto, valorCampo: string) =>
+    setNuevoContacto((actual) => ({ ...actual, [campo]: valorCampo }));
+
   return (
     <form id={idFormulario} className={claseFormulario} onSubmit={enviar} noValidate>
-      <Select
-        label="Empresa"
-        placeholder="Elige una empresa"
-        options={empresas.map((e) => ({ value: e.id, label: e.nombre }))}
-        value={empresaId}
-        error={errores.empresa}
-        onChange={(e) => {
-          setEmpresaId(e.target.value);
-          const primero = datos.contactos.find((c) => c.empresaId === e.target.value);
-          setContactoId(primero?.id ?? "");
-        }}
-      />
-      <Select
-        label="Contacto"
-        placeholder={contactos.length ? "Elige un contacto" : "Sin contactos"}
-        options={contactos.map((c) => ({ value: c.id, label: `${c.nombre} · ${c.puesto}` }))}
-        value={contactoId}
-        disabled={contactos.length === 0}
-        error={errores.contacto}
-        onChange={(e) => setContactoId(e.target.value)}
-      />
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-2 text-label-strong text-text">Empresa</legend>
+        <SegmentedControl
+          aria-label="Empresa"
+          options={[
+            { value: "existente", label: "Existente" },
+            { value: "nueva", label: "Nueva" },
+          ]}
+          value={modoEmpresa}
+          onValueChange={(v) => {
+            setModoEmpresa(v as "existente" | "nueva");
+            setErrores({});
+          }}
+        />
+        {esNueva ? (
+          <div className="grid grid-cols-2 gap-4">
+            <Input
+              label="Nombre de la empresa"
+              value={nuevaEmpresa.nombre}
+              error={errores.nombreEmpresa}
+              onChange={(e) => setNuevaEmpresa((a) => ({ ...a, nombre: e.target.value }))}
+            />
+            <Input
+              label="Sitio web (opcional)"
+              placeholder="empresa.mx"
+              inputMode="url"
+              value={nuevaEmpresa.sitio}
+              error={errores.sitio}
+              onChange={(e) => setNuevaEmpresa((a) => ({ ...a, sitio: e.target.value }))}
+            />
+          </div>
+        ) : (
+          <Select
+            label="Empresa"
+            hideLabel
+            placeholder="Elige una empresa"
+            options={empresas.map((e) => ({ value: e.id, label: e.nombre }))}
+            value={empresaId}
+            error={errores.empresa}
+            onChange={(e) => {
+              setEmpresaId(e.target.value);
+              const primero = datos.contactos.find((c) => c.empresaId === e.target.value);
+              setContactoId(primero?.id ?? "");
+            }}
+          />
+        )}
+      </fieldset>
+      {!esNueva && contactos.length > 0 && (
+        <Select
+          label="Contacto"
+          placeholder="Elige un contacto"
+          options={[
+            ...contactos.map((c) => ({ value: c.id, label: c.puesto ? `${c.nombre} · ${c.puesto}` : c.nombre })),
+            { value: CONTACTO_NUEVO, label: "Agregar otro contacto…" },
+          ]}
+          value={contactoId}
+          error={errores.contacto}
+          onChange={(e) => setContactoId(e.target.value)}
+        />
+      )}
+      {conContactoNuevo && (
+        <fieldset className="flex flex-col gap-4">
+          <legend className="mb-1 text-label-strong text-text">Contacto</legend>
+          {!esNueva && contactos.length === 0 && (
+            <p className="-mt-2 text-caption text-text-muted">Esta empresa aún no tiene contactos. Agrega a quién le venderás.</p>
+          )}
+          <div className="grid grid-cols-2 gap-4">
+            <Input
+              label="Nombre"
+              value={nuevoContacto.nombre}
+              error={errores.nombreContacto}
+              onChange={(e) => cambiarContacto("nombre", e.target.value)}
+            />
+            <Input
+              label="Puesto (opcional)"
+              placeholder="Head of Product"
+              value={nuevoContacto.puesto}
+              onChange={(e) => cambiarContacto("puesto", e.target.value)}
+            />
+            <Input
+              label="Correo"
+              type="email"
+              value={nuevoContacto.correo}
+              error={errores.medio}
+              onChange={(e) => cambiarContacto("correo", e.target.value)}
+            />
+            <Input
+              label="Teléfono"
+              type="tel"
+              value={nuevoContacto.telefono}
+              onChange={(e) => cambiarContacto("telefono", e.target.value)}
+            />
+          </div>
+        </fieldset>
+      )}
       <div className="grid grid-cols-2 gap-4">
         <Select
           label="Servicio"
@@ -453,13 +595,18 @@ export function FormOportunidad({
             setTipoPaso(tipoSugeridoPorEtapa(nueva));
           }}
         />
-        <Input label="Cierre estimado" type="date" min={hoy} value={cierre} onChange={(e) => setCierre(e.target.value)} />
+        <Select
+          label="Fuente"
+          options={opciones(config.fuentes)}
+          value={fuenteVisible}
+          onChange={(e) => setFuente(e.target.value as Fuente)}
+        />
       </div>
+      <Input label="Cierre estimado (opcional)" type="date" min={hoy} value={cierre} onChange={(e) => setCierre(e.target.value)} />
       <fieldset className="flex flex-col gap-4 border-t border-border pt-4">
         <legend className="text-label-strong text-text">Próximo paso</legend>
         <p className="-mt-2 text-caption text-text-muted">
-          Toda oportunidad abierta necesita una tarea pendiente.
-          {empresaId ? ` Se creará “${tituloSugerido(tipoPaso, empresa)}”.` : ""}
+          Obligatorio: toda oportunidad abierta necesita una tarea pendiente. Aparecerá en Hoy.
         </p>
         <div className="grid grid-cols-2 gap-4">
           <Select
@@ -468,8 +615,25 @@ export function FormOportunidad({
             value={tipoPaso}
             onChange={(e) => setTipoPaso(e.target.value as TipoTarea)}
           />
-          <Input label="Vence" type="date" min={hoy} value={vencePaso} onChange={(e) => setVencePaso(e.target.value)} />
+          <Input
+            label="Vence"
+            type="date"
+            min={hoy}
+            value={vencePaso}
+            error={errores.vence}
+            onChange={(e) => setVencePaso(e.target.value)}
+          />
         </div>
+        <Input
+          label="Qué harás"
+          hint="Empieza con un verbo: “Llamar a Nova Logística”."
+          value={tituloVisible}
+          error={errores.paso}
+          onChange={(e) => {
+            setTituloEditado(true);
+            setTituloPaso(e.target.value);
+          }}
+        />
       </fieldset>
     </form>
   );

@@ -18,6 +18,7 @@ import {
   type InicialTarea,
 } from "./formularios";
 import { FormDescartar, FormEstadoLote } from "./formulariosEmpresas";
+import { FormGanar, FormPerder } from "./formulariosOportunidades";
 
 export type FormularioNuevo = "empresa" | "oportunidad" | "tarea" | "actividad";
 
@@ -27,7 +28,9 @@ export type Panel =
   | { tipo: "posponer"; tareaId: string }
   | { tipo: "contacto"; empresaId: string }
   | { tipo: "descartar"; empresaIds: string[] }
-  | { tipo: "estado-lote"; empresaIds: string[] };
+  | { tipo: "estado-lote"; empresaIds: string[] }
+  | { tipo: "ganar"; oportunidadId: string }
+  | { tipo: "perder"; oportunidadId: string };
 
 interface PanelesContexto {
   abrir: (panel: Panel) => void;
@@ -178,6 +181,22 @@ function ContenidoPanel({
       descripcion = `${n} ${n === 1 ? "empresa seleccionada" : "empresas seleccionadas"}`;
       enviar = "Cambiar estado";
       cuerpo = <FormEstadoLote {...props} empresaIds={panel.empresaIds} />;
+      break;
+    }
+    case "ganar": {
+      const oportunidad = datos?.oportunidades.find((o) => o.id === panel.oportunidadId);
+      titulo = "Marcar como ganada";
+      descripcion = oportunidad?.nombre;
+      enviar = "Marcar como ganada";
+      cuerpo = <FormGanar {...props} oportunidadId={panel.oportunidadId} />;
+      break;
+    }
+    case "perder": {
+      const oportunidad = datos?.oportunidades.find((o) => o.id === panel.oportunidadId);
+      titulo = "Marcar como perdida";
+      descripcion = oportunidad?.nombre;
+      enviar = "Marcar como perdida";
+      cuerpo = <FormPerder {...props} oportunidadId={panel.oportunidadId} />;
       break;
     }
   }
