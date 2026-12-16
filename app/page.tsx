@@ -1,3 +1,5 @@
+import { PaginaHoy } from "@/components/hoy/PaginaHoy";
+
 export default function Page() {
-  return <main>Por construir</main>;
+  return <PaginaHoy />;
 }

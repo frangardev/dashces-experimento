@@ -1,0 +1,603 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Button, Checkbox, Input, Select, Textarea, useToast } from "@dashces/ui";
+import { useCrm, useDatos } from "@/lib/crm";
+import { fechaLarga, proximoLunes, sumarDias } from "@/lib/fechas";
+import { tituloSugerido, tipoSugeridoPorEtapa } from "@/lib/hoy";
+import type {
+  EtapaAbierta,
+  Fuente,
+  Prioridad,
+  Servicio,
+  TipoActividad,
+  TipoTarea,
+} from "@/lib/tipos";
+import { CamposRelacion, PRIORIDADES, capitalizar, opciones } from "./campos";
+
+export interface PropsFormulario {
+  /** Id del `<form>`, para el botón de enviar que vive en el pie del panel. */
+  idFormulario: string;
+  onListo: () => void;
+}
+
+export interface InicialTarea {
+  empresaId?: string;
+  oportunidadId?: string | null;
+  tipo?: TipoTarea;
+  titulo?: string;
+}
+
+const claseFormulario = "flex flex-col gap-4";
+
+function nombreEmpresa(empresas: { id: string; nombre: string }[], id: string): string {
+  return empresas.find((e) => e.id === id)?.nombre ?? "";
+}
+
+// ---------------------------------------------------------------------------
+// Nueva tarea
+
+export function FormTarea({ idFormulario, onListo, inicial }: PropsFormulario & { inicial?: InicialTarea }) {
+  const { config, hoy, crearTarea } = useCrm();
+  const datos = useDatos();
+  const { toast } = useToast();
+  const [empresaId, setEmpresaId] = useState(inicial?.empresaId ?? "");
+  const [oportunidadId, setOportunidadId] = useState(inicial?.oportunidadId ?? "");
+  const [tipo, setTipo] = useState<TipoTarea>(inicial?.tipo ?? "seguimiento");
+  const [titulo, setTitulo] = useState(inicial?.titulo ?? "");
+  const [tituloEditado, setTituloEditado] = useState(Boolean(inicial?.titulo));
+  const [vencimiento, setVencimiento] = useState(hoy);
+  const [hora, setHora] = useState("");
+  const [prioridad, setPrioridad] = useState<Prioridad>("Media");
+  const [errores, setErrores] = useState<{ empresa?: string; titulo?: string; vencimiento?: string }>({});
+
+  if (!datos) return null;
+  const empresa = nombreEmpresa(datos.empresas, empresaId);
+  const tituloVisible = tituloEditado ? titulo : empresaId ? tituloSugerido(tipo, empresa) : "";
+
+  function enviar(evento: FormEvent) {
+    evento.preventDefault();
+    const nuevosErrores = {
+      empresa: empresaId ? undefined : "Elige la empresa de la tarea.",
+      titulo: tituloVisible.trim() ? undefined : "Escribe qué hay que hacer, empezando con un verbo.",
+      vencimiento: vencimiento ? undefined : "Elige una fecha.",
+    };
+    setErrores(nuevosErrores);
+    if (nuevosErrores.empresa || nuevosErrores.titulo || nuevosErrores.vencimiento) return;
+    crearTarea({
+      titulo: tituloVisible.trim(),
+      tipo,
+      vencimiento,
+      hora: hora || null,
+      prioridad,
+      empresaId,
+      oportunidadId: oportunidadId || null,
+    });
+    toast({ title: "Tarea creada", description: tituloVisible.trim(), tone: "success" });
+    onListo();
+  }
+
+  return (
+    <form id={idFormulario} className={claseFormulario} onSubmit={enviar} noValidate>
+      <CamposRelacion
+        empresaId={empresaId}
+        oportunidadId={oportunidadId ?? ""}
+        onEmpresa={setEmpresaId}
+        onOportunidad={setOportunidadId}
+        errorEmpresa={errores.empresa}
+      />
+      <Select
+        label="Tipo"
+        options={opciones(config.tiposTarea)}
+        value={tipo}
+        onChange={(e) => setTipo(e.target.value as TipoTarea)}
+      />
+      <Input
+        label="Título"
+        hint="Empieza con un verbo: “Enviar propuesta a Nova Logística”."
+        value={tituloVisible}
+        error={errores.titulo}
+        onChange={(e) => {
+          setTituloEditado(true);
+          setTitulo(e.target.value);
+        }}
+      />
+      <div className="grid grid-cols-2 gap-4">
+        <Input
+          label="Vence"
+          type="date"
+          value={vencimiento}
+          min={hoy}
+          error={errores.vencimiento}
+          onChange={(e) => setVencimiento(e.target.value)}
+        />
+        <Input label="Hora (opcional)" type="time" value={hora} onChange={(e) => setHora(e.target.value)} />
+      </div>
+      <Select
+        label="Prioridad"
+        options={opciones(PRIORIDADES)}
+        value={prioridad}
+        onChange={(e) => setPrioridad(e.target.value as Prioridad)}
+      />
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Registrar actividad
+
+export function FormActividad({
+  idFormulario,
+  onListo,
+  inicial,
+}: PropsFormulario & { inicial?: { empresaId?: string; oportunidadId?: string | null } }) {
+  const { config, hoy, registrarActividad } = useCrm();
+  const { toast } = useToast();
+  const [empresaId, setEmpresaId] = useState(inicial?.empresaId ?? "");
+  const [oportunidadId, setOportunidadId] = useState(inicial?.oportunidadId ?? "");
+  const [tipo, setTipo] = useState<TipoActividad>("llamada");
+  const [fecha, setFecha] = useState(hoy);
+  const [resumen, setResumen] = useState("");
+  const [errores, setErrores] = useState<{ empresa?: string; resumen?: string }>({});
+
+  function enviar(evento: FormEvent) {
+    evento.preventDefault();
+    const nuevosErrores = {
+      empresa: empresaId ? undefined : "Elige con qué empresa fue la actividad.",
+      resumen: resumen.trim() ? undefined : "Escribe qué pasó en una frase.",
+    };
+    setErrores(nuevosErrores);
+    if (nuevosErrores.empresa || nuevosErrores.resumen) return;
+    registrarActividad({ tipo, fecha, resumen: resumen.trim(), empresaId, oportunidadId: oportunidadId || null });
+    toast({ title: "Actividad registrada", description: resumen.trim(), tone: "success" });
+    onListo();
+  }
+
+  return (
+    <form id={idFormulario} className={claseFormulario} onSubmit={enviar} noValidate>
+      <CamposRelacion
+        empresaId={empresaId}
+        oportunidadId={oportunidadId ?? ""}
+        onEmpresa={setEmpresaId}
+        onOportunidad={setOportunidadId}
+        errorEmpresa={errores.empresa}
+      />
+      <div className="grid grid-cols-2 gap-4">
+        <Select
+          label="Tipo"
+          options={opciones(config.tiposActividad)}
+          value={tipo}
+          onChange={(e) => setTipo(e.target.value as TipoActividad)}
+        />
+        <Input label="Fecha" type="date" value={fecha} max={hoy} onChange={(e) => setFecha(e.target.value)} />
+      </div>
+      <Textarea
+        label="Qué pasó"
+        hint="Lo que acordaron y lo que sigue."
+        value={resumen}
+        error={errores.resumen}
+        onChange={(e) => setResumen(e.target.value)}
+      />
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Nueva empresa
+
+export function FormEmpresa({ idFormulario, onListo }: PropsFormulario) {
+  const { config, crearEmpresa } = useCrm();
+  const { toast } = useToast();
+  const [nombre, setNombre] = useState("");
+  const [sitioWeb, setSitioWeb] = useState("");
+  const [industria, setIndustria] = useState("");
+  const [fuente, setFuente] = useState<Fuente>("Contacto directo");
+  const [porQueEncaja, setPorQueEncaja] = useState("");
+  const [error, setError] = useState<string>();
+
+  function enviar(evento: FormEvent) {
+    evento.preventDefault();
+    if (!nombre.trim()) {
+      setError("Escribe el nombre de la empresa.");
+      return;
+    }
+    crearEmpresa({ nombre: nombre.trim(), sitioWeb: sitioWeb.trim(), industria: industria.trim(), fuente, porQueEncaja });
+    toast({ title: "Empresa agregada", description: `${nombre.trim()} · Identificada`, tone: "success" });
+    onListo();
+  }
+
+  return (
+    <form id={idFormulario} className={claseFormulario} onSubmit={enviar} noValidate>
+      <Input label="Nombre" value={nombre} error={error} onChange={(e) => setNombre(e.target.value)} />
+      <Input label="Sitio web" placeholder="empresa.mx" value={sitioWeb} onChange={(e) => setSitioWeb(e.target.value)} />
+      <div className="grid grid-cols-2 gap-4">
+        <Input label="Industria" value={industria} onChange={(e) => setIndustria(e.target.value)} />
+        <Select
+          label="Fuente"
+          options={opciones(config.fuentes)}
+          value={fuente}
+          onChange={(e) => setFuente(e.target.value as Fuente)}
+        />
+      </div>
+      <Textarea
+        label="Por qué encaja"
+        hint="Qué viste que te hace pensar que necesitan tu servicio."
+        value={porQueEncaja}
+        onChange={(e) => setPorQueEncaja(e.target.value)}
+      />
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Agregar contacto
+
+export function FormContacto({ idFormulario, onListo, empresaId }: PropsFormulario & { empresaId: string }) {
+  const { crearContacto } = useCrm();
+  const datos = useDatos();
+  const { toast } = useToast();
+  const [nombre, setNombre] = useState("");
+  const [puesto, setPuesto] = useState("");
+  const [correo, setCorreo] = useState("");
+  const [telefono, setTelefono] = useState("");
+  const [errores, setErrores] = useState<{ nombre?: string; medio?: string }>({});
+
+  function enviar(evento: FormEvent) {
+    evento.preventDefault();
+    const nuevosErrores = {
+      nombre: nombre.trim() ? undefined : "Escribe el nombre del contacto.",
+      medio: correo.trim() || telefono.trim() ? undefined : "Agrega un correo o un teléfono.",
+    };
+    setErrores(nuevosErrores);
+    if (nuevosErrores.nombre || nuevosErrores.medio) return;
+    crearContacto({ empresaId, nombre: nombre.trim(), puesto: puesto.trim(), correo: correo.trim(), telefono: telefono.trim() });
+    const empresa = datos ? nombreEmpresa(datos.empresas, empresaId) : "";
+    toast({ title: "Contacto agregado", description: `${empresa} pasó a Con contacto.`, tone: "success" });
+    onListo();
+  }
+
+  return (
+    <form id={idFormulario} className={claseFormulario} onSubmit={enviar} noValidate>
+      <Input label="Nombre" value={nombre} error={errores.nombre} onChange={(e) => setNombre(e.target.value)} />
+      <Input label="Puesto" placeholder="Head of Product" value={puesto} onChange={(e) => setPuesto(e.target.value)} />
+      <Input
+        label="Correo"
+        type="email"
+        value={correo}
+        error={errores.medio}
+        onChange={(e) => setCorreo(e.target.value)}
+      />
+      <Input label="Teléfono" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Nueva oportunidad
+
+export function FormOportunidad({ idFormulario, onListo }: PropsFormulario) {
+  const { config, hoy, crearOportunidad } = useCrm();
+  const datos = useDatos();
+  const { toast } = useToast();
+  const [empresaId, setEmpresaId] = useState("");
+  const [contactoId, setContactoId] = useState("");
+  const [servicio, setServicio] = useState<Servicio>(config.servicios[0]);
+  const [valor, setValor] = useState("");
+  const [etapa, setEtapa] = useState<EtapaAbierta>("Por contactar");
+  const [cierre, setCierre] = useState("");
+  const [tipoPaso, setTipoPaso] = useState<TipoTarea>("llamada");
+  const [vencePaso, setVencePaso] = useState(hoy);
+  const [errores, setErrores] = useState<{ empresa?: string; contacto?: string; valor?: string }>({});
+
+  if (!datos) return null;
+  const empresas = datos.empresas
+    .filter((e) => e.estado !== "Descartada")
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es-MX"));
+  const contactos = datos.contactos.filter((c) => c.empresaId === empresaId);
+  const empresa = nombreEmpresa(datos.empresas, empresaId);
+
+  function enviar(evento: FormEvent) {
+    evento.preventDefault();
+    const monto = Number(valor);
+    const nuevosErrores = {
+      empresa: empresaId ? undefined : "Elige la empresa.",
+      contacto: !empresaId || contactoId ? undefined : "Elige un contacto. Si no hay, agrégalo primero.",
+      valor: valor && monto > 0 ? undefined : "Escribe el valor estimado en pesos.",
+    };
+    setErrores(nuevosErrores);
+    if (nuevosErrores.empresa || nuevosErrores.contacto || nuevosErrores.valor) return;
+    const oportunidad = crearOportunidad({
+      empresaId,
+      contactoId,
+      servicio,
+      valor: monto,
+      etapa,
+      fechaCierreEstimada: cierre || null,
+      proximoPaso: {
+        titulo: tituloSugerido(tipoPaso, empresa),
+        tipo: tipoPaso,
+        vencimiento: vencePaso,
+        prioridad: "Media",
+      },
+    });
+    toast({ title: "Oportunidad creada", description: oportunidad.nombre, tone: "success" });
+    onListo();
+  }
+
+  return (
+    <form id={idFormulario} className={claseFormulario} onSubmit={enviar} noValidate>
+      <Select
+        label="Empresa"
+        placeholder="Elige una empresa"
+        options={empresas.map((e) => ({ value: e.id, label: e.nombre }))}
+        value={empresaId}
+        error={errores.empresa}
+        onChange={(e) => {
+          setEmpresaId(e.target.value);
+          const primero = datos.contactos.find((c) => c.empresaId === e.target.value);
+          setContactoId(primero?.id ?? "");
+        }}
+      />
+      <Select
+        label="Contacto"
+        placeholder={contactos.length ? "Elige un contacto" : "Sin contactos"}
+        options={contactos.map((c) => ({ value: c.id, label: `${c.nombre} · ${c.puesto}` }))}
+        value={contactoId}
+        disabled={contactos.length === 0}
+        error={errores.contacto}
+        onChange={(e) => setContactoId(e.target.value)}
+      />
+      <div className="grid grid-cols-2 gap-4">
+        <Select
+          label="Servicio"
+          options={opciones(config.servicios)}
+          value={servicio}
+          onChange={(e) => setServicio(e.target.value as Servicio)}
+        />
+        <Input
+          label="Valor (MXN)"
+          type="number"
+          min={0}
+          step={1000}
+          hint="Sin IVA, en pesos."
+          value={valor}
+          error={errores.valor}
+          onChange={(e) => setValor(e.target.value)}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <Select
+          label="Etapa"
+          options={config.etapas.map((e) => ({ value: e, label: `${e} · ${config.probabilidadPorEtapa[e]}%` }))}
+          value={etapa}
+          onChange={(e) => {
+            const nueva = e.target.value as EtapaAbierta;
+            setEtapa(nueva);
+            setTipoPaso(tipoSugeridoPorEtapa(nueva));
+          }}
+        />
+        <Input label="Cierre estimado" type="date" min={hoy} value={cierre} onChange={(e) => setCierre(e.target.value)} />
+      </div>
+      <fieldset className="flex flex-col gap-4 border-t border-border pt-4">
+        <legend className="text-label-strong text-text">Próximo paso</legend>
+        <p className="-mt-2 text-caption text-text-muted">
+          Toda oportunidad abierta necesita una tarea pendiente.
+          {empresaId ? ` Se creará “${tituloSugerido(tipoPaso, empresa)}”.` : ""}
+        </p>
+        <div className="grid grid-cols-2 gap-4">
+          <Select
+            label="Tipo"
+            options={opciones(config.tiposTarea)}
+            value={tipoPaso}
+            onChange={(e) => setTipoPaso(e.target.value as TipoTarea)}
+          />
+          <Input label="Vence" type="date" min={hoy} value={vencePaso} onChange={(e) => setVencePaso(e.target.value)} />
+        </div>
+      </fieldset>
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Completar tarea: registrar la actividad y crear la siguiente en un paso
+
+export function FormCompletar({ idFormulario, onListo, tareaId }: PropsFormulario & { tareaId: string }) {
+  const { config, hoy, registrarActividad, crearTarea } = useCrm();
+  const datos = useDatos();
+  const { toast } = useToast();
+  const tarea = datos?.tareas.find((t) => t.id === tareaId);
+  const oportunidad = datos?.oportunidades.find((o) => o.id === tarea?.oportunidadId);
+  const empresa = datos?.empresas.find((e) => e.id === tarea?.empresaId);
+  // La oportunidad se queda sin próximo paso si esta era su única tarea pendiente.
+  const quedaSinPaso =
+    oportunidad?.estado === "Abierta" &&
+    !datos?.tareas.some((t) => t.estado === "Pendiente" && t.oportunidadId === oportunidad.id && t.id !== tareaId);
+
+  const [conActividad, setConActividad] = useState(tarea?.tipo !== "buscar contacto");
+  const [tipoActividad, setTipoActividad] = useState<TipoActividad>(
+    tarea?.tipo === "llamada" ? "llamada" : tarea?.tipo === "enviar propuesta" ? "correo" : "whatsapp",
+  );
+  const [resumen, setResumen] = useState("");
+  const [conSiguiente, setConSiguiente] = useState(Boolean(quedaSinPaso));
+  const [tipoSiguiente, setTipoSiguiente] = useState<TipoTarea>(
+    oportunidad ? (tarea?.tipo === "enviar propuesta" ? "seguimiento" : tipoSugeridoPorEtapa(oportunidad.etapa)) : "seguimiento",
+  );
+  const [titulo, setTitulo] = useState("");
+  const [tituloEditado, setTituloEditado] = useState(false);
+  const [vence, setVence] = useState(sumarDias(hoy, 2));
+  const [prioridad, setPrioridad] = useState<Prioridad>(tarea?.prioridad ?? "Media");
+  const [errores, setErrores] = useState<{ resumen?: string; titulo?: string }>({});
+
+  if (!tarea || !empresa) return <p className="text-body text-text-muted">No se encontró la tarea.</p>;
+  const tituloVisible = tituloEditado ? titulo : tituloSugerido(tipoSiguiente, empresa.nombre);
+
+  function enviar(evento: FormEvent) {
+    evento.preventDefault();
+    if (!tarea || !empresa) return;
+    const nuevosErrores = {
+      resumen: !conActividad || resumen.trim() ? undefined : "Escribe qué pasó, o desmarca “Registrar actividad”.",
+      titulo: !conSiguiente || tituloVisible.trim() ? undefined : "Escribe la siguiente tarea.",
+    };
+    setErrores(nuevosErrores);
+    if (nuevosErrores.resumen || nuevosErrores.titulo) return;
+    if (conActividad) {
+      registrarActividad({
+        tipo: tipoActividad,
+        fecha: hoy,
+        resumen: resumen.trim(),
+        empresaId: tarea.empresaId,
+        oportunidadId: tarea.oportunidadId,
+      });
+    }
+    if (conSiguiente) {
+      crearTarea({
+        titulo: tituloVisible.trim(),
+        tipo: tipoSiguiente,
+        vencimiento: vence,
+        prioridad,
+        empresaId: tarea.empresaId,
+        oportunidadId: tarea.oportunidadId,
+      });
+    }
+    if (conActividad || conSiguiente) {
+      toast({
+        title: [conActividad && "Actividad registrada", conSiguiente && "siguiente tarea creada"]
+          .filter(Boolean)
+          .join(" y ")
+          .replace(/^./, (c) => c.toUpperCase()),
+        description: conSiguiente ? tituloVisible.trim() : empresa.nombre,
+        tone: "success",
+      });
+    }
+    onListo();
+  }
+
+  return (
+    <form id={idFormulario} className="flex flex-col gap-6" onSubmit={enviar} noValidate>
+      <fieldset className="flex flex-col gap-4">
+        <legend className="sr-only">Actividad</legend>
+        <Checkbox
+          label="Registrar actividad"
+          checked={conActividad}
+          onCheckedChange={setConActividad}
+        />
+        {conActividad && (
+          <>
+            <Select
+              label="Tipo de actividad"
+              options={opciones(config.tiposActividad)}
+              value={tipoActividad}
+              onChange={(e) => setTipoActividad(e.target.value as TipoActividad)}
+            />
+            <Textarea
+              label="Qué pasó"
+              hint="Lo que respondieron o acordaron."
+              value={resumen}
+              error={errores.resumen}
+              onChange={(e) => setResumen(e.target.value)}
+            />
+          </>
+        )}
+      </fieldset>
+      <fieldset className="flex flex-col gap-4 border-t border-border pt-6">
+        <legend className="sr-only">Siguiente tarea</legend>
+        <Checkbox label="Crear la siguiente tarea" checked={conSiguiente} onCheckedChange={setConSiguiente} />
+        {quedaSinPaso && !conSiguiente && (
+          <p className="text-caption text-text-muted">
+            {oportunidad?.nombre} se quedará sin próximo paso y aparecerá en “Oportunidades sin próximo paso”.
+          </p>
+        )}
+        {conSiguiente && (
+          <>
+            <Select
+              label="Tipo"
+              options={opciones(config.tiposTarea)}
+              value={tipoSiguiente}
+              onChange={(e) => setTipoSiguiente(e.target.value as TipoTarea)}
+            />
+            <Input
+              label="Título"
+              value={tituloVisible}
+              error={errores.titulo}
+              onChange={(e) => {
+                setTituloEditado(true);
+                setTitulo(e.target.value);
+              }}
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <Input label="Vence" type="date" min={hoy} value={vence} onChange={(e) => setVence(e.target.value)} />
+              <Select
+                label="Prioridad"
+                options={opciones(PRIORIDADES)}
+                value={prioridad}
+                onChange={(e) => setPrioridad(e.target.value as Prioridad)}
+              />
+            </div>
+          </>
+        )}
+      </fieldset>
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Posponer
+
+export function FormPosponer({ idFormulario, onListo, tareaId }: PropsFormulario & { tareaId: string }) {
+  const { hoy, posponerTarea } = useCrm();
+  const datos = useDatos();
+  const { toast } = useToast();
+  const tarea = datos?.tareas.find((t) => t.id === tareaId);
+  const [fecha, setFecha] = useState(tarea && tarea.vencimiento > hoy ? sumarDias(tarea.vencimiento, 1) : sumarDias(hoy, 1));
+  const [error, setError] = useState<string>();
+
+  if (!tarea) return <p className="text-body text-text-muted">No se encontró la tarea.</p>;
+  const tareaActual = tarea;
+
+  function posponer(nueva: string) {
+    const anterior = tareaActual.vencimiento;
+    posponerTarea(tareaActual.id, nueva);
+    toast({
+      title: "Tarea pospuesta",
+      description: `${tareaActual.titulo} · ${capitalizar(fechaLarga(nueva))}`,
+      action: { label: "Deshacer", onClick: () => posponerTarea(tareaActual.id, anterior) },
+    });
+    onListo();
+  }
+
+  const manana = sumarDias(hoy, 1);
+  const lunes = proximoLunes(hoy);
+
+  return (
+    <form
+      id={idFormulario}
+      className="flex flex-col gap-6"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!fecha || fecha <= hoy) {
+          setError("Elige una fecha posterior a hoy.");
+          return;
+        }
+        posponer(fecha);
+      }}
+    >
+      <div className="flex flex-col gap-2">
+        <Button variant="secondary" fullWidth onClick={() => posponer(manana)}>
+          {`Mañana · ${fechaLarga(manana)}`}
+        </Button>
+        <Button variant="secondary" fullWidth onClick={() => posponer(lunes)}>
+          {`La próxima semana · ${fechaLarga(lunes)}`}
+        </Button>
+      </div>
+      <Input
+        label="Elegir fecha"
+        type="date"
+        min={manana}
+        value={fecha}
+        error={error}
+        onChange={(e) => setFecha(e.target.value)}
+      />
+    </form>
+  );
+}
