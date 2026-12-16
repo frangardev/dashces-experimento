@@ -449,6 +449,30 @@ export function moverEtapa(id: string, etapa: EtapaAbierta) {
   }));
 }
 
+export type CambiosOportunidad = Partial<
+  Pick<
+    Oportunidad,
+    | "nombre"
+    | "valor"
+    | "probabilidad"
+    | "fechaCierreEstimada"
+    | "responsable"
+    | "servicio"
+    | "fuente"
+    | "contactoId"
+    | "propuesta"
+    | "notas"
+  >
+>;
+
+/** Edita los datos de una oportunidad abierta. Las cerradas son de solo lectura. */
+export function editarOportunidad(id: string, cambios: CambiosOportunidad) {
+  actualizar((d) => ({
+    ...d,
+    oportunidades: d.oportunidades.map((o) => (o.id === id && o.estado === "Abierta" ? { ...o, ...cambios } : o)),
+  }));
+}
+
 /** Recalcula el estado de la empresa después de cerrar una oportunidad (las descartadas no se tocan). */
 function recalcularEmpresa(d: Datos, empresaId: string): Datos {
   return {
