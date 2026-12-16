@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { HOY, config } from "@/lib/datos";
 import { sumarDias } from "@/lib/fechas";
 import { capitalizar, tituloLegible, tituloSugerido } from "@/lib/formato";
+import { PAISES, TAMANOS, dominio } from "@/lib/empresas";
 import {
   completarTarea,
   crearContacto,
@@ -641,8 +642,6 @@ export function FormAgregarContacto({ empresaId, onListo }: AlListo & { empresaI
 
 // ─── Nueva empresa ────────────────────────────────────────────────────────
 
-const TAMANOS = ["1-10", "11-50", "51-200", "201-500", "500+"];
-
 export function FormNuevaEmpresa({ onListo }: AlListo) {
   const datos = useDatos();
   const { avisar } = usePanel();
@@ -650,27 +649,34 @@ export function FormNuevaEmpresa({ onListo }: AlListo) {
     nombre: "",
     sitioWeb: "",
     industria: "",
-    tamano: "11-50",
+    tamano: "",
+    pais: "MX",
     fuente: config.fuentes[0] as Fuente,
     porQueEncaja: "",
     senalDeCompra: "",
   });
   const idDuplicado = useId();
+  const idSitioDuplicado = useId();
+  const idIndustrias = useId();
   if (!datos) return null;
   const set = (parcial: Partial<typeof e>) => setE({ ...e, ...parcial });
   const duplicada = datos.empresas.find(
     (x) => x.nombre.trim().toLowerCase() === e.nombre.trim().toLowerCase() && e.nombre.trim() !== "",
   );
+  const sitioDuplicado = dominio(e.sitioWeb)
+    ? datos.empresas.find((x) => dominio(x.sitioWeb) === dominio(e.sitioWeb))
+    : undefined;
+  const industrias = [...new Set(datos.empresas.map((x) => x.industria).filter(Boolean))].sort();
 
   return (
     <Formulario
       textoEnviar="Crear empresa"
-      deshabilitado={!e.nombre.trim() || Boolean(duplicada)}
+      deshabilitado={!e.nombre.trim() || !dominio(e.sitioWeb) || Boolean(duplicada) || Boolean(sitioDuplicado)}
       onSubmit={() => {
         crearEmpresa({
           ...e,
           nombre: e.nombre.trim(),
-          sitioWeb: e.sitioWeb.trim(),
+          sitioWeb: dominio(e.sitioWeb),
           industria: e.industria.trim(),
           porQueEncaja: e.porQueEncaja.trim(),
           senalDeCompra: e.senalDeCompra.trim() || null,
@@ -679,6 +685,7 @@ export function FormNuevaEmpresa({ onListo }: AlListo) {
         onListo();
       }}
     >
+      <p className="text-sm text-zinc-500">Solo nombre y sitio web son obligatorios. Lo demás puedes completarlo después.</p>
       <Campo etiqueta="Nombre">
         <input
           required
@@ -695,29 +702,73 @@ export function FormNuevaEmpresa({ onListo }: AlListo) {
         )}
       </Campo>
       <Campo etiqueta="Sitio web">
-        <input className={claseCampo} placeholder="empresa.mx" value={e.sitioWeb} onChange={(ev) => set({ sitioWeb: ev.target.value })} />
+        <input
+          required
+          inputMode="url"
+          aria-describedby={sitioDuplicado ? idSitioDuplicado : undefined}
+          className={claseCampo}
+          placeholder="empresa.mx"
+          value={e.sitioWeb}
+          onChange={(ev) => set({ sitioWeb: ev.target.value })}
+        />
+        {sitioDuplicado && (
+          <span id={idSitioDuplicado} className="block text-xs text-red-700">
+            Ese sitio ya está registrado en {sitioDuplicado.nombre}.
+          </span>
+        )}
       </Campo>
       <div className="grid grid-cols-2 gap-3">
-        <Campo etiqueta="Industria">
-          <input className={claseCampo} placeholder="Ej. Fintech" value={e.industria} onChange={(ev) => set({ industria: ev.target.value })} />
+        <Campo etiqueta="Industria (opcional)">
+          <input
+            list={idIndustrias}
+            className={claseCampo}
+            placeholder="Ej. Fintech"
+            value={e.industria}
+            onChange={(ev) => set({ industria: ev.target.value })}
+          />
+          <datalist id={idIndustrias}>
+            {industrias.map((i) => (
+              <option key={i} value={i} />
+            ))}
+          </datalist>
         </Campo>
-        <Campo etiqueta="Tamaño">
+        <Campo etiqueta="Tamaño (opcional)">
           <select className={claseCampo} value={e.tamano} onChange={(ev) => set({ tamano: ev.target.value })}>
+            <option value="">Sin definir</option>
             {TAMANOS.map((t) => (
-              <option key={t}>{t}</option>
+              <option key={t} value={t}>
+                {t} personas
+              </option>
             ))}
           </select>
         </Campo>
       </div>
-      <Campo etiqueta="Fuente">
-        <select className={claseCampo} value={e.fuente} onChange={(ev) => set({ fuente: ev.target.value as Fuente })}>
-          {config.fuentes.map((f) => (
-            <option key={f}>{f}</option>
-          ))}
-        </select>
-      </Campo>
-      <Campo etiqueta="Por qué encaja">
-        <textarea rows={2} className={claseCampo} value={e.porQueEncaja} onChange={(ev) => set({ porQueEncaja: ev.target.value })} />
+      <div className="grid grid-cols-2 gap-3">
+        <Campo etiqueta="País (opcional)">
+          <select className={claseCampo} value={e.pais} onChange={(ev) => set({ pais: ev.target.value })}>
+            {Object.entries(PAISES).map(([codigo, nombre]) => (
+              <option key={codigo} value={codigo}>
+                {nombre}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        <Campo etiqueta="Fuente (opcional)">
+          <select className={claseCampo} value={e.fuente} onChange={(ev) => set({ fuente: ev.target.value as Fuente })}>
+            {config.fuentes.map((f) => (
+              <option key={f}>{f}</option>
+            ))}
+          </select>
+        </Campo>
+      </div>
+      <Campo etiqueta="Por qué encaja (opcional)">
+        <textarea
+          rows={2}
+          className={claseCampo}
+          placeholder="Ej. Equipo de developers sin diseñador."
+          value={e.porQueEncaja}
+          onChange={(ev) => set({ porQueEncaja: ev.target.value })}
+        />
       </Campo>
       <Campo etiqueta="Señal de compra (opcional)">
         <input className={claseCampo} placeholder="Ej. Levantó ronda" value={e.senalDeCompra} onChange={(ev) => set({ senalDeCompra: ev.target.value })} />

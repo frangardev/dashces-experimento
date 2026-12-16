@@ -22,6 +22,7 @@ import type {
   TipoActividad,
   TipoTarea,
   EtapaAbierta,
+  EstadoEmpresa,
 } from "@/lib/tipos";
 import { config } from "@/lib/datos";
 
@@ -268,6 +269,8 @@ export interface NuevaEmpresaInput {
   sitioWeb: string;
   industria: string;
   tamano: string;
+  /** Código de país ("MX", "CO", …). Si no se indica, México. */
+  pais?: string;
   fuente: Fuente;
   porQueEncaja: string;
   senalDeCompra: string | null;
@@ -282,7 +285,7 @@ export function crearEmpresa(input: NuevaEmpresaInput): string {
       {
         id,
         ...input,
-        pais: "MX",
+        pais: input.pais || "MX",
         estado: "Identificada",
         fechaAlta: HOY,
         responsable: "Fran",
@@ -336,4 +339,84 @@ export function crearOportunidad(input: NuevaOportunidadInput, primeraTarea: Omi
     };
   });
   return id;
+}
+
+// ─── Empresas: estado, descarte y acciones en lote ────────────────────────
+
+/**
+ * Estado que le corresponde a una empresa según sus datos: Cliente si tiene una
+ * oportunidad ganada, En proceso si tiene una abierta, Con contacto si tiene
+ * contactos y, si no, Identificada. No considera el descarte.
+ */
+export function estadoSegunDatos(d: Datos, empresaId: string): EstadoEmpresa {
+  const ops = d.oportunidades.filter((o) => o.empresaId === empresaId);
+  if (ops.some((o) => o.estado === "Ganada")) return "Cliente";
+  if (ops.some((o) => o.estado === "Abierta")) return "En proceso";
+  if (d.contactos.some((c) => c.empresaId === empresaId)) return "Con contacto";
+  return "Identificada";
+}
+
+/** Descarta empresas con un motivo. Sus oportunidades y tareas no se tocan. */
+export function descartarEmpresas(ids: string[], motivo: string) {
+  const set = new Set(ids);
+  actualizar((d) => ({
+    ...d,
+    empresas: d.empresas.map((e) =>
+      set.has(e.id) ? { ...e, estado: "Descartada", motivoDescarte: motivo } : e,
+    ),
+  }));
+}
+
+/** Cambia el estado de varias empresas. Para Descartada usa `descartarEmpresas`. */
+export function cambiarEstadoEmpresas(ids: string[], estado: Exclude<EstadoEmpresa, "Descartada">) {
+  const set = new Set(ids);
+  actualizar((d) => ({
+    ...d,
+    empresas: d.empresas.map((e) => (set.has(e.id) ? { ...e, estado, motivoDescarte: null } : e)),
+  }));
+}
+
+/** Saca empresas del descarte y les devuelve el estado que indican sus datos. */
+export function reactivarEmpresas(ids: string[]) {
+  const set = new Set(ids);
+  actualizar((d) => ({
+    ...d,
+    empresas: d.empresas.map((e) =>
+      set.has(e.id) ? { ...e, estado: estadoSegunDatos(d, e.id), motivoDescarte: null } : e,
+    ),
+  }));
+}
+
+/**
+ * Crea una tarea "Buscar contacto" para cada empresa que no tenga ya una
+ * pendiente. Devuelve cuántas se crearon.
+ */
+export function crearTareasBuscarContacto(
+  empresas: { id: string; nombre: string }[],
+  opciones: { vencimiento: string; prioridad: Prioridad },
+): number {
+  let creadas = 0;
+  actualizar((d) => {
+    const conTarea = new Set(
+      d.tareas
+        .filter((t) => t.tipo === "buscar contacto" && t.estado === "Pendiente")
+        .map((t) => t.empresaId),
+    );
+    const nuevas = empresas
+      .filter((e) => !conTarea.has(e.id))
+      .map((e) =>
+        tareaDesde({
+          titulo: `Buscar contacto en ${e.nombre}`,
+          tipo: "buscar contacto",
+          vencimiento: opciones.vencimiento,
+          hora: null,
+          prioridad: opciones.prioridad,
+          empresaId: e.id,
+          oportunidadId: null,
+        }),
+      );
+    creadas = nuevas.length;
+    return { ...d, tareas: [...d.tareas, ...nuevas] };
+  });
+  return creadas;
 }
