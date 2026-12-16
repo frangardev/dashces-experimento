@@ -11,4 +11,13 @@ export const rutas = {
   empresa: (id: string) => `/empresas?empresa=${encodeURIComponent(id)}`,
   /** Empresas filtrada por estado Identificada (sin contacto). */
   empresasSinContacto: "/empresas?filtro=sin-contacto",
+  /** Empresas filtrada por estado ("Identificada", "Con contacto", …). */
+  empresasPorEstado: (estado: string) => `/empresas?estado=${encodeURIComponent(estado)}`,
+  /** Pipeline filtrado por etapa ("Contactado", …, "Ganada", "Perdida"). */
+  pipelinePorEtapa: (etapa: string) => `/pipeline?etapa=${encodeURIComponent(etapa)}`,
+  /** Pipeline filtrado por fuente. */
+  pipelinePorFuente: (fuente: string) => `/pipeline?fuente=${encodeURIComponent(fuente)}`,
+  /** Pipeline con las perdidas por un motivo. */
+  pipelinePorMotivo: (motivo: string) =>
+    `/pipeline?etapa=Perdida&motivo=${encodeURIComponent(motivo)}`,
 } as const;
