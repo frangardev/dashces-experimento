@@ -26,6 +26,7 @@ import type {
   TipoTarea,
   EtapaAbierta,
   EstadoEmpresa,
+  EtapaProyecto,
 } from "@/lib/tipos";
 import { config } from "@/lib/datos";
 
@@ -509,6 +510,20 @@ export function marcarPerdida(id: string, motivo: MotivoPerdida) {
     };
     return recalcularEmpresa(cerrarTareas(r, id), o.empresaId);
   });
+}
+
+// ─── Proyectos ────────────────────────────────────────────────────────────
+
+/** Mueve un proyecto de etapa. Al pasar a Entregado su avance queda en 100%. */
+export function moverEtapaProyecto(id: string, etapa: EtapaProyecto) {
+  actualizar((d) => ({
+    ...d,
+    proyectos: d.proyectos.map((p) =>
+      p.id === id && p.etapa !== etapa
+        ? { ...p, etapa, avance: etapa === "Entregado" ? 100 : p.avance }
+        : p,
+    ),
+  }));
 }
 
 export interface ProyectoNuevoInput {
