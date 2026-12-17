@@ -439,6 +439,42 @@ export function moverOportunidad(datos: DatosCrm, id: string, etapa: EtapaAbiert
   };
 }
 
+/**
+ * Días que la oportunidad pasó en cada etapa abierta, según su historial. La última etapa
+ * cuenta hasta la fecha de cierre (si está cerrada) o hasta hoy. Si volvió a una etapa, se suman.
+ * Las etapas por las que no pasó no aparecen en el mapa.
+ */
+export function diasPorEtapa(o: Oportunidad, hoy: string = HOY): Map<EtapaAbierta, number> {
+  const dias = new Map<EtapaAbierta, number>();
+  const fin = o.fechaCierre ?? hoy;
+  o.historialEtapas.forEach((h, i) => {
+    const hasta = o.historialEtapas[i + 1]?.desde ?? fin;
+    dias.set(h.etapa, (dias.get(h.etapa) ?? 0) + Math.max(0, diasEntre(h.desde, hasta)));
+  });
+  return dias;
+}
+
+export interface CambiosOportunidad {
+  nombre: string;
+  contactoId: string;
+  servicio: Oportunidad["servicio"];
+  fuente: Oportunidad["fuente"];
+  valor: number;
+  probabilidad: number;
+  fechaCierreEstimada: string | null;
+  responsable: string;
+  propuesta: Oportunidad["propuesta"];
+  notas: string;
+}
+
+/** Edita los datos de una oportunidad abierta (no cambia etapa ni estado). */
+export function editarOportunidad(datos: DatosCrm, id: string, cambios: CambiosOportunidad): DatosCrm {
+  return {
+    ...datos,
+    oportunidades: datos.oportunidades.map((o) => (o.id === id && o.estado === "Abierta" ? { ...o, ...cambios } : o)),
+  };
+}
+
 function notaDeCierre(o: Oportunidad, resumen: string): Actividad {
   return {
     id: nuevoId("act"),
