@@ -513,6 +513,34 @@ export function perderOportunidad(datos: DatosCrm, id: string, motivo: MotivoPer
   };
 }
 
+// ---------- proyectos ----------
+
+/** Días que faltan para la entrega (negativo si ya venció). */
+export function diasParaEntrega(p: Proyecto, hoy: string = HOY): number {
+  return diasEntre(hoy, p.fechaEntrega);
+}
+
+/**
+ * Alerta de entrega de un proyecto sin entregar: "vencida" si la fecha ya pasó,
+ * "proxima" si vence en menos de 7 días, o null.
+ */
+export function alertaEntrega(p: Proyecto, hoy: string = HOY): "vencida" | "proxima" | null {
+  if (p.etapa === "Entregado") return null;
+  const dias = diasParaEntrega(p, hoy);
+  if (dias < 0) return "vencida";
+  return dias < 7 ? "proxima" : null;
+}
+
+/** Cambia la etapa de un proyecto. Al pasar a Entregado, su avance queda en 100%. */
+export function moverProyecto(datos: DatosCrm, id: string, etapa: Proyecto["etapa"]): DatosCrm {
+  return {
+    ...datos,
+    proyectos: datos.proyectos.map((p) =>
+      p.id === id && p.etapa !== etapa ? { ...p, etapa, avance: etapa === "Entregado" ? 100 : p.avance } : p,
+    ),
+  };
+}
+
 export interface ProyectoNuevo {
   nombre: string;
   fechaEntrega: string;
