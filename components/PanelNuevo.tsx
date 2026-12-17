@@ -58,7 +58,11 @@ export const PRIORIDADES: { value: Prioridad; label: string }[] = [
   { value: "Media", label: "Media" },
   { value: "Baja", label: "Baja" },
 ];
-export const TIPOS_TAREA = config.tiposTarea.map((t) => ({ value: t, label: capitalizar(t) }));
+export const TAMANOS = [
+  { value: "", label: "Sin definir" },
+  ...["1-10", "11-50", "51-200", "201-500", "Más de 500"].map((t) => ({ value: t, label: t })),
+];
+export const TIPOS_TAREA =config.tiposTarea.map((t) => ({ value: t, label: capitalizar(t) }));
 export const TIPOS_ACTIVIDAD = config.tiposActividad.map((t) => ({ value: t, label: capitalizar(t) }));
 
 export function PanelNuevoProvider({ children }: { children: ReactNode }) {
@@ -182,6 +186,8 @@ function FormEmpresa({ onListo }: PropsFormulario) {
   const [pais, setPais] = useState("MX");
   const [fuente, setFuente] = useState<Fuente>(config.fuentes[0]);
   const [porQueEncaja, setPorQueEncaja] = useState("");
+  const [tamano, setTamano] = useState("");
+  const [senalDeCompra, setSenalDeCompra] = useState("");
   const [enviado, setEnviado] = useState(false);
 
   const nombreError = !nombre.trim()
@@ -189,10 +195,15 @@ function FormEmpresa({ onListo }: PropsFormulario) {
     : datos.empresas.some((e) => e.nombre.toLowerCase() === nombre.trim().toLowerCase())
       ? "Ya existe una empresa con ese nombre"
       : undefined;
+  const sitioError = !sitioWeb.trim()
+    ? "Escribe el sitio web"
+    : !/^\S+\.\S+$/.test(sitioWeb.trim())
+      ? "Escribe un sitio válido, como novalogistica.mx"
+      : undefined;
 
   const guardar = () => {
     setEnviado(true);
-    if (nombreError) return;
+    if (nombreError || sitioError) return;
     const previo = datos;
     actualizar(
       (d) =>
@@ -203,6 +214,8 @@ function FormEmpresa({ onListo }: PropsFormulario) {
           pais: pais.trim(),
           fuente,
           porQueEncaja: porQueEncaja.trim(),
+          tamano,
+          senalDeCompra: senalDeCompra.trim() || null,
         }).datos,
     );
     toast({
@@ -217,18 +230,23 @@ function FormEmpresa({ onListo }: PropsFormulario) {
   return (
     <Formulario onSubmit={guardar}>
       <Input label="Nombre" placeholder="Nova Logística" value={nombre} onChange={(e) => setNombre(e.target.value)} error={enviado ? nombreError : undefined} />
-      <Input label="Sitio web" type="url" placeholder="novalogistica.mx" value={sitioWeb} onChange={(e) => setSitioWeb(e.target.value)} />
+      <Input label="Sitio web" type="url" placeholder="novalogistica.mx" value={sitioWeb} onChange={(e) => setSitioWeb(e.target.value)} error={enviado ? sitioError : undefined} />
       <div className="grid gap-4 md:grid-cols-2">
-        <Input label="Industria" placeholder="Logística" value={industria} onChange={(e) => setIndustria(e.target.value)} />
-        <Input label="País" placeholder="MX" value={pais} onChange={(e) => setPais(e.target.value)} />
+        <Input label="Industria" hint="Opcional" placeholder="Logística" value={industria} onChange={(e) => setIndustria(e.target.value)} />
+        <Input label="País" hint="Opcional" placeholder="MX" value={pais} onChange={(e) => setPais(e.target.value)} />
       </div>
-      <Select
-        label="Fuente"
-        options={config.fuentes.map((f) => ({ value: f, label: f }))}
-        value={fuente}
-        onChange={(e) => setFuente(e.target.value as Fuente)}
-      />
-      <Textarea label="Por qué encaja" hint="Qué te hace pensar que necesitan tus servicios" value={porQueEncaja} onChange={(e) => setPorQueEncaja(e.target.value)} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <Select label="Tamaño" hint="Opcional · personas" options={TAMANOS} value={tamano} onChange={(e) => setTamano(e.target.value)} />
+        <Select
+          label="Fuente"
+          hint="Opcional"
+          options={config.fuentes.map((f) => ({ value: f, label: f }))}
+          value={fuente}
+          onChange={(e) => setFuente(e.target.value as Fuente)}
+        />
+      </div>
+      <Textarea label="Por qué encaja" hint="Opcional · qué te hace pensar que necesitan tus servicios" value={porQueEncaja} onChange={(e) => setPorQueEncaja(e.target.value)} />
+      <Input label="Señal de compra" hint="Opcional · por ejemplo, levantó ronda o está contratando" placeholder="Levantó ronda" value={senalDeCompra} onChange={(e) => setSenalDeCompra(e.target.value)} />
     </Formulario>
   );
 }

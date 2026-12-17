@@ -6,7 +6,9 @@ import type {
   Actividad,
   Contacto,
   Empresa,
+  EstadoEmpresa,
   EtapaAbierta,
+  MotivoPerdida,
   Oportunidad,
   Prioridad,
   Tarea,
@@ -199,20 +201,125 @@ export interface EmpresaNueva {
   pais: string;
   fuente: Empresa["fuente"];
   porQueEncaja: string;
+  tamano?: string;
+  senalDeCompra?: string | null;
 }
 
 export function crearEmpresa(datos: DatosCrm, nueva: EmpresaNueva): { datos: DatosCrm; id: string } {
   const empresa: Empresa = {
     id: nuevoId("emp"),
     ...nueva,
-    tamano: "",
+    tamano: nueva.tamano ?? "",
     estado: "Identificada",
-    senalDeCompra: null,
+    senalDeCompra: nueva.senalDeCompra || null,
     fechaAlta: HOY,
     responsable: "Fran",
     ultimaActividad: HOY,
   };
   return { datos: { ...datos, empresas: [...datos.empresas, empresa] }, id: empresa.id };
+}
+
+// ---------- empresas: estado y acciones ----------
+
+export function contactosDeEmpresa(datos: DatosCrm, empresaId: string): Contacto[] {
+  return datos.contactos.filter((c) => c.empresaId === empresaId);
+}
+
+export function oportunidadesAbiertasDeEmpresa(datos: DatosCrm, empresaId: string): Oportunidad[] {
+  return datos.oportunidades.filter((o) => o.empresaId === empresaId && o.estado === "Abierta");
+}
+
+export function tieneTareaBuscarContacto(datos: DatosCrm, empresaId: string): boolean {
+  return datos.tareas.some((t) => t.empresaId === empresaId && t.tipo === "buscar contacto" && t.estado === "Pendiente");
+}
+
+/**
+ * Si una empresa puede pasar a `estado` sin contradecir las reglas:
+ * Identificada = sin contactos; Con contacto = con contactos y sin oportunidad abierta;
+ * En proceso = con oportunidad abierta. Cliente y Descartada se pueden marcar siempre.
+ * Devuelve el motivo si no puede, o null si puede.
+ */
+export function impedimentoCambioEstado(datos: DatosCrm, empresa: Empresa, estado: EstadoEmpresa): string | null {
+  if (empresa.estado === estado) return "ya está en ese estado";
+  const contactos = contactosDeEmpresa(datos, empresa.id).length;
+  const abiertas = oportunidadesAbiertasDeEmpresa(datos, empresa.id).length;
+  switch (estado) {
+    case "Identificada":
+      if (contactos > 0) return "ya tiene contactos";
+      return abiertas > 0 ? "tiene oportunidades abiertas" : null;
+    case "Con contacto":
+      if (contactos === 0) return "no tiene contactos";
+      return abiertas > 0 ? "tiene oportunidades abiertas" : null;
+    case "En proceso":
+      return abiertas > 0 ? null : "no tiene oportunidades abiertas";
+    case "Cliente":
+    case "Descartada":
+      return null;
+  }
+}
+
+/**
+ * Descarta empresas: las marca como Descartada, cierra como Perdida sus oportunidades
+ * abiertas con el mismo motivo, quita sus tareas pendientes y deja una nota con el motivo.
+ */
+export function descartarEmpresas(datos: DatosCrm, empresaIds: string[], motivo: MotivoPerdida, detalle = ""): DatosCrm {
+  const ids = new Set(empresaIds);
+  const nota = detalle.trim() ? `Empresa descartada · ${motivo}: ${detalle.trim()}` : `Empresa descartada · ${motivo}`;
+  const notas: Actividad[] = empresaIds.map((empresaId) => ({
+    id: nuevoId("act"),
+    tipo: "nota",
+    fecha: HOY,
+    resumen: nota,
+    empresaId,
+    oportunidadId: "",
+    contactoId: "",
+  }));
+  return {
+    ...datos,
+    empresas: datos.empresas.map((e) => (ids.has(e.id) ? { ...e, estado: "Descartada", ultimaActividad: HOY } : e)),
+    oportunidades: datos.oportunidades.map((o) =>
+      ids.has(o.empresaId) && o.estado === "Abierta"
+        ? { ...o, estado: "Perdida", etapa: "Perdida", probabilidad: 0, fechaCierre: HOY, motivoPerdida: motivo, ultimaActividad: HOY }
+        : o,
+    ),
+    tareas: datos.tareas.filter((t) => !(ids.has(t.empresaId) && t.estado === "Pendiente")),
+    actividades: [...datos.actividades, ...notas],
+  };
+}
+
+/** Cambia el estado de las empresas que pueden pasar a `estado` (ver impedimentoCambioEstado). Descartada va por descartarEmpresas. */
+export function cambiarEstadoEmpresas(datos: DatosCrm, empresaIds: string[], estado: Exclude<EstadoEmpresa, "Descartada">): DatosCrm {
+  const ids = new Set(
+    empresaIds.filter((id) => {
+      const e = empresaPorId(datos, id);
+      return e && impedimentoCambioEstado(datos, e, estado) === null;
+    }),
+  );
+  return {
+    ...datos,
+    empresas: datos.empresas.map((e) => (ids.has(e.id) ? { ...e, estado } : e)),
+  };
+}
+
+/** Crea una tarea "Buscar contacto" para cada empresa que no tenga una pendiente ni esté descartada. */
+export function crearTareasBuscarContacto(datos: DatosCrm, empresaIds: string[], vencimiento: string): { datos: DatosCrm; creadas: number } {
+  let resultado = datos;
+  let creadas = 0;
+  for (const id of empresaIds) {
+    const empresa = empresaPorId(resultado, id);
+    if (!empresa || empresa.estado === "Descartada" || tieneTareaBuscarContacto(resultado, id)) continue;
+    resultado = crearTarea(resultado, {
+      titulo: `Buscar contacto en ${empresa.nombre}`,
+      tipo: "buscar contacto",
+      vencimiento,
+      hora: null,
+      prioridad: "Media",
+      empresaId: id,
+      oportunidadId: null,
+    });
+    creadas += 1;
+  }
+  return { datos: resultado, creadas };
 }
 
 export interface ContactoNuevo {
