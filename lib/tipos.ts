@@ -93,6 +93,8 @@ export interface Empresa {
   fechaAlta: string;
   responsable: string;
   ultimaActividad: string;
+  /** Motivo por el que se descartó; solo cuando estado es "Descartada". */
+  motivoDescarte?: string | null;
 }
 
 export interface Contacto {
