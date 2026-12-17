@@ -141,6 +141,8 @@ export interface NuevaOportunidad {
   valor: number;
   etapa: EtapaAbierta;
   fechaCierreEstimada: string | null;
+  /** Si no se indica, se usa la fuente de la empresa. */
+  fuente?: Oportunidad["fuente"];
 }
 
 /** Crea una oportunidad abierta; la empresa pasa a En proceso. */
@@ -160,7 +162,7 @@ export function crearOportunidad(
     probabilidad: config.probabilidadPorEtapa[o.etapa],
     etapa: o.etapa,
     estado: "Abierta",
-    fuente: empresa?.fuente ?? config.fuentes[0],
+    fuente: o.fuente ?? empresa?.fuente ?? config.fuentes[0],
     historialEtapas: [{ etapa: o.etapa, desde: HOY }],
     fechaCreacion: HOY,
     fechaCierreEstimada: o.fechaCierreEstimada,
