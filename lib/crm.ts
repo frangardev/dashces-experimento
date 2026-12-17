@@ -2,6 +2,8 @@
 
 import { HOY, config } from "@/lib/datos";
 import { nuevoId, type DatosCrm } from "@/lib/estado";
+import { diasEntre } from "@/lib/fechas";
+import { moneda } from "@/lib/formato";
 import type {
   Actividad,
   Contacto,
@@ -11,6 +13,7 @@ import type {
   MotivoPerdida,
   Oportunidad,
   Prioridad,
+  Proyecto,
   Tarea,
   TipoActividad,
   TipoTarea,
@@ -333,7 +336,16 @@ export interface ContactoNuevo {
 
 /** Agrega el contacto, pasa la empresa a "Con contacto" y cierra sus tareas de "buscar contacto". */
 export function agregarContacto(datos: DatosCrm, nuevo: ContactoNuevo): DatosCrm {
+  return agregarContactoConId(datos, nuevo).datos;
+}
+
+/** Igual que agregarContacto, pero también devuelve el id del contacto creado. */
+export function agregarContactoConId(datos: DatosCrm, nuevo: ContactoNuevo): { datos: DatosCrm; id: string } {
   const contacto: Contacto = { id: nuevoId("con"), notas: "", ...nuevo };
+  return { id: contacto.id, datos: agregarContactoInterno(datos, contacto, nuevo) };
+}
+
+function agregarContactoInterno(datos: DatosCrm, contacto: Contacto, nuevo: ContactoNuevo): DatosCrm {
   return {
     ...datos,
     contactos: [...datos.contactos, contacto],
@@ -356,17 +368,19 @@ export interface OportunidadNueva {
   valor: number;
   etapa: EtapaAbierta;
   fuente: Oportunidad["fuente"];
+  fechaCierreEstimada?: string | null;
 }
 
 export function crearOportunidad(datos: DatosCrm, nueva: OportunidadNueva): { datos: DatosCrm; id: string } {
+  const { fechaCierreEstimada = null, ...resto } = nueva;
   const oportunidad: Oportunidad = {
     id: nuevoId("opp"),
-    ...nueva,
+    ...resto,
     probabilidad: config.probabilidadPorEtapa[nueva.etapa],
     estado: "Abierta",
     historialEtapas: [{ etapa: nueva.etapa, desde: HOY }],
     fechaCreacion: HOY,
-    fechaCierreEstimada: null,
+    fechaCierreEstimada: fechaCierreEstimada || null,
     fechaCierre: null,
     motivoPerdida: null,
     responsable: "Fran",
@@ -382,5 +396,123 @@ export function crearOportunidad(datos: DatosCrm, nueva: OportunidadNueva): { da
         e.id === nueva.empresaId && e.estado !== "Cliente" ? { ...e, estado: "En proceso" } : e,
       ),
     },
+  };
+}
+
+// ---------- pipeline ----------
+
+/** Días que lleva la oportunidad en su etapa actual. */
+export function diasEnEtapa(o: Oportunidad, hoy: string = HOY): number {
+  const entrada = [...o.historialEtapas].reverse().find((h) => h.etapa === o.etapa);
+  return Math.max(0, diasEntre(entrada?.desde ?? o.fechaCreacion, hoy));
+}
+
+/** Días sin actividad registrada. */
+export function diasSinActividad(o: Oportunidad, hoy: string = HOY): number {
+  return Math.max(0, diasEntre(o.ultimaActividad, hoy));
+}
+
+/** Estancada: más de `config.diasParaEstancada` días sin actividad. */
+export function estaEstancada(o: Oportunidad, hoy: string = HOY): boolean {
+  return o.estado === "Abierta" && diasSinActividad(o, hoy) > config.diasParaEstancada;
+}
+
+/** Tareas pendientes de una oportunidad (se quitan al cerrarla). */
+export function tareasPendientesDe(datos: DatosCrm, oportunidadId: string): Tarea[] {
+  return datos.tareas.filter((t) => t.estado === "Pendiente" && t.oportunidadId === oportunidadId);
+}
+
+/** Cambia la etapa de una oportunidad abierta y le asigna la probabilidad por defecto de esa etapa. */
+export function moverOportunidad(datos: DatosCrm, id: string, etapa: EtapaAbierta): DatosCrm {
+  return {
+    ...datos,
+    oportunidades: datos.oportunidades.map((o) =>
+      o.id === id && o.estado === "Abierta" && o.etapa !== etapa
+        ? {
+            ...o,
+            etapa,
+            probabilidad: config.probabilidadPorEtapa[etapa],
+            historialEtapas: [...o.historialEtapas, { etapa, desde: HOY }],
+          }
+        : o,
+    ),
+  };
+}
+
+function notaDeCierre(o: Oportunidad, resumen: string): Actividad {
+  return {
+    id: nuevoId("act"),
+    tipo: "nota",
+    fecha: HOY,
+    resumen,
+    empresaId: o.empresaId,
+    oportunidadId: o.id,
+    contactoId: o.contactoId,
+  };
+}
+
+/**
+ * Marca una oportunidad abierta como Perdida con su motivo: quita sus tareas pendientes, deja una nota
+ * y, si la empresa ya no tiene otras oportunidades abiertas, la regresa de "En proceso" a "Con contacto".
+ */
+export function perderOportunidad(datos: DatosCrm, id: string, motivo: MotivoPerdida, detalle = ""): DatosCrm {
+  const o = oportunidadPorId(datos, id);
+  if (!o || o.estado !== "Abierta") return datos;
+  const otrasAbiertas = datos.oportunidades.some((x) => x.empresaId === o.empresaId && x.estado === "Abierta" && x.id !== id);
+  const resumen = detalle.trim() ? `Oportunidad perdida · ${motivo}: ${detalle.trim()}` : `Oportunidad perdida · ${motivo}`;
+  return {
+    ...datos,
+    oportunidades: datos.oportunidades.map((x) =>
+      x.id === id
+        ? { ...x, estado: "Perdida", etapa: "Perdida", probabilidad: 0, fechaCierre: HOY, motivoPerdida: motivo, ultimaActividad: HOY }
+        : x,
+    ),
+    empresas: datos.empresas.map((e) =>
+      e.id === o.empresaId
+        ? { ...e, ultimaActividad: HOY, estado: !otrasAbiertas && e.estado === "En proceso" ? "Con contacto" : e.estado }
+        : e,
+    ),
+    tareas: datos.tareas.filter((t) => !(t.estado === "Pendiente" && t.oportunidadId === id)),
+    actividades: [...datos.actividades, notaDeCierre(o, resumen)],
+  };
+}
+
+export interface ProyectoNuevo {
+  nombre: string;
+  fechaEntrega: string;
+}
+
+/**
+ * Marca una oportunidad abierta como Ganada con su valor final: la empresa pasa a Cliente,
+ * se quitan sus tareas pendientes, queda una nota y, si se pide, nace el proyecto en Arranque.
+ */
+export function ganarOportunidad(datos: DatosCrm, id: string, valorFinal: number, proyecto: ProyectoNuevo | null): DatosCrm {
+  const o = oportunidadPorId(datos, id);
+  if (!o || o.estado !== "Abierta") return datos;
+  const nuevo: Proyecto | null = proyecto
+    ? {
+        id: nuevoId("pro"),
+        nombre: proyecto.nombre,
+        empresaId: o.empresaId,
+        oportunidadId: o.id,
+        valor: valorFinal,
+        etapa: "Arranque",
+        fechaInicio: HOY,
+        fechaEntrega: proyecto.fechaEntrega,
+        avance: 0,
+        responsable: o.responsable,
+      }
+    : null;
+  return {
+    ...datos,
+    oportunidades: datos.oportunidades.map((x) =>
+      x.id === id
+        ? { ...x, estado: "Ganada", etapa: "Ganada", probabilidad: 100, valor: valorFinal, fechaCierre: HOY, ultimaActividad: HOY }
+        : x,
+    ),
+    empresas: datos.empresas.map((e) => (e.id === o.empresaId ? { ...e, estado: "Cliente", ultimaActividad: HOY } : e)),
+    tareas: datos.tareas.filter((t) => !(t.estado === "Pendiente" && t.oportunidadId === id)),
+    actividades: [...datos.actividades, notaDeCierre(o, `Oportunidad ganada · ${moneda(valorFinal)}`)],
+    proyectos: nuevo ? [...datos.proyectos, nuevo] : datos.proyectos,
   };
 }

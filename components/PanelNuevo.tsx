@@ -5,6 +5,7 @@ import { Button, Drawer, Input, SegmentedControl, Select, Textarea, useToast } f
 import { HOY, config } from "@/lib/datos";
 import { useCrm, useDatosCrm, type DatosCrm } from "@/lib/estado";
 import {
+  agregarContactoConId,
   contactoPrincipal,
   crearEmpresa,
   crearOportunidad,
@@ -253,54 +254,112 @@ function FormEmpresa({ onListo }: PropsFormulario) {
 
 // ---------- Nueva oportunidad ----------
 
+type OrigenEmpresa = "existente" | "nueva";
+const ORIGENES_EMPRESA: { value: OrigenEmpresa; label: string }[] = [
+  { value: "existente", label: "Empresa existente" },
+  { value: "nueva", label: "Empresa nueva" },
+];
+const CONTACTO_NUEVO = "__nuevo";
+
 function FormOportunidad({ prellenado, onListo }: PropsFormulario) {
   const { actualizar, restaurar } = useCrm();
   const datos = useDatosCrm();
   const { toast } = useToast();
+  const [origen, setOrigen] = useState<OrigenEmpresa>("existente");
   const [empresaId, setEmpresaId] = useState(prellenado.empresaId ?? "");
+  const [empresaNombre, setEmpresaNombre] = useState("");
+  const [empresaSitio, setEmpresaSitio] = useState("");
   const [contactoId, setContactoId] = useState(() =>
-    prellenado.empresaId ? (contactoPrincipal(datos, prellenado.empresaId, null)?.id ?? "") : "",
+    prellenado.empresaId ? (contactoPrincipal(datos, prellenado.empresaId, null)?.id ?? CONTACTO_NUEVO) : "",
   );
+  const [contactoNombre, setContactoNombre] = useState("");
+  const [contactoPuesto, setContactoPuesto] = useState("");
+  const [contactoCorreo, setContactoCorreo] = useState("");
   const [servicio, setServicio] = useState<Servicio>(config.servicios[0]);
   const [valor, setValor] = useState("");
   const [etapa, setEtapa] = useState<EtapaAbierta>("Por contactar");
-  const [fuente, setFuente] = useState<Fuente>(config.fuentes[0]);
+  const [fuente, setFuente] = useState<Fuente>(
+    () => datos.empresas.find((x) => x.id === prellenado.empresaId)?.fuente ?? config.fuentes[0],
+  );
+  const [cierreEstimado, setCierreEstimado] = useState(sumarDias(HOY, 60));
   const [pasoTitulo, setPasoTitulo] = useState("");
   const [pasoFecha, setPasoFecha] = useState(sumarDias(HOY, 1));
   const [enviado, setEnviado] = useState(false);
 
-  const empresa = datos.empresas.find((e) => e.id === empresaId);
-  const contactos = empresaId ? opcionesContactos(datos, empresaId) : [];
-  const sugerido = empresa ? pasoSugerido(etapa, empresa.nombre) : null;
+  const nueva = origen === "nueva";
+  const empresa = nueva ? undefined : datos.empresas.find((x) => x.id === empresaId);
+  const nombreEmpresa = nueva ? empresaNombre.trim() : (empresa?.nombre ?? "");
+  const contactos = !nueva && empresaId ? opcionesContactos(datos, empresaId) : [];
+  const contactoNuevo = nueva || contactoId === CONTACTO_NUEVO;
+  const sugerido = nombreEmpresa ? pasoSugerido(etapa, nombreEmpresa) : null;
   const titulo = pasoTitulo || sugerido?.titulo || "";
   const monto = Number(valor);
 
   const errores = {
-    empresa: empresaId ? undefined : "Elige la empresa",
-    contacto: !empresaId || contactoId ? undefined : contactos.length ? "Elige el contacto" : "Esta empresa no tiene contactos; agrega uno primero",
+    empresa: nueva || empresaId ? undefined : "Elige la empresa",
+    empresaNombre: !nueva
+      ? undefined
+      : !empresaNombre.trim()
+        ? "Escribe el nombre de la empresa"
+        : datos.empresas.some((x) => x.nombre.toLowerCase() === empresaNombre.trim().toLowerCase())
+          ? "Ya existe una empresa con ese nombre: elígela en Empresa existente"
+          : undefined,
+    contacto: nueva || !empresaId || contactoId ? undefined : "Elige el contacto",
+    contactoNombre: contactoNuevo && (nueva || empresaId) && !contactoNombre.trim() ? "Escribe el nombre del contacto" : undefined,
     valor: valor && monto > 0 ? undefined : "Escribe un monto mayor a $0",
+    cierre: !cierreEstimado || cierreEstimado >= HOY ? undefined : "Elige una fecha a partir de hoy",
     paso: titulo.trim() ? undefined : "Escribe el próximo paso",
     fecha: pasoFecha && pasoFecha >= HOY ? undefined : "Elige una fecha a partir de hoy",
   };
 
   const cambiarEmpresa = (id: string) => {
     setEmpresaId(id);
-    setContactoId(id ? (contactoPrincipal(datos, id, null)?.id ?? "") : "");
+    setContactoId(id ? (contactoPrincipal(datos, id, null)?.id ?? CONTACTO_NUEVO) : "");
+    const fuenteEmpresa = datos.empresas.find((x) => x.id === id)?.fuente;
+    if (fuenteEmpresa) setFuente(fuenteEmpresa);
   };
 
   const guardar = () => {
     setEnviado(true);
-    if (Object.values(errores).some(Boolean) || !empresa || !sugerido) return;
+    if (Object.values(errores).some(Boolean) || !sugerido) return;
     const previo = datos;
     actualizar((d) => {
-      const creada = crearOportunidad(d, {
-        empresaId,
-        contactoId,
-        nombre: `${servicio} · ${empresa.nombre}`,
+      let actual = d;
+      let idEmpresa = empresaId;
+      if (nueva) {
+        const creada = crearEmpresa(actual, {
+          nombre: nombreEmpresa,
+          sitioWeb: empresaSitio.trim(),
+          industria: "",
+          pais: "MX",
+          fuente,
+          porQueEncaja: "",
+        });
+        actual = creada.datos;
+        idEmpresa = creada.id;
+      }
+      let idContacto = contactoId;
+      if (contactoNuevo) {
+        const creado = agregarContactoConId(actual, {
+          empresaId: idEmpresa,
+          nombre: contactoNombre.trim(),
+          puesto: contactoPuesto.trim(),
+          correo: contactoCorreo.trim(),
+          telefono: "",
+          linkedin: "",
+        });
+        actual = creado.datos;
+        idContacto = creado.id;
+      }
+      const creada = crearOportunidad(actual, {
+        empresaId: idEmpresa,
+        contactoId: idContacto,
+        nombre: `${servicio} · ${nombreEmpresa}`,
         servicio,
         valor: monto,
         etapa,
         fuente,
+        fechaCierreEstimada: cierreEstimado || null,
       });
       return crearTarea(creada.datos, {
         titulo: titulo.trim(),
@@ -308,13 +367,13 @@ function FormOportunidad({ prellenado, onListo }: PropsFormulario) {
         vencimiento: pasoFecha,
         hora: null,
         prioridad: "Media",
-        empresaId,
+        empresaId: idEmpresa,
         oportunidadId: creada.id,
       });
     });
     toast({
       title: "Oportunidad creada",
-      description: `${servicio} · ${empresa.nombre} con su próximo paso`,
+      description: `${servicio} · ${nombreEmpresa} con su próximo paso`,
       tone: "success",
       action: { label: "Deshacer", onClick: () => restaurar(previo) },
     });
@@ -325,16 +384,36 @@ function FormOportunidad({ prellenado, onListo }: PropsFormulario) {
 
   return (
     <Formulario onSubmit={guardar}>
-      <Select label="Empresa" placeholder="Elige una empresa" options={opcionesEmpresas(datos)} value={empresaId} onChange={(ev) => cambiarEmpresa(ev.target.value)} error={e("empresa")} />
-      <Select
-        label="Contacto"
-        placeholder={contactos.length ? "Elige un contacto" : "Sin contactos"}
-        options={contactos}
-        value={contactoId}
-        onChange={(ev) => setContactoId(ev.target.value)}
-        disabled={!empresaId}
-        error={e("contacto")}
-      />
+      <SegmentedControl<OrigenEmpresa> aria-label="Empresa existente o nueva" options={ORIGENES_EMPRESA} value={origen} onValueChange={setOrigen} />
+      {nueva ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <Input label="Empresa" placeholder="Nova Logística" value={empresaNombre} onChange={(ev) => setEmpresaNombre(ev.target.value)} error={e("empresaNombre")} />
+          <Input label="Sitio web" hint="Opcional" placeholder="novalogistica.mx" value={empresaSitio} onChange={(ev) => setEmpresaSitio(ev.target.value)} />
+        </div>
+      ) : (
+        <>
+          <Select label="Empresa" placeholder="Elige una empresa" options={opcionesEmpresas(datos)} value={empresaId} onChange={(ev) => cambiarEmpresa(ev.target.value)} error={e("empresa")} />
+          <Select
+            label="Contacto"
+            placeholder="Elige un contacto"
+            hint={empresaId && contactos.length === 0 ? "Esta empresa no tiene contactos: agrega uno aquí" : undefined}
+            options={[...contactos, { value: CONTACTO_NUEVO, label: "Nuevo contacto…" }]}
+            value={contactoId}
+            onChange={(ev) => setContactoId(ev.target.value)}
+            disabled={!empresaId}
+            error={e("contacto")}
+          />
+        </>
+      )}
+      {contactoNuevo && (nueva || empresaId) && (
+        <>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Input label={nueva ? "Contacto" : "Nombre del contacto"} placeholder="Ana Torres" value={contactoNombre} onChange={(ev) => setContactoNombre(ev.target.value)} error={e("contactoNombre")} />
+            <Input label="Puesto" hint="Opcional" placeholder="Directora de producto" value={contactoPuesto} onChange={(ev) => setContactoPuesto(ev.target.value)} />
+          </div>
+          <Input label="Correo del contacto" type="email" hint="Opcional" placeholder="ana@novalogistica.mx" value={contactoCorreo} onChange={(ev) => setContactoCorreo(ev.target.value)} />
+        </>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         <Select label="Servicio" options={config.servicios.map((s) => ({ value: s, label: s }))} value={servicio} onChange={(ev) => setServicio(ev.target.value as Servicio)} />
         <Input label="Valor" type="number" min={0} inputMode="numeric" placeholder="120000" hint="En MXN, sin IVA" value={valor} onChange={(ev) => setValor(ev.target.value)} error={e("valor")} />
@@ -348,6 +427,7 @@ function FormOportunidad({ prellenado, onListo }: PropsFormulario) {
         />
         <Select label="Fuente" options={config.fuentes.map((f) => ({ value: f, label: f }))} value={fuente} onChange={(ev) => setFuente(ev.target.value as Fuente)} />
       </div>
+      <Input label="Fecha estimada de cierre" type="date" min={HOY} hint="Opcional" value={cierreEstimado} onChange={(ev) => setCierreEstimado(ev.target.value)} error={e("cierre")} />
       <Input
         label="Próximo paso"
         hint="Toda oportunidad abierta necesita una tarea pendiente"
