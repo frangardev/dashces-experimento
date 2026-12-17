@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Estructura } from "@/components/shell/estructura";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,7 +9,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-MX">
-      <body>{children}</body>
+      <body className="antialiased">
+        <Estructura>{children}</Estructura>
+      </body>
     </html>
   );
 }
