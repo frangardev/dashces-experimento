@@ -3,14 +3,24 @@
 //   npm run revision:preparar   Copia las capturas con códigos al azar y crea la galería y la hoja de calificación.
 //   npm run revision:revelar    Lee las calificaciones, revela qué serie era cada código y las guarda por serie.
 //
-// La clave que une cada código con su serie se guarda en resultados/revision-ciega/.clave.json.
+// Una revisión adicional, solo con algunas series (por ejemplo C contra D), sin tocar la primera:
+//   npm run revision:preparar -- --nombre mcp --series c-1,c-2,d-1,d-2
+//   npm run revision:revelar -- --nombre mcp
+// Vive en resultados/revision-ciega-<nombre>/ y guarda resultados/<serie>/revision-<nombre>.json. A las series que
+// todavía no tienen revision.json (las nuevas) también les escribe revision.json, que es el que lee resumen.mjs.
+//
+// La clave que une cada código con su serie se guarda en <carpeta de la revisión>/.clave.json.
 // No la abras hasta terminar de calificar.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { RESULTADOS, escribirJson, fallar, leerJson, leerPaginas } from './comun.mjs';
+import { RESULTADOS, escribirJson, fallar, leerArgumentos, leerJson, leerPaginas } from './comun.mjs';
 
-const DIR = path.join(RESULTADOS, 'revision-ciega');
+const args = leerArgumentos(process.argv.slice(3));
+const NOMBRE = typeof args.nombre === 'string' ? args.nombre : null;
+if (args.nombre !== undefined && !/^[\w-]+$/.test(NOMBRE ?? '')) fallar('--nombre debe ser una palabra, por ejemplo: --nombre mcp');
+const CARPETA = NOMBRE ? `revision-ciega-${NOMBRE}` : 'revision-ciega';
+const DIR = path.join(RESULTADOS, CARPETA);
 const CLAVE = path.join(DIR, '.clave.json');
 const HOJA = path.join(DIR, 'calificaciones.csv');
 
@@ -31,7 +41,7 @@ function seriesConCapturas() {
   if (!fs.existsSync(RESULTADOS)) return [];
   return fs
     .readdirSync(RESULTADOS, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && d.name !== 'revision-ciega')
+    .filter((d) => d.isDirectory() && !d.name.startsWith('revision-ciega'))
     .map((d) => d.name)
     .filter((s) => fs.existsSync(path.join(RESULTADOS, s, 'capturas')));
 }
@@ -39,11 +49,17 @@ function seriesConCapturas() {
 function preparar() {
   if (fs.existsSync(CLAVE)) {
     fallar(
-      'Ya hay una revisión preparada (resultados/revision-ciega/). Si quieres empezar de nuevo, borra esa carpeta; ' +
+      `Ya hay una revisión preparada (resultados/${CARPETA}/). Si quieres empezar de nuevo, borra esa carpeta; ` +
         'perderás las calificaciones que tenga.',
     );
   }
-  const series = seriesConCapturas();
+  let series = seriesConCapturas();
+  if (typeof args.series === 'string') {
+    const pedidas = args.series.split(',').map((x) => x.trim()).filter(Boolean);
+    const sinCapturas = pedidas.filter((p) => !series.includes(p));
+    if (sinCapturas.length) fallar(`Estas series no tienen capturas en resultados/: ${sinCapturas.join(', ')}`);
+    series = pedidas;
+  }
   if (!series.length) fallar('No hay series con capturas en resultados/. Corre las series primero.');
 
   // Códigos al azar y orden al azar: ni el nombre ni la posición dicen qué versión es.
@@ -131,11 +147,11 @@ ${filas}
 
   console.log(`✓ ${clave.length} series listas para revisar.
 
-  1. Abre resultados/revision-ciega/index.html en el navegador.
-  2. Califica cada código en resultados/revision-ciega/calificaciones.csv (1 a 5 por criterio).
-  3. Corre: npm run revision:revelar
+  1. Abre resultados/${CARPETA}/index.html en el navegador.
+  2. Califica cada código en resultados/${CARPETA}/calificaciones.csv (1 a 5 por criterio).
+  3. Corre: npm run revision:revelar${NOMBRE ? ` -- --nombre ${NOMBRE}` : ''}
 
-  No abras resultados/revision-ciega/.clave.json hasta terminar.`);
+  No abras resultados/${CARPETA}/.clave.json hasta terminar.`);
 }
 
 /** Lee un CSV sencillo con comillas; acepta coma o punto y coma (Excel en español guarda con ;). */
@@ -169,7 +185,7 @@ function leerCsv(texto) {
 
 function revelar() {
   const datosClave = leerJson(CLAVE);
-  if (!datosClave) fallar('No hay revisión preparada. Corre primero: npm run revision:preparar');
+  if (!datosClave) fallar(`No hay revisión preparada en resultados/${CARPETA}/. Corre primero: npm run revision:preparar${NOMBRE ? ` -- --nombre ${NOMBRE} --series …` : ''}`);
   if (!fs.existsSync(HOJA)) fallar(`No encuentro ${HOJA}`);
   const filas = leerCsv(fs.readFileSync(HOJA, 'utf8'));
 
@@ -191,14 +207,18 @@ function revelar() {
   }
 
   for (const r of resultados) {
-    escribirJson(path.join(RESULTADOS, r.serie, 'revision.json'), {
+    const datos = {
       revisado: new Date().toISOString(),
+      revision: CARPETA,
       codigoCiego: r.codigo,
       criterios: CRITERIOS.map(({ id, pregunta }) => ({ id, pregunta })),
       calificaciones: r.calificaciones,
       promedio: r.promedio,
       notas: r.notas,
-    });
+    };
+    const principal = path.join(RESULTADOS, r.serie, 'revision.json');
+    if (NOMBRE) escribirJson(path.join(RESULTADOS, r.serie, `revision-${NOMBRE}.json`), datos);
+    if (!NOMBRE || !fs.existsSync(principal)) escribirJson(principal, datos);
   }
   escribirJson(path.join(DIR, 'resultado.json'), { revelado: new Date().toISOString(), resultados });
 
@@ -206,5 +226,9 @@ function revelar() {
   for (const r of [...resultados].sort((a, b) => a.serie.localeCompare(b.serie, 'es', { numeric: true }))) {
     console.log(`  ${r.codigo} → ${r.serie.padEnd(6)} ${r.promedio}`);
   }
-  console.log('\n✓ Guardado en resultados/<serie>/revision.json. Corre npm run resumen para agregarlo a la tabla.');
+  console.log(
+    NOMBRE
+      ? `\n✓ Guardado en resultados/<serie>/revision-${NOMBRE}.json (y en revision.json de las series que no tenían). Corre npm run resumen.`
+      : '\n✓ Guardado en resultados/<serie>/revision.json. Corre npm run resumen para agregarlo a la tabla.',
+  );
 }

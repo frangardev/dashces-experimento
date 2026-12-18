@@ -16,6 +16,7 @@ export const VERSIONES = {
   a: { letra: 'A', rama: 'desde-cero', nombre: 'Desde cero' },
   b: { letra: 'B', rama: 'sin-sistema', nombre: 'Sin sistema' },
   c: { letra: 'C', rama: 'con-sistema', nombre: 'Con sistema' },
+  d: { letra: 'D', rama: 'con-mcp', nombre: 'Con MCP' },
 };
 
 export const MODELO_POR_DEFECTO = 'claude-opus-5-5';

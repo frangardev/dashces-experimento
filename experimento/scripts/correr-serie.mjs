@@ -3,7 +3,7 @@
 //   npm run serie -- --version b --n 1
 //
 // Opciones:
-//   --version a|b|c      Versión (también acepta el nombre de la rama).
+//   --version a|b|c|d    Versión (también acepta el nombre de la rama).
 //   --n <número>         Número de serie.
 //   --modelo <id>        Modelo fijo (por defecto MODELO_POR_DEFECTO de comun.mjs).
 //   --preview <url>      URL del preview de Vercel, si ya se conoce (se puede agregar después en serie.json).
@@ -34,7 +34,7 @@ import {
 const args = leerArgumentos();
 const version = resolverVersion(args.version);
 const n = Number(args.n);
-if (!version) fallar('Indica la versión: --version a|b|c');
+if (!version) fallar('Indica la versión: --version a|b|c|d');
 if (!Number.isInteger(n) || n < 1) fallar('Indica el número de serie: --n 1');
 
 const { rama } = VERSIONES[version];
@@ -44,14 +44,16 @@ const dir = path.join(CORRIDAS, serie);
 const dirResultados = path.join(RESULTADOS, serie);
 const modelo = args.modelo && args.modelo !== true ? args.modelo : MODELO_POR_DEFECTO;
 const retomando = Boolean(args.desde && args.desde !== true);
+/** Versiones con el servidor MCP dashces en .mcp.json. */
+const USA_MCP = version === 'c' || version === 'd';
 
 // Banderas de Claude Code (revisadas con `claude --help` v2.1.347 y https://code.claude.com/docs/en/cli-reference).
 // - --setting-sources project: solo la configuración del proyecto, sin la del usuario ni la local.
-// - --strict-mcp-config: ignora los MCP de ~/.claude.json, plugins, etc. En C se pasa --mcp-config .mcp.json.
+// - --strict-mcp-config: ignora los MCP de ~/.claude.json, plugins, etc. En C y D se pasa --mcp-config .mcp.json.
 // - --permission-mode acceptEdits: aprueba ediciones dentro de la carpeta de la corrida (el directorio de
 //   trabajo). En -p, lo que pediría permiso y no está en --allowedTools se niega.
 // - --allowedTools: npm y git sin preguntar (Bash o PowerShell), la skill y las herramientas del MCP dashces.
-//   La lista es la misma en las tres versiones; en A y B no hay skill ni MCP que usar.
+//   La lista es la misma en todas las versiones; en A y B no hay skill ni MCP que usar, y en D no hay skill.
 // - --no-session-persistence: cada página es una sesión nueva que no se guarda ni se puede retomar.
 const HERRAMIENTAS_PERMITIDAS = [
   'Bash(npm *)',
@@ -73,7 +75,7 @@ function banderasClaude(formato) {
     '--setting-sources',
     'project',
     '--strict-mcp-config',
-    ...(version === 'c' ? ['--mcp-config', '.mcp.json'] : []),
+    ...(USA_MCP ? ['--mcp-config', '.mcp.json'] : []),
     '--permission-mode',
     'acceptEdits',
     '--no-session-persistence',
@@ -264,9 +266,9 @@ for (const pagina of paginas.slice(empezar)) {
     fs.writeFileSync(path.join(dirResultados, `${pagina.slug}.jsonl`), r.stdout, 'utf8');
     escribirJson(path.join(dirResultados, `${pagina.slug}.json`), salida);
 
-    // En C, si el MCP no conectó al arrancar, la página no cuenta: se descartan sus cambios y se repite.
+    // En C y D, si el MCP no conectó al arrancar, la página no cuenta: se descartan sus cambios y se repite.
     const mcp = (init?.mcp_servers ?? []).find((s) => s.name === 'dashces');
-    const mcpFallo = version === 'c' && mcp?.status !== 'connected';
+    const mcpFallo = USA_MCP && mcp?.status !== 'connected';
     intentos.push({ intento, mcpEstado: mcp?.status ?? null, costoUsd: salida.total_cost_usd ?? null });
     if (!mcpFallo) break;
     console.log(`  ⚠ el MCP dashces arrancó como "${mcp?.status ?? 'ausente'}" (intento ${intento} de ${MAX_INTENTOS})`);

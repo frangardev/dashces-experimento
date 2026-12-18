@@ -2,17 +2,20 @@
 
 ¿Cambia la consistencia de la interfaz que construye una IA cuando el proyecto tiene un design system, y cuando además tiene la capa que le explica cómo usarlo?
 
-Para averiguarlo, una IA (Claude Code) construye las mismas 6 páginas de un CRM de servicios en tres versiones del mismo proyecto Next.js, con los mismos datos y los mismos prompts. Después se mide cuántos valores visuales escribió a mano, cuánto usó el sistema y cuántos componentes duplicó.
+Para averiguarlo, una IA (Claude Code) construye las mismas 6 páginas de un CRM de servicios en varias versiones del mismo proyecto Next.js, con los mismos datos y los mismos prompts. Después se mide cuántos valores visuales escribió a mano, cuánto usó el sistema y cuántos componentes duplicó.
 
-## Las tres versiones
+## Las versiones
 
 | Versión | Rama | Qué tiene |
 | --- | --- | --- |
 | A | [`desde-cero`](https://github.com/frangardev/dashces-experimento/tree/desde-cero) | Next.js + datos del CRM (`data/`) |
 | B | [`sin-sistema`](https://github.com/frangardev/dashces-experimento/tree/sin-sistema) | A + `@dashces/ui` y `@dashces/tokens` 1.0.0 instalados, sin nada que le explique a la IA cómo usarlos |
 | C | [`con-sistema`](https://github.com/frangardev/dashces-experimento/tree/con-sistema) | B + la capa para la IA: `AGENTS.md`, skill, `DESIGN.md`, servidor MCP y `@dashces/eslint-plugin` |
+| D | [`con-mcp`](https://github.com/frangardev/dashces-experimento/tree/con-mcp) | C sin la skill: la documentación del sistema llega solo por el servidor MCP |
 
-Las tres salen de [`base`](https://github.com/frangardev/dashces-experimento/tree/base) (Next.js + `data/`). Las ramas de versión solo contienen lo que esa versión debe tener: la descripción del experimento, los prompts y los scripts viven únicamente en `main`.
+**Hallazgo:** en C el MCP se conectó en todas las páginas, pero la IA nunca lo usó. `AGENTS.md` le ofrecía "el MCP o la skill" y siempre eligió la skill, que trae lo mismo en archivos locales. Por eso se agregó D, para medir el MCP por separado. Detalle en [El MCP no se usó en C](experimento/protocolo.md#el-mcp-no-se-usó-en-c).
+
+A, B y C salen de [`base`](https://github.com/frangardev/dashces-experimento/tree/base) (Next.js + `data/`); D sale de `con-sistema`. Las ramas de versión solo contienen lo que esa versión debe tener: la descripción del experimento, los prompts y los scripts viven únicamente en `main`.
 
 Cada serie de corridas queda en su propia rama `run/<versión>-<n>` (por ejemplo `run/c-1`), con un commit por página.
 
@@ -53,6 +56,7 @@ npm run preparar          # instala Chromium para las capturas
 npm run serie -- --version a --n 1    # A: desde-cero
 npm run serie -- --version b --n 1    # B: sin-sistema
 npm run serie -- --version c --n 1    # C: con-sistema
+npm run serie -- --version d --n 1    # D: con-mcp (C sin la skill)
 
 npm run revision:preparar # al final: revisión visual a ciegas (ver protocolo)
 npm run revision:revelar  # cuando termines de calificar
@@ -87,4 +91,4 @@ Antes de la primera serie, aparta tus instrucciones personales de Claude Code (`
 | C · `con-sistema` | 2 | 4.00 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 31.5 | 19.5 | 1.5 | 13.71 |
 <!-- resultados:fin -->
 
-"Revisión visual" es el promedio (1 a 5) de una calificación a ciegas de las capturas: consistencia, jerarquía, color, espaciado y acabado. "Valores a mano" cuenta los errores de las reglas de `@dashces/eslint-plugin` sobre el código de cada corrida, en las tres versiones. Los posibles duplicados se detectan por nombre o función con una heurística y se revisan a mano.
+"Revisión visual" es el promedio (1 a 5) de una calificación a ciegas de las capturas: consistencia, jerarquía, color, espaciado y acabado. "Valores a mano" cuenta los errores de las reglas de `@dashces/eslint-plugin` sobre el código de cada corrida, en todas las versiones. Los posibles duplicados se detectan por nombre o función con una heurística y se revisan a mano.

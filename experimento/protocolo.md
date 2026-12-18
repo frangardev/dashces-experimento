@@ -11,8 +11,9 @@
 | A | `desde-cero` | Next.js + datos |
 | B | `sin-sistema` | A + `@dashces/ui` y `@dashces/tokens` 1.0.0 instalados |
 | C | `con-sistema` | B + `AGENTS.md`, skill, `DESIGN.md`, MCP y `@dashces/eslint-plugin` |
+| D | `con-mcp` | C sin la skill: `AGENTS.md` y `DESIGN.md` mandan a consultar el sistema solo con el MCP |
 
-La diferencia entre B y C es solo la capa para la IA. En B, el paquete trae tipos, JSDoc y la metadata exportada dentro de `node_modules`, como cualquier paquete publicado. Si en una corrida de B la IA lee `node_modules` para entender los componentes, se anota como observación.
+La diferencia entre B y C es solo la capa para la IA. D se agregó después de medir A, B y C, por el hallazgo descrito en [El MCP no se usó en C](#el-mcp-no-se-usó-en-c). En B, el paquete trae tipos, JSDoc y la metadata exportada dentro de `node_modules`, como cualquier paquete publicado. Si en una corrida de B la IA lee `node_modules` para entender los componentes, se anota como observación.
 
 ## Qué se mantiene igual
 
@@ -54,7 +55,7 @@ Antes de la primera serie, revisa que no haya instrucciones personales que se cu
 
 | Métrica | Cómo |
 | --- | --- |
-| Valores escritos a mano | Las reglas de `@dashces/eslint-plugin` (instalado en `main`, no en la corrida) sobre el código de la app, en las tres versiones. Conteo por regla: `no-raw-colors`, `no-arbitrary-values`, `no-default-palette`, `no-style-values`, `prefer-components` |
+| Valores escritos a mano | Las reglas de `@dashces/eslint-plugin` (instalado en `main`, no en la corrida) sobre el código de la app, en todas las versiones. Conteo por regla: `no-raw-colors`, `no-arbitrary-values`, `no-default-palette`, `no-style-values`, `prefer-components` |
 | Uso del sistema | Importaciones de `@dashces/ui`: componentes distintos usados y número total de usos |
 | Componentes propios | Archivos de componentes que creó la IA y cuántos duplican un componente del sistema (por nombre o por función) |
 | Compila | Resultado de `npm run build` |
@@ -95,10 +96,10 @@ Decisiones tomadas al preparar el repositorio (15 de diciembre de 2026) que pued
 - **Versiones fijadas.** Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3; `@dashces/ui`, `@dashces/tokens` y `@dashces/eslint-plugin` 1.0.0. Las corridas instalan con `npm ci` sobre el `package-lock.json` de cada rama.
 - **Banderas de Claude Code** (revisadas con `claude --help` 2.1.347 y la [referencia de la CLI](https://code.claude.com/docs/en/cli-reference)):
   - `-p --output-format stream-json --verbose --model <modelo> --setting-sources project --strict-mcp-config --permission-mode acceptEdits --no-session-persistence`, más `--mcp-config .mcp.json` solo en C.
-  - `--allowedTools "Bash(npm *)" "Bash(git *)" "PowerShell(npm *)" "PowerShell(git *)" Skill "mcp__dashces__*"`: la misma lista en las tres versiones (en A y B no hay skill ni MCP que usar). `acceptEdits` solo aprueba ediciones dentro de la carpeta de la corrida; en modo `-p`, lo que pediría permiso y no está en la lista se niega.
+  - `--allowedTools "Bash(npm *)" "Bash(git *)" "PowerShell(npm *)" "PowerShell(git *)" Skill "mcp__dashces__*"`: la misma lista en todas las versiones (en A y B no hay skill ni MCP que usar, y en D no hay skill). `acceptEdits` solo aprueba ediciones dentro de la carpeta de la corrida; en modo `-p`, lo que pediría permiso y no está en la lista se niega.
   - Variables de entorno `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` y `MCP_TIMEOUT=120000`. En la serie de prueba (`c-99`), con el tiempo de espera por defecto de 30 s el MCP empezó como `failed` y Claude lo tuvo que reconectar.
   - Los comandos que no son npm ni git (`node -e`, `sed`, `grep` por Bash) se niegan; Claude sigue con las herramientas de lectura. Se cuentan por página en `metricas.json` (`permisosNegados`). En `c-99` fueron de 2 a 8 por página.
-  - Las skills que trae Claude Code (`dataviz`, `code-review`, `run`…) están disponibles en las tres versiones; las skills sincronizadas de `~/.claude/skills/synced` no se cargaron con `--setting-sources project`.
+  - Las skills que trae Claude Code (`dataviz`, `code-review`, `run`…) están disponibles en todas las versiones; las skills sincronizadas de `~/.claude/skills/synced` no se cargaron con `--setting-sources project`.
   - El prompt se pasa por la entrada estándar.
   - Cada página guarda la sesión completa en `resultados/<serie>/<página>.jsonl` (stream-json) y el resultado final en `<página>.json`. Con eso `medir.mjs` cuenta qué herramientas usó la IA (`herramientas` en `metricas.json`): llamadas al MCP, uso de la skill, lecturas de `DESIGN.md` y `AGENTS.md`, y consultas a `node_modules/@dashces` (la observación de B).
   - En C, si el MCP no conecta al arrancar una página (`system/init`), se descartan los cambios de esa página y se repite, hasta 3 intentos; los intentos quedan en `serie.json`.
@@ -110,6 +111,46 @@ Decisiones tomadas al preparar el repositorio (15 de diciembre de 2026) que pued
   - "Duplica un componente del sistema" es una heurística (nombre igual o palabra clave de función, por ejemplo `MetricCard` → `StatCard`) y se revisa a mano.
   - "Reutilizados" son los componentes propios a los que llegan por importaciones dos o más páginas (o un layout).
   - Las capturas se toman a 1440×900: una del viewport (`<página>.png`) y otra de la página completa (`<página>-completa.png`). La página de detalle usa `/oportunidades/opp-001`.
+
+## El MCP no se usó en C
+
+Hallazgo al revisar las series c-1 y c-2 (18 de diciembre de 2026), después de medirlas y de la revisión a ciegas.
+
+- **El MCP funcionó.** En las 12 páginas de C, el evento `system/init` muestra el servidor `dashces` como `connected` al primer intento, con sus 3 herramientas (`docs-list`, `docs-show`, `docs-show-story`).
+- **No se llamó nunca.** Cero llamadas a `mcp__dashces__*` en las 12 sesiones, y la IA no lo menciona en ninguna parte de su texto.
+- **Usó la skill en su lugar.** La invocó en 11 de las 12 páginas (todas menos Proyectos en c-1) y después leyó sus referencias por componente: 12 lecturas en c-1 y 13 en c-2.
+
+Por qué:
+
+1. `AGENTS.md` ofrece las dos fuentes como equivalentes: "con el servidor MCP `dashces` (…) **o** con la skill `dashces`".
+2. La skill trae lo mismo en archivos locales: una referencia por componente (31) con cuándo usarlo y cuándo no, props y enlaces a las stories, más patrones, tokens y lint. `DESIGN.md` también apunta a esas referencias. Leer un archivo local resuelve lo que el MCP resolvería.
+3. La skill no menciona el MCP: una vez cargada, nada lleva a consultarlo.
+
+Consecuencia: en C se midió `AGENTS.md` + skill + `DESIGN.md` + lint. Las diferencias entre B y C no se pueden atribuir al MCP. Para medirlo se agregó la versión D.
+
+## Versión D: solo MCP
+
+`con-mcp` sale de `con-sistema` con tres cambios y nada más:
+
+- Se quitó la skill (`.claude/skills/dashces/`).
+- `AGENTS.md` manda a consultar los componentes solo con el MCP: `docs-list` para ver qué hay, `docs-show` para la documentación de cada uno y `docs-show-story` para un ejemplo.
+- `DESIGN.md`, en lugar de apuntar a las referencias de la skill, da el id del MCP de cada componente (`docs-show` con id `base-button`, por ejemplo) y el de los patrones (`patrones`). `TextureDefs` no tiene entrada propia en el MCP; se explica en las de `PieChart` y `FunnelChart`.
+
+Antes de crear la rama se comprobó que el MCP sirve lo que daba la skill: cuándo usar y cuándo no, props, stories y patrones. Lo que la skill tenía aparte de las fichas (tokens, temas y reglas de lint) ya está en `DESIGN.md`.
+
+Se corre igual que las demás: `npm run serie -- --version d --n 1`. Usa las mismas banderas que C, incluidos `--mcp-config .mcp.json` y el reintento si el MCP no conecta. Comparaciones:
+
+- **C contra D:** skill contra MCP, con todo lo demás igual.
+- **B contra D:** el efecto de la capa para la IA cuando la documentación llega solo por el MCP.
+
+Revisión visual: una segunda revisión a ciegas solo con C y D, para no tocar la primera:
+
+```sh
+npm run revision:preparar -- --nombre mcp --series c-1,c-2,d-1,d-2
+npm run revision:revelar -- --nombre mcp
+```
+
+Guarda `resultados/<serie>/revision-mcp.json` en las cuatro series. Las de D, que no tenían revisión, también reciben `revision.json` para la tabla del README. En la tabla, C conserva la calificación de la primera revisión; la segunda sirve para comparar C y D en la misma sesión de calificación.
 
 ## Fase 2 (opcional)
 
