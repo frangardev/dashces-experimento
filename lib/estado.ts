@@ -9,9 +9,10 @@ import {
   contactos,
   empresas,
   oportunidades,
+  proyectos,
   tareas,
 } from "@/lib/datos";
-import type { Actividad, Contacto, Empresa, Oportunidad, Tarea } from "@/lib/tipos";
+import type { Actividad, Contacto, Empresa, Oportunidad, Proyecto, Tarea } from "@/lib/tipos";
 
 export interface DatosCRM {
   empresas: Empresa[];
@@ -19,6 +20,7 @@ export interface DatosCRM {
   oportunidades: Oportunidad[];
   actividades: Actividad[];
   tareas: Tarea[];
+  proyectos: Proyecto[];
 }
 
 export type EstadoCRM =
@@ -30,7 +32,7 @@ const CLAVE = "crm:datos:v1";
 const COLECCIONES = ["empresas", "contactos", "oportunidades", "actividades", "tareas"] as const;
 
 function datosIniciales(): DatosCRM {
-  return structuredClone({ empresas, contactos, oportunidades, actividades, tareas });
+  return structuredClone({ empresas, contactos, oportunidades, actividades, tareas, proyectos });
 }
 
 function validar(valor: unknown): DatosCRM {
@@ -42,7 +44,10 @@ function validar(valor: unknown): DatosCRM {
       throw new Error(`Faltan las ${clave} en los datos guardados.`);
     }
   }
-  return valor as DatosCRM;
+  // Los proyectos se agregaron después: los datos guardados antes no los traen.
+  const datos = valor as DatosCRM;
+  if (!Array.isArray(datos.proyectos)) datos.proyectos = structuredClone(proyectos);
+  return datos;
 }
 
 function cargar(): EstadoCRM {
