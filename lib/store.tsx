@@ -5,7 +5,17 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import * as semilla from "@/lib/datos";
-import type { Actividad, Contacto, Empresa, EstadoEmpresa, Oportunidad, Tarea } from "@/lib/tipos";
+import type {
+  Actividad,
+  Contacto,
+  Empresa,
+  EstadoEmpresa,
+  EtapaAbierta,
+  MotivoPerdida,
+  Oportunidad,
+  Proyecto,
+  Tarea,
+} from "@/lib/tipos";
 
 export interface DatosCrm {
   empresas: Empresa[];
@@ -13,6 +23,7 @@ export interface DatosCrm {
   oportunidades: Oportunidad[];
   actividades: Actividad[];
   tareas: Tarea[];
+  proyectos: Proyecto[];
 }
 
 export type EstadoCarga = "cargando" | "listo" | "error";
@@ -27,6 +38,7 @@ function datosIniciales(): DatosCrm {
     oportunidades: semilla.oportunidades,
     actividades: semilla.actividades,
     tareas: semilla.tareas,
+    proyectos: semilla.proyectos,
   });
 }
 
@@ -41,6 +53,10 @@ function leerGuardado(): DatosCrm {
   if (crudo === null) return datosIniciales();
   const parsed: unknown = JSON.parse(crudo);
   if (!esDatosValidos(parsed)) throw new Error("Los datos guardados en este navegador están dañados.");
+  // Datos guardados antes de que el estado incluyera proyectos.
+  if (!Array.isArray((parsed as Partial<DatosCrm>).proyectos)) {
+    return { ...parsed, proyectos: structuredClone(semilla.proyectos) };
+  }
   return parsed;
 }
 
@@ -82,6 +98,22 @@ interface ValorCrm {
   crearOportunidad: (oportunidad: NuevaOportunidad) => Oportunidad;
   /** Cambia estado (y motivo de descarte) de varias empresas. Sirve también para deshacer. */
   fijarEstadoEmpresas: (cambios: CambioEstadoEmpresa[]) => void;
+  /** Pasa una oportunidad abierta a otra etapa abierta con la probabilidad por defecto de esa etapa. */
+  moverEtapa: (id: string, etapa: EtapaAbierta) => void;
+  /** Cierra como Ganada con el valor final; la empresa pasa a Cliente. Opcionalmente crea el proyecto. */
+  ganarOportunidad: (id: string, cierre: { valor: number; proyecto: NuevoProyecto | null }) => Proyecto | null;
+  /** Cierra como Perdida con su motivo. Si la empresa ya no tiene oportunidades abiertas, vuelve a Con contacto. */
+  perderOportunidad: (id: string, motivo: MotivoPerdida) => void;
+  /** Devuelve una oportunidad (y su empresa) a una copia previa y quita el proyecto creado. Sirve para deshacer. */
+  restaurarOportunidad: (previo: CopiaOportunidad) => void;
+}
+
+export type NuevoProyecto = Pick<Proyecto, "fechaEntrega">;
+
+export interface CopiaOportunidad {
+  oportunidad: Oportunidad;
+  empresa: Empresa | undefined;
+  proyectoId?: string;
 }
 
 export interface CambioEstadoEmpresa {
@@ -92,7 +124,15 @@ export interface CambioEstadoEmpresa {
 
 const CrmContext = createContext<ValorCrm | null>(null);
 
-const VACIO: DatosCrm = { empresas: [], contactos: [], oportunidades: [], actividades: [], tareas: [] };
+const VACIO: DatosCrm = { empresas: [], contactos: [], oportunidades: [], actividades: [], tareas: [], proyectos: [] };
+
+/** Estado de la empresa cuando se cierra una de sus oportunidades (`oportunidades` ya incluye el cierre). */
+function estadoTrasCierre(empresa: Empresa, oportunidades: Oportunidad[], ganada: boolean): EstadoEmpresa {
+  if (ganada) return "Cliente";
+  if (empresa.estado !== "En proceso") return empresa.estado;
+  const otraAbierta = oportunidades.some((o) => o.empresaId === empresa.id && o.estado === "Abierta");
+  return otraAbierta ? "En proceso" : "Con contacto";
+}
 
 export function CrmProvider({ children }: { children: ReactNode }) {
   const hoy = semilla.HOY;
@@ -260,6 +300,99 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           }),
         }));
       },
+      moverEtapa: (id, etapa) =>
+        setDatos((d) => ({
+          ...d,
+          oportunidades: d.oportunidades.map((o): Oportunidad =>
+            o.id === id && o.estado === "Abierta" && o.etapa !== etapa
+              ? {
+                  ...o,
+                  etapa,
+                  probabilidad: semilla.config.probabilidadPorEtapa[etapa],
+                  historialEtapas: [...o.historialEtapas, { etapa, desde: hoy }],
+                }
+              : o,
+          ),
+        })),
+      ganarOportunidad: (id, cierre) => {
+        const actual = datos.oportunidades.find((o) => o.id === id);
+        const proyecto: Proyecto | null =
+          actual && cierre.proyecto
+            ? {
+                id: nuevoId("pro"),
+                nombre: actual.nombre,
+                empresaId: actual.empresaId,
+                oportunidadId: actual.id,
+                valor: cierre.valor,
+                etapa: "Arranque",
+                fechaInicio: hoy,
+                fechaEntrega: cierre.proyecto.fechaEntrega,
+                avance: 0,
+                responsable: actual.responsable,
+              }
+            : null;
+        setDatos((d) => {
+          const oportunidades = d.oportunidades.map((o): Oportunidad =>
+            o.id === id && o.estado === "Abierta"
+              ? {
+                  ...o,
+                  valor: cierre.valor,
+                  etapa: "Ganada",
+                  estado: "Ganada",
+                  probabilidad: 100,
+                  fechaCierre: hoy,
+                  motivoPerdida: null,
+                  ultimaActividad: masReciente(o.ultimaActividad, hoy),
+                }
+              : o,
+          );
+          const empresaId = oportunidades.find((o) => o.id === id)?.empresaId;
+          return {
+            ...d,
+            oportunidades,
+            empresas: d.empresas.map((e): Empresa =>
+              e.id === empresaId
+                ? { ...e, estado: estadoTrasCierre(e, oportunidades, true), ultimaActividad: masReciente(e.ultimaActividad, hoy) }
+                : e,
+            ),
+            proyectos: proyecto ? [proyecto, ...d.proyectos] : d.proyectos,
+          };
+        });
+        return proyecto;
+      },
+      perderOportunidad: (id, motivo) =>
+        setDatos((d) => {
+          const oportunidades = d.oportunidades.map((o): Oportunidad =>
+            o.id === id && o.estado === "Abierta"
+              ? {
+                  ...o,
+                  etapa: "Perdida",
+                  estado: "Perdida",
+                  probabilidad: 0,
+                  fechaCierre: hoy,
+                  motivoPerdida: motivo,
+                }
+              : o,
+          );
+          const empresaId = oportunidades.find((o) => o.id === id)?.empresaId;
+          return {
+            ...d,
+            oportunidades,
+            empresas: d.empresas.map((e): Empresa =>
+              e.id === empresaId ? { ...e, estado: estadoTrasCierre(e, oportunidades, false) } : e,
+            ),
+          };
+        }),
+      restaurarOportunidad: (previo) =>
+        setDatos((d) => {
+          const empresa = previo.empresa;
+          return {
+            ...d,
+            oportunidades: d.oportunidades.map((o) => (o.id === previo.oportunidad.id ? previo.oportunidad : o)),
+            empresas: empresa ? d.empresas.map((e) => (e.id === empresa.id ? empresa : e)) : d.empresas,
+            proyectos: previo.proyectoId ? d.proyectos.filter((p) => p.id !== previo.proyectoId) : d.proyectos,
+          };
+        }),
     }),
     [carga, error, datos, hoy, cargar, restablecer, actualizarTarea],
   );

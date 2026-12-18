@@ -540,83 +540,197 @@ function FormActividad({ valores, alTerminar }: { valores: ValoresIniciales; alT
 
 // ——— Nueva oportunidad ———
 
+const NUEVO_CONTACTO = "__nuevo";
+
 function FormOportunidad({ valores, alTerminar }: { valores: ValoresIniciales; alTerminar: () => void }) {
-  const { crearOportunidad, crearTarea, datos, hoy } = useCrm();
+  const { crearOportunidad, crearTarea, crearEmpresa, crearContacto, datos, hoy } = useCrm();
   const { toast } = useToast();
   const opcionesEmpresa = useOpcionesEmpresa();
+  const empresaInicial = datos.empresas.find((e) => e.id === valores.empresaId);
   const [v, setV] = useState({
+    modoEmpresa: "existente" as "existente" | "nueva",
     empresaId: valores.empresaId ?? "",
+    empresaNombre: "",
+    empresaSitio: "",
     contactoId: datos.contactos.find((c) => valores.empresaId && c.empresaId === valores.empresaId)?.id ?? "",
+    contactoNombre: "",
+    contactoPuesto: "",
+    contactoCorreo: "",
     servicio: config.servicios[0] as Servicio,
     valor: "",
     etapa: "Por contactar" as EtapaAbierta,
+    fuente: empresaInicial?.fuente ?? ("Contacto directo" as Fuente),
     fechaCierreEstimada: "",
     pasoTitulo: "",
     pasoFecha: sumarDias(hoy, 1),
   });
   const [errores, setErrores] = useState<Errores>({});
 
-  const empresa = datos.empresas.find((e) => e.id === v.empresaId);
-  const contactosEmpresa = datos.contactos.filter((c) => c.empresaId === v.empresaId);
-  const pasoSugerido = empresa ? `Enviar primer mensaje a ${empresa.nombre}` : "";
+  const esNueva = v.modoEmpresa === "nueva";
+  const empresa = esNueva ? undefined : datos.empresas.find((e) => e.id === v.empresaId);
+  const contactosEmpresa = esNueva ? [] : datos.contactos.filter((c) => c.empresaId === v.empresaId);
+  // Contacto nuevo: siempre con empresa nueva; con empresa existente si no tiene contactos o se elige "Nuevo contacto".
+  const contactoNuevo = esNueva || (!!empresa && (!contactosEmpresa.length || v.contactoId === NUEVO_CONTACTO));
+  const nombreEmpresa = esNueva ? v.empresaNombre.trim() : empresa?.nombre ?? "";
+  const pasoSugerido = nombreEmpresa ? `Enviar primer mensaje a ${nombreEmpresa}` : "";
 
   const enviar = () => {
     const e: Errores = {};
     const valor = Number(v.valor.replace(/[^\d.]/g, ""));
-    if (!v.empresaId) e.empresaId = "Elige la empresa";
-    else if (!contactosEmpresa.length) e.contactoId = "Agrega un contacto a la empresa antes de abrir una oportunidad";
-    else if (!v.contactoId) e.contactoId = "Elige el contacto";
+    if (esNueva) {
+      if (!v.empresaNombre.trim()) e.empresaNombre = "Escribe el nombre de la empresa";
+      if (!v.empresaSitio.trim()) e.empresaSitio = "Escribe el sitio web, por ejemplo novalogistica.mx";
+      else if (!esSitioValido(v.empresaSitio)) e.empresaSitio = "Revisa el sitio web: debe verse como novalogistica.mx";
+    } else if (!v.empresaId) e.empresaId = "Elige la empresa";
+    if (contactoNuevo) {
+      if (!v.contactoNombre.trim()) e.contactoNombre = "Escribe el nombre del contacto";
+    } else if (empresa && !v.contactoId) e.contactoId = "Elige el contacto";
     if (!valor || valor <= 0) e.valor = "Escribe el monto estimado en pesos";
     if (!v.pasoFecha) e.pasoFecha = "Elige cuándo será el próximo paso";
+    else if (v.pasoFecha < hoy) e.pasoFecha = "El próximo paso no puede ser antes de hoy";
     setErrores(e);
-    if (Object.keys(e).length || !empresa) return;
+    if (Object.keys(e).length) return;
+
+    const empresaId = esNueva
+      ? crearEmpresa({
+          nombre: nombreEmpresa,
+          sitioWeb: dominio(v.empresaSitio),
+          industria: "",
+          tamano: "",
+          pais: "MX",
+          fuente: v.fuente,
+          porQueEncaja: "",
+          senalDeCompra: null,
+          responsable: RESPONSABLE,
+        }).id
+      : v.empresaId;
+    const contactoId = contactoNuevo
+      ? crearContacto({
+          empresaId,
+          nombre: v.contactoNombre.trim(),
+          puesto: v.contactoPuesto.trim(),
+          correo: v.contactoCorreo.trim(),
+          telefono: "",
+          linkedin: "",
+          notas: "",
+        }).contacto.id
+      : v.contactoId;
 
     const oportunidad = crearOportunidad({
-      empresaId: v.empresaId,
-      contactoId: v.contactoId,
-      nombre: `${v.servicio} · ${empresa.nombre}`,
+      empresaId,
+      contactoId,
+      nombre: `${v.servicio} · ${nombreEmpresa}`,
       servicio: v.servicio,
       valor,
       etapa: v.etapa,
-      fuente: empresa.fuente,
+      fuente: v.fuente,
       fechaCierreEstimada: v.fechaCierreEstimada || null,
       responsable: RESPONSABLE,
     });
     crearTarea({
       titulo: v.pasoTitulo.trim() || pasoSugerido,
       tipo: "seguimiento",
-      empresaId: v.empresaId,
+      empresaId,
       oportunidadId: oportunidad.id,
       vencimiento: v.pasoFecha,
       hora: null,
       prioridad: "Media",
     });
-    toast({ title: "Oportunidad creada", description: `${oportunidad.nombre} · con próximo paso`, tone: "success" });
+    toast({ title: "Oportunidad creada", description: `${oportunidad.nombre} · ${v.etapa} · con próximo paso`, tone: "success" });
     alTerminar();
   };
 
   return (
     <FormBase onSubmit={enviar}>
-      <Select
-        label="Empresa"
-        placeholder="Elige una empresa"
-        options={opcionesEmpresa}
-        value={v.empresaId}
-        error={errores.empresaId}
-        onChange={(e) => {
-          const primero = datos.contactos.find((c) => c.empresaId === e.target.value);
-          setV({ ...v, empresaId: e.target.value, contactoId: primero?.id ?? "" });
-        }}
+      <SegmentedControl
+        aria-label="Empresa"
+        options={[
+          { value: "existente", label: "Empresa existente" },
+          { value: "nueva", label: "Empresa nueva" },
+        ]}
+        value={v.modoEmpresa}
+        onValueChange={(modoEmpresa) => setV({ ...v, modoEmpresa, contactoId: modoEmpresa === "nueva" ? "" : v.contactoId })}
       />
-      <Select
-        label="Contacto"
-        placeholder={contactosEmpresa.length ? "Elige un contacto" : "Sin contactos"}
-        options={contactosEmpresa.map((c) => ({ value: c.id, label: c.puesto ? `${c.nombre} · ${c.puesto}` : c.nombre }))}
-        value={v.contactoId}
-        error={errores.contactoId}
-        disabled={!contactosEmpresa.length}
-        onChange={(e) => setV({ ...v, contactoId: e.target.value })}
-      />
+      {esNueva ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label="Nombre de la empresa"
+            placeholder="Nova Logística"
+            value={v.empresaNombre}
+            error={errores.empresaNombre}
+            onChange={(e) => setV({ ...v, empresaNombre: e.target.value })}
+            autoFocus
+          />
+          <Input
+            label="Sitio web"
+            inputMode="url"
+            placeholder="novalogistica.mx"
+            value={v.empresaSitio}
+            error={errores.empresaSitio}
+            onChange={(e) => setV({ ...v, empresaSitio: e.target.value })}
+          />
+        </div>
+      ) : (
+        <Select
+          label="Empresa"
+          placeholder="Elige una empresa"
+          options={opcionesEmpresa}
+          value={v.empresaId}
+          error={errores.empresaId}
+          onChange={(e) => {
+            const elegida = datos.empresas.find((x) => x.id === e.target.value);
+            const primero = datos.contactos.find((c) => c.empresaId === e.target.value);
+            setV({ ...v, empresaId: e.target.value, contactoId: primero?.id ?? "", fuente: elegida?.fuente ?? v.fuente });
+          }}
+        />
+      )}
+      {!esNueva && contactosEmpresa.length > 0 && (
+        <Select
+          label="Contacto"
+          placeholder="Elige un contacto"
+          options={[
+            ...contactosEmpresa.map((c) => ({ value: c.id, label: c.puesto ? `${c.nombre} · ${c.puesto}` : c.nombre })),
+            { value: NUEVO_CONTACTO, label: "+ Nuevo contacto" },
+          ]}
+          value={v.contactoId}
+          error={errores.contactoId}
+          onChange={(e) => setV({ ...v, contactoId: e.target.value })}
+        />
+      )}
+      {!esNueva && !empresa && (
+        <Select label="Contacto" placeholder="Primero elige la empresa" options={[]} value="" disabled />
+      )}
+      {contactoNuevo && (
+        <fieldset className="flex flex-col gap-4 rounded-card bg-surface-sunken p-3">
+          <legend className="sr-only">Nuevo contacto</legend>
+          {!esNueva && !contactosEmpresa.length && (
+            <p className="text-label text-text-muted">{nombreEmpresa} no tiene contactos. Agrega a quién le escribirás.</p>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Nombre del contacto"
+              placeholder="Andrea Ruiz"
+              value={v.contactoNombre}
+              error={errores.contactoNombre}
+              onChange={(e) => setV({ ...v, contactoNombre: e.target.value })}
+            />
+            <Input
+              label="Puesto"
+              hint="Opcional"
+              placeholder="Head of Product"
+              value={v.contactoPuesto}
+              onChange={(e) => setV({ ...v, contactoPuesto: e.target.value })}
+            />
+          </div>
+          <Input
+            label="Correo"
+            hint="Opcional"
+            type="email"
+            value={v.contactoCorreo}
+            onChange={(e) => setV({ ...v, contactoCorreo: e.target.value })}
+          />
+        </fieldset>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Select
           label="Servicio"
@@ -641,14 +755,21 @@ function FormOportunidad({ valores, alTerminar }: { valores: ValoresIniciales; a
           value={v.etapa}
           onChange={(e) => setV({ ...v, etapa: e.target.value as EtapaAbierta })}
         />
-        <Input
-          label="Cierre estimado"
-          type="date"
-          min={hoy}
-          value={v.fechaCierreEstimada}
-          onChange={(e) => setV({ ...v, fechaCierreEstimada: e.target.value })}
+        <Select
+          label="Fuente"
+          options={opciones(config.fuentes)}
+          value={v.fuente}
+          onChange={(e) => setV({ ...v, fuente: e.target.value as Fuente })}
         />
       </div>
+      <Input
+        label="Cierre estimado"
+        hint="Opcional"
+        type="date"
+        min={hoy}
+        value={v.fechaCierreEstimada}
+        onChange={(e) => setV({ ...v, fechaCierreEstimada: e.target.value })}
+      />
       <fieldset className="flex flex-col gap-4 border-t border-border pt-4">
         <legend className="pb-2 text-label-strong text-text">Próximo paso</legend>
         <Input
