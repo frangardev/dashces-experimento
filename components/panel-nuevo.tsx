@@ -16,6 +16,7 @@ import {
 import { Button, Drawer, Input, SegmentedControl, Select, Textarea, useToast } from "@dashces/ui";
 import { config, HOY } from "@/lib/datos";
 import { useCRM } from "@/lib/estado";
+import { normalizarSitio, PAISES, TAMANOS } from "@/lib/consultas";
 import type { EtapaAbierta, Fuente, Prioridad, Servicio, TipoActividad, TipoTarea } from "@/lib/tipos";
 
 export type Panel =
@@ -165,35 +166,95 @@ function Form({ onSubmit, children }: { onSubmit: () => void; children: ReactNod
   );
 }
 
+const OPCIONES_TAMANO = [
+  { value: "", label: "Sin dato" },
+  ...TAMANOS.map((t) => ({ value: t, label: `${t} personas` })),
+];
+const OPCIONES_PAIS = Object.entries(PAISES).map(([value, label]) => ({ value, label }));
+
 function FormEmpresa({ alGuardar }: { alGuardar: () => void }) {
-  const { crearEmpresa } = useCRM();
+  const { datos, crearEmpresa } = useCRM();
   const { toast } = useToast();
   const [nombre, setNombre] = useState("");
   const [sitioWeb, setSitioWeb] = useState("");
   const [industria, setIndustria] = useState("");
+  const [tamano, setTamano] = useState("");
+  const [pais, setPais] = useState("MX");
   const [fuente, setFuente] = useState<Fuente>(config.fuentes[0]);
   const [porQue, setPorQue] = useState("");
-  const [error, setError] = useState<string>();
+  const [senal, setSenal] = useState("");
+  const [errores, setErrores] = useState<Record<string, string>>({});
 
   return (
     <Form
       onSubmit={() => {
-        if (!nombre.trim()) return setError("Escribe el nombre de la empresa.");
-        crearEmpresa({ nombre, sitioWeb, industria, fuente, porQueEncaja: porQue });
-        toast({ title: "Empresa creada", description: `${nombre.trim()} · Identificada`, tone: "success" });
+        const e: Record<string, string> = {};
+        const sitio = normalizarSitio(sitioWeb);
+        if (!nombre.trim()) e.nombre = "Escribe el nombre de la empresa.";
+        if (!sitio) e.sitio = "Escribe el sitio web, por ejemplo empresa.mx.";
+        else if (!/^[^\s/]+\.[^\s]{2,}$/.test(sitio)) e.sitio = "Revisa el sitio: falta el dominio (.mx, .com…).";
+        else {
+          const repetida = datos.empresas.find((x) => normalizarSitio(x.sitioWeb) === sitio);
+          if (repetida) e.sitio = `Ya tienes esta empresa: ${repetida.nombre} (${repetida.estado}).`;
+        }
+        setErrores(e);
+        if (Object.keys(e).length) return;
+        crearEmpresa({
+          nombre,
+          sitioWeb: sitio,
+          industria,
+          tamano,
+          pais,
+          fuente,
+          porQueEncaja: porQue,
+          senalDeCompra: senal,
+        });
+        toast({ title: "Empresa agregada", description: `${nombre.trim()} · Sin contacto`, tone: "success" });
         alGuardar();
       }}
     >
-      <Input label="Nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} error={error} required />
-      <Input label="Sitio web" value={sitioWeb} onChange={(e) => setSitioWeb(e.target.value)} placeholder="empresa.mx" />
-      <Input label="Industria" value={industria} onChange={(e) => setIndustria(e.target.value)} />
-      <Select
-        label="Fuente"
-        options={opciones(config.fuentes)}
-        value={fuente}
-        onChange={(e) => setFuente(e.target.value as Fuente)}
+      <Input
+        label="Nombre"
+        placeholder="Nova Logística"
+        value={nombre}
+        onChange={(e) => setNombre(e.target.value)}
+        error={errores.nombre}
+        required
       />
-      <Textarea label="Por qué encaja" value={porQue} onChange={(e) => setPorQue(e.target.value)} />
+      <Input
+        label="Sitio web"
+        placeholder="empresa.mx"
+        inputMode="url"
+        value={sitioWeb}
+        onChange={(e) => setSitioWeb(e.target.value)}
+        error={errores.sitio}
+        required
+      />
+      <p className="text-label-sm text-text-muted">Lo demás es opcional; puedes completarlo después.</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input label="Industria" placeholder="Logística" value={industria} onChange={(e) => setIndustria(e.target.value)} />
+        <Select label="Tamaño" options={OPCIONES_TAMANO} value={tamano} onChange={(e) => setTamano(e.target.value)} />
+        <Select label="País" options={OPCIONES_PAIS} value={pais} onChange={(e) => setPais(e.target.value)} />
+        <Select
+          label="Fuente"
+          options={opciones(config.fuentes)}
+          value={fuente}
+          onChange={(e) => setFuente(e.target.value as Fuente)}
+        />
+      </div>
+      <Textarea
+        label="Por qué encaja"
+        placeholder="Equipo de producto sin diseñador; construyen con IA."
+        value={porQue}
+        onChange={(e) => setPorQue(e.target.value)}
+      />
+      <Input
+        label="Señal de compra"
+        placeholder="Publicó vacante de diseñador"
+        hint="Algo que indique que podrían comprar pronto."
+        value={senal}
+        onChange={(e) => setSenal(e.target.value)}
+      />
     </Form>
   );
 }

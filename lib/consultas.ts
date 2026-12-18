@@ -76,6 +76,32 @@ export function empresasPorInvestigar(datos: DatosCRM): Empresa[] {
     .sort((a, b) => (a.fechaAlta < b.fechaAlta ? 1 : a.fechaAlta > b.fechaAlta ? -1 : 0));
 }
 
+export const TAMANOS = ["1-10", "11-50", "51-200", "201-500", "500+"] as const;
+
+export const PAISES: Record<string, string> = {
+  MX: "México",
+  CO: "Colombia",
+  CL: "Chile",
+  ES: "España",
+  AR: "Argentina",
+  PE: "Perú",
+  US: "Estados Unidos",
+};
+
+export function nombrePais(codigo: string): string {
+  return PAISES[codigo] ?? codigo;
+}
+
+/** "https://www.Empresa.mx/" → "empresa.mx" */
+export function normalizarSitio(sitio: string): string {
+  return sitio
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\/+$/, "");
+}
+
 export function rutaOportunidad(id: string): string {
   return `/oportunidades/${id}`;
 }

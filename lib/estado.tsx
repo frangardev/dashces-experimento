@@ -27,8 +27,10 @@ import type {
   Actividad,
   Contacto,
   Empresa,
+  EstadoEmpresa,
   EtapaAbierta,
   Fuente,
+  MotivoPerdida,
   Oportunidad,
   Prioridad,
   Proyecto,
@@ -113,6 +115,9 @@ export interface NuevaEmpresaDatos {
   industria: string;
   fuente: Fuente;
   porQueEncaja: string;
+  tamano?: string;
+  pais?: string;
+  senalDeCompra?: string;
 }
 
 export interface NuevaOportunidadDatos {
@@ -147,6 +152,10 @@ interface ContextoCRM {
   crearEmpresa: (datos: NuevaEmpresaDatos) => string;
   crearOportunidad: (datos: NuevaOportunidadDatos) => string;
   crearContacto: (datos: NuevoContactoDatos) => string;
+  /** Descarta empresas con un motivo y marca como Perdidas sus oportunidades abiertas, con el mismo motivo. */
+  descartarEmpresas: (ids: string[], motivo: MotivoPerdida) => void;
+  /** Cambia el estado de varias empresas (acción en lote). Para descartar usa `descartarEmpresas`. */
+  cambiarEstadoEmpresas: (ids: string[], estado: Exclude<EstadoEmpresa, "Descartada">) => void;
 }
 
 const Contexto = createContext<ContextoCRM | null>(null);
@@ -262,12 +271,12 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
       nombre: n.nombre.trim(),
       sitioWeb: n.sitioWeb.trim(),
       industria: n.industria.trim(),
-      tamano: "",
-      pais: "MX",
+      tamano: n.tamano?.trim() ?? "",
+      pais: n.pais?.trim().toUpperCase() || "MX",
       fuente: n.fuente,
       estado: "Identificada",
       porQueEncaja: n.porQueEncaja.trim(),
-      senalDeCompra: null,
+      senalDeCompra: n.senalDeCompra?.trim() || null,
       fechaAlta: HOY,
       responsable: "Fran",
       ultimaActividad: HOY,
@@ -333,6 +342,40 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
     return id;
   }, []);
 
+  const descartarEmpresas = useCallback((ids: string[], motivo: MotivoPerdida) => {
+    const set = new Set(ids);
+    setDatos((d) => ({
+      ...d,
+      empresas: d.empresas.map((e) =>
+        set.has(e.id) ? { ...e, estado: "Descartada", motivoDescarte: motivo, ultimaActividad: HOY } : e,
+      ),
+      oportunidades: d.oportunidades.map((o) =>
+        set.has(o.empresaId) && o.estado === "Abierta"
+          ? {
+              ...o,
+              estado: "Perdida",
+              etapa: "Perdida",
+              motivoPerdida: motivo,
+              fechaCierre: HOY,
+              probabilidad: 0,
+              ultimaActividad: HOY,
+            }
+          : o,
+      ),
+    }));
+  }, []);
+
+  const cambiarEstadoEmpresas = useCallback(
+    (ids: string[], estado: Exclude<EstadoEmpresa, "Descartada">) => {
+      const set = new Set(ids);
+      setDatos((d) => ({
+        ...d,
+        empresas: d.empresas.map((e) => (set.has(e.id) ? { ...e, estado, motivoDescarte: null } : e)),
+      }));
+    },
+    [],
+  );
+
   const valor = useMemo<ContextoCRM>(
     () => ({
       datos,
@@ -348,8 +391,12 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
       crearEmpresa,
       crearOportunidad,
       crearContacto,
+      descartarEmpresas,
+      cambiarEstadoEmpresas,
     }),
     [
+      descartarEmpresas,
+      cambiarEstadoEmpresas,
       datos,
       carga,
       reintentar,
