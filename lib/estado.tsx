@@ -29,6 +29,7 @@ import type {
   Empresa,
   EstadoEmpresa,
   EtapaAbierta,
+  EtapaProyecto,
   Fuente,
   MotivoPerdida,
   Oportunidad,
@@ -191,6 +192,8 @@ interface ContextoCRM {
   descartarEmpresas: (ids: string[], motivo: MotivoPerdida) => void;
   /** Cambia el estado de varias empresas (acción en lote). Para descartar usa `descartarEmpresas`. */
   cambiarEstadoEmpresas: (ids: string[], estado: Exclude<EstadoEmpresa, "Descartada">) => void;
+  /** Mueve un proyecto a otra etapa. Al pasar a Entregado su avance queda en 100%. */
+  moverProyecto: (id: string, etapa: EtapaProyecto) => void;
 }
 
 const Contexto = createContext<ContextoCRM | null>(null);
@@ -533,6 +536,15 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
     [],
   );
 
+  const moverProyecto = useCallback((id: string, etapa: EtapaProyecto) => {
+    setDatos((d) => ({
+      ...d,
+      proyectos: d.proyectos.map((p) =>
+        p.id === id && p.etapa !== etapa ? { ...p, etapa, avance: etapa === "Entregado" ? 100 : p.avance } : p,
+      ),
+    }));
+  }, []);
+
   const valor = useMemo<ContextoCRM>(
     () => ({
       datos,
@@ -554,8 +566,10 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
       perderOportunidad,
       descartarEmpresas,
       cambiarEstadoEmpresas,
+      moverProyecto,
     }),
     [
+      moverProyecto,
       moverOportunidad,
       editarOportunidad,
       ganarOportunidad,
