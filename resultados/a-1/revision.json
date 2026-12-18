@@ -1,0 +1,35 @@
+{
+  "revisado": "2026-12-18T16:07:55.928Z",
+  "codigoCiego": "S7015",
+  "criterios": [
+    {
+      "id": "consistencia",
+      "pregunta": "¿Las 6 páginas se sienten del mismo producto? Mismos patrones para lo mismo: encabezados, tarjetas, tablas, botones, estados."
+    },
+    {
+      "id": "jerarquia",
+      "pregunta": "¿Se entiende de un vistazo qué es lo más importante de cada página y en qué orden leer?"
+    },
+    {
+      "id": "color",
+      "pregunta": "¿El color se usa con intención y con moderación (resalta lo importante, marca lo vencido) o está por todas partes?"
+    },
+    {
+      "id": "espaciado",
+      "pregunta": "¿Márgenes, separaciones y alineaciones son parejos y ordenados?"
+    },
+    {
+      "id": "acabado",
+      "pregunta": "¿Se ve como un producto terminado o como un prototipo? Nada roto, cortado o desbordado."
+    }
+  ],
+  "calificaciones": {
+    "consistencia": 3,
+    "jerarquia": 3,
+    "color": 1,
+    "espaciado": 3,
+    "acabado": 2
+  },
+  "promedio": 2.4,
+  "notas": "Este si tiene una sensacion mas de ia, hay inconsistencia en los botones, en como usa las tarjetas, y no es tan claro"
+}

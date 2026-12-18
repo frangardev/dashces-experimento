@@ -1,0 +1,126 @@
+{
+  "duration_api_ms": 413798,
+  "stop_reason": "end_turn",
+  "session_id": "9cbe16cc-ad17-4c93-9204-f1a48213f9ee",
+  "total_cost_usd": 3.1087843999999993,
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 2532,
+    "cache_read_input_tokens": 146531,
+    "output_tokens": 190,
+    "output_tokens_details": {
+      "thinking_tokens": 28
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2532,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 4,
+        "output_tokens": 190,
+        "cache_read_input_tokens": 146531,
+        "cache_creation_input_tokens": 2532,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2532
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 102,
+      "outputTokens": 49702,
+      "cacheReadInputTokens": 5273042,
+      "cacheCreationInputTokens": 132466,
+      "webSearchRequests": 0,
+      "costUSD": 3.1087843999999993,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7292,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 132466,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "origin": {
+    "kind": "task-notification",
+    "producer": "session-task",
+    "runId": "0mxscbsmk-ba01a313"
+  },
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Corrección a lo que dije antes: el servidor de desarrollo en http://localhost:3123 ya no está corriendo. Se detuvo solo al llegar al tiempo máximo que permite una tarea en segundo plano, así que el enlace no abrirá.\n\nPara revisar la página, arráncalo tú con `npm run dev` y abre http://localhost:3000/pipeline. El build sigue pasando y el código no cambió; lo único que se cayó fue el servidor.",
+  "ttft_ms": 2103,
+  "type": "result",
+  "duration_ms": 3589,
+  "uuid": "30c71ad2-1952-4fbf-ab4a-1e140a350dec",
+  "ttft_stream_ms": 1698,
+  "time_to_request_ms": 75,
+  "first_content_frame_ms": 1698,
+  "queued_turn_count": 0,
+  "result_index": 1,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 4,
+      "outputTokens": 190,
+      "cacheReadInputTokens": 146531,
+      "cacheCreationInputTokens": 2532,
+      "webSearchRequests": 0,
+      "costUSD": 0.0533782,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 28,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2532,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-18T02:09:49.516Z"
+}

@@ -1,0 +1,149 @@
+{
+  "duration_api_ms": 188024,
+  "stop_reason": "end_turn",
+  "session_id": "3b5004fd-b08a-4c1f-8419-cdf64eea37fa",
+  "total_cost_usd": 1.3562598,
+  "usage": {
+    "input_tokens": 32,
+    "cache_creation_input_tokens": 77757,
+    "cache_read_input_tokens": 1103879,
+    "output_tokens": 25665,
+    "output_tokens_details": {
+      "thinking_tokens": 3108
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 77757,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1251,
+        "cache_read_input_tokens": 94288,
+        "cache_creation_input_tokens": 124,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 124
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 32,
+      "outputTokens": 25665,
+      "cacheReadInputTokens": 1103879,
+      "cacheCreationInputTokens": 77757,
+      "webSearchRequests": 0,
+      "costUSD": 1.3562598,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3108,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 77757,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01A1troZkP6xwgFnykgn5gqd",
+      "tool_input": {
+        "command": "npx tsc --noEmit 2>&1 | tail -20; npx eslint app/oportunidades components/oportunidad lib 2>&1 | tail -20; npm run build 2>&1 | tail -25",
+        "timeout": 300000,
+        "description": "Typecheck, lint and build"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01VYsmtn3s9ykiT3h2KGrCJg",
+      "tool_input": {
+        "command": "npm run build 2>&1 | Select-Object -Last 25; npx eslint app/oportunidades components/oportunidad lib",
+        "timeout": 300000,
+        "description": "Build and lint"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01Hrpgc4VXNpxAF9taUiUH82",
+      "tool_input": {
+        "command": "npx eslint app/oportunidades components/oportunidad lib",
+        "timeout": 120000,
+        "description": "Lint new files"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "La página Detalle de oportunidad ya está en `/oportunidades/[id]`. `npm run build` y `npm run lint` pasan, y se prerenderizan las 30 oportunidades de `data/`. No la abrí en el navegador, así que los clics y la vista no están probados en vivo.\n\n**Lo que hay en la página** (`components/oportunidad/PaginaOportunidad.tsx`):\n\n- **Encabezado:** nombre, etapa, enlace a la empresa, valor, probabilidad (con el valor ponderado), cierre estimado (en rojo si ya pasó) y responsable. Botones Marcar como ganada, Marcar como perdida y Editar. Ganada y perdida usan los mismos diálogos que Pipeline: ganada pide el valor final y ofrece crear el proyecto; perdida pide el motivo, que es obligatorio.\n- **Indicador de etapas:** las seis etapas, con la actual marcada y los días que pasó en cada una. Si una oportunidad regresó a una etapa, se suman los días de ambas veces. Un clic cambia la etapa y ajusta la probabilidad por defecto; el aviso permite deshacerlo.\n- **Próximo paso:** la tarea pendiente más cercana, con Completar y Posponer (los mismos de Hoy) y cuántas tareas más hay pendientes. Si no hay ninguna, sale un aviso con el botón Agendar próximo paso.\n- **Historial:** de la más reciente a la más antigua, con filtro por tipo que muestra cuántas hay de cada uno. Registrar actividad abre el formulario del panel lateral ya ligado a esta oportunidad.\n- **Columna lateral:**\n  - Contactos, con el principal primero y sus canales: correo, teléfono, WhatsApp y LinkedIn.\n  - Datos de la oportunidad.\n  - Propuesta, con enlace, fecha de envío y monto.\n  - Notas, que se editan ahí mismo.\n- **Estados:** cargando, error (con Reintentar y Restablecer datos), no encontrada (con enlace a Pipeline) y sin actividades. Una oportunidad cerrada se ve en solo lectura, con un aviso que dice si se ganó y por cuánto, o si se perdió y por qué motivo.\n\n**Cambios fuera de la página.** No toqué el código de las otras páginas, pero cambié tres archivos compartidos:\n- `lib/tipos.ts`: agregué a la oportunidad un campo opcional `notas`, porque los datos no traen notas.\n- `lib/store.ts`: agregué la función `editarOportunidad`. Solo edita oportunidades abiertas y se usa en Editar y en Notas.\n- `lib/oportunidad.ts` (nuevo): los cálculos de días por etapa, próximo paso e historial.\n\n**Una cosa que se ve distinta a lo que podrías esperar:** el diálogo Editar también incluye la propuesta, porque los datos no tienen otro lugar para capturarla. Desde ahí se agrega, se cambia o se quita.\n\nNo hice commit. ¿Lo hago como \"Página: Detalle de oportunidad\", igual que los anteriores?",
+  "ttft_ms": 1212,
+  "type": "result",
+  "duration_ms": 259341,
+  "uuid": "78bced34-9e76-4dbb-b29c-6a19acae91bd",
+  "ttft_stream_ms": 1006,
+  "time_to_request_ms": 436,
+  "first_content_frame_ms": 1006,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 32,
+      "outputTokens": 25665,
+      "cacheReadInputTokens": 1103879,
+      "cacheCreationInputTokens": 77757,
+      "webSearchRequests": 0,
+      "costUSD": 1.3562598,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3108,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 77757,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-16T18:48:57.992Z"
+}

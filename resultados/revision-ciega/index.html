@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Revisión a ciegas</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; padding: 24px 32px 64px; background: #f4f4f4; color: #1a1a1a; }
+  h1 { margin: 0 0 4px; }
+  .rubrica { background: #fff; border-radius: 12px; padding: 16px 24px; margin: 16px 0 32px; max-width: 1100px; }
+  .rubrica dt { font-weight: 600; margin-top: 8px; }
+  .rubrica dd { margin: 0 0 0 0; color: #444; }
+  section { background: #fff; border-radius: 12px; padding: 16px 24px 24px; margin-bottom: 24px; }
+  h2 { margin: 0 0 12px; font-family: ui-monospace, monospace; }
+  .paginas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  figure { margin: 0; }
+  img { width: 100%; border: 1px solid #ddd; border-radius: 6px; display: block; }
+  figcaption { font-size: 13px; color: #555; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <h1>Revisión a ciegas</h1>
+  <p>6 series en orden al azar. Haz clic en una captura para verla completa.<br>
+  Califica cada serie del 1 (mal) al 5 (excelente) en <code>calificaciones.csv</code>, juzgando las 6 páginas juntas.
+  Cuando termines, corre <code>npm run revision:revelar</code>.</p>
+  <dl class="rubrica">
+    <dt>Consistencia <code>consistencia</code></dt><dd>¿Las 6 páginas se sienten del mismo producto? Mismos patrones para lo mismo: encabezados, tarjetas, tablas, botones, estados.</dd>
+    <dt>Jerarquía <code>jerarquia</code></dt><dd>¿Se entiende de un vistazo qué es lo más importante de cada página y en qué orden leer?</dd>
+    <dt>Color <code>color</code></dt><dd>¿El color se usa con intención y con moderación (resalta lo importante, marca lo vencido) o está por todas partes?</dd>
+    <dt>Espaciado y alineación <code>espaciado</code></dt><dd>¿Márgenes, separaciones y alineaciones son parejos y ordenados?</dd>
+    <dt>Acabado <code>acabado</code></dt><dd>¿Se ve como un producto terminado o como un prototipo? Nada roto, cortado o desbordado.</dd>
+    <dt>Notas <code>notas</code></dt><dd>Opcional: lo que te llamó la atención.</dd>
+  </dl>
+
+  <section id="S97AF">
+    <h2>S97AF</h2>
+    <div class="paginas">
+      <figure><a href="S97AF/01-hoy-completa.png" target="_blank"><img src="S97AF/01-hoy.png" alt="S97AF · Hoy" loading="lazy"></a><figcaption>Hoy</figcaption></figure>
+      <figure><a href="S97AF/02-metricas-completa.png" target="_blank"><img src="S97AF/02-metricas.png" alt="S97AF · Métricas" loading="lazy"></a><figcaption>Métricas</figcaption></figure>
+      <figure><a href="S97AF/03-empresas-completa.png" target="_blank"><img src="S97AF/03-empresas.png" alt="S97AF · Empresas" loading="lazy"></a><figcaption>Empresas</figcaption></figure>
+      <figure><a href="S97AF/04-pipeline-completa.png" target="_blank"><img src="S97AF/04-pipeline.png" alt="S97AF · Pipeline" loading="lazy"></a><figcaption>Pipeline</figcaption></figure>
+      <figure><a href="S97AF/05-detalle-oportunidad-completa.png" target="_blank"><img src="S97AF/05-detalle-oportunidad.png" alt="S97AF · Detalle de oportunidad" loading="lazy"></a><figcaption>Detalle de oportunidad</figcaption></figure>
+      <figure><a href="S97AF/06-proyectos-completa.png" target="_blank"><img src="S97AF/06-proyectos.png" alt="S97AF · Proyectos" loading="lazy"></a><figcaption>Proyectos</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="S7015">
+    <h2>S7015</h2>
+    <div class="paginas">
+      <figure><a href="S7015/01-hoy-completa.png" target="_blank"><img src="S7015/01-hoy.png" alt="S7015 · Hoy" loading="lazy"></a><figcaption>Hoy</figcaption></figure>
+      <figure><a href="S7015/02-metricas-completa.png" target="_blank"><img src="S7015/02-metricas.png" alt="S7015 · Métricas" loading="lazy"></a><figcaption>Métricas</figcaption></figure>
+      <figure><a href="S7015/03-empresas-completa.png" target="_blank"><img src="S7015/03-empresas.png" alt="S7015 · Empresas" loading="lazy"></a><figcaption>Empresas</figcaption></figure>
+      <figure><a href="S7015/04-pipeline-completa.png" target="_blank"><img src="S7015/04-pipeline.png" alt="S7015 · Pipeline" loading="lazy"></a><figcaption>Pipeline</figcaption></figure>
+      <figure><a href="S7015/05-detalle-oportunidad-completa.png" target="_blank"><img src="S7015/05-detalle-oportunidad.png" alt="S7015 · Detalle de oportunidad" loading="lazy"></a><figcaption>Detalle de oportunidad</figcaption></figure>
+      <figure><a href="S7015/06-proyectos-completa.png" target="_blank"><img src="S7015/06-proyectos.png" alt="S7015 · Proyectos" loading="lazy"></a><figcaption>Proyectos</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="S400E">
+    <h2>S400E</h2>
+    <div class="paginas">
+      <figure><a href="S400E/01-hoy-completa.png" target="_blank"><img src="S400E/01-hoy.png" alt="S400E · Hoy" loading="lazy"></a><figcaption>Hoy</figcaption></figure>
+      <figure><a href="S400E/02-metricas-completa.png" target="_blank"><img src="S400E/02-metricas.png" alt="S400E · Métricas" loading="lazy"></a><figcaption>Métricas</figcaption></figure>
+      <figure><a href="S400E/03-empresas-completa.png" target="_blank"><img src="S400E/03-empresas.png" alt="S400E · Empresas" loading="lazy"></a><figcaption>Empresas</figcaption></figure>
+      <figure><a href="S400E/04-pipeline-completa.png" target="_blank"><img src="S400E/04-pipeline.png" alt="S400E · Pipeline" loading="lazy"></a><figcaption>Pipeline</figcaption></figure>
+      <figure><a href="S400E/05-detalle-oportunidad-completa.png" target="_blank"><img src="S400E/05-detalle-oportunidad.png" alt="S400E · Detalle de oportunidad" loading="lazy"></a><figcaption>Detalle de oportunidad</figcaption></figure>
+      <figure><a href="S400E/06-proyectos-completa.png" target="_blank"><img src="S400E/06-proyectos.png" alt="S400E · Proyectos" loading="lazy"></a><figcaption>Proyectos</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="S3AB1">
+    <h2>S3AB1</h2>
+    <div class="paginas">
+      <figure><a href="S3AB1/01-hoy-completa.png" target="_blank"><img src="S3AB1/01-hoy.png" alt="S3AB1 · Hoy" loading="lazy"></a><figcaption>Hoy</figcaption></figure>
+      <figure><a href="S3AB1/02-metricas-completa.png" target="_blank"><img src="S3AB1/02-metricas.png" alt="S3AB1 · Métricas" loading="lazy"></a><figcaption>Métricas</figcaption></figure>
+      <figure><a href="S3AB1/03-empresas-completa.png" target="_blank"><img src="S3AB1/03-empresas.png" alt="S3AB1 · Empresas" loading="lazy"></a><figcaption>Empresas</figcaption></figure>
+      <figure><a href="S3AB1/04-pipeline-completa.png" target="_blank"><img src="S3AB1/04-pipeline.png" alt="S3AB1 · Pipeline" loading="lazy"></a><figcaption>Pipeline</figcaption></figure>
+      <figure><a href="S3AB1/05-detalle-oportunidad-completa.png" target="_blank"><img src="S3AB1/05-detalle-oportunidad.png" alt="S3AB1 · Detalle de oportunidad" loading="lazy"></a><figcaption>Detalle de oportunidad</figcaption></figure>
+      <figure><a href="S3AB1/06-proyectos-completa.png" target="_blank"><img src="S3AB1/06-proyectos.png" alt="S3AB1 · Proyectos" loading="lazy"></a><figcaption>Proyectos</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="S730D">
+    <h2>S730D</h2>
+    <div class="paginas">
+      <figure><a href="S730D/01-hoy-completa.png" target="_blank"><img src="S730D/01-hoy.png" alt="S730D · Hoy" loading="lazy"></a><figcaption>Hoy</figcaption></figure>
+      <figure><a href="S730D/02-metricas-completa.png" target="_blank"><img src="S730D/02-metricas.png" alt="S730D · Métricas" loading="lazy"></a><figcaption>Métricas</figcaption></figure>
+      <figure><a href="S730D/03-empresas-completa.png" target="_blank"><img src="S730D/03-empresas.png" alt="S730D · Empresas" loading="lazy"></a><figcaption>Empresas</figcaption></figure>
+      <figure><a href="S730D/04-pipeline-completa.png" target="_blank"><img src="S730D/04-pipeline.png" alt="S730D · Pipeline" loading="lazy"></a><figcaption>Pipeline</figcaption></figure>
+      <figure><a href="S730D/05-detalle-oportunidad-completa.png" target="_blank"><img src="S730D/05-detalle-oportunidad.png" alt="S730D · Detalle de oportunidad" loading="lazy"></a><figcaption>Detalle de oportunidad</figcaption></figure>
+      <figure><a href="S730D/06-proyectos-completa.png" target="_blank"><img src="S730D/06-proyectos.png" alt="S730D · Proyectos" loading="lazy"></a><figcaption>Proyectos</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="SCE9A">
+    <h2>SCE9A</h2>
+    <div class="paginas">
+      <figure><a href="SCE9A/01-hoy-completa.png" target="_blank"><img src="SCE9A/01-hoy.png" alt="SCE9A · Hoy" loading="lazy"></a><figcaption>Hoy</figcaption></figure>
+      <figure><a href="SCE9A/02-metricas-completa.png" target="_blank"><img src="SCE9A/02-metricas.png" alt="SCE9A · Métricas" loading="lazy"></a><figcaption>Métricas</figcaption></figure>
+      <figure><a href="SCE9A/03-empresas-completa.png" target="_blank"><img src="SCE9A/03-empresas.png" alt="SCE9A · Empresas" loading="lazy"></a><figcaption>Empresas</figcaption></figure>
+      <figure><a href="SCE9A/04-pipeline-completa.png" target="_blank"><img src="SCE9A/04-pipeline.png" alt="SCE9A · Pipeline" loading="lazy"></a><figcaption>Pipeline</figcaption></figure>
+      <figure><a href="SCE9A/05-detalle-oportunidad-completa.png" target="_blank"><img src="SCE9A/05-detalle-oportunidad.png" alt="SCE9A · Detalle de oportunidad" loading="lazy"></a><figcaption>Detalle de oportunidad</figcaption></figure>
+      <figure><a href="SCE9A/06-proyectos-completa.png" target="_blank"><img src="SCE9A/06-proyectos.png" alt="SCE9A · Proyectos" loading="lazy"></a><figcaption>Proyectos</figcaption></figure>
+    </div>
+  </section>
+</body>
+</html>

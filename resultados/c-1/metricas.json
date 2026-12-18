@@ -1,0 +1,662 @@
+{
+  "serie": "c-1",
+  "version": "C",
+  "rama": "con-sistema",
+  "medido": "2026-12-17T22:00:17.284Z",
+  "valoresAMano": {
+    "total": 0,
+    "porRegla": {
+      "no-arbitrary-values": 0,
+      "no-default-palette": 0,
+      "no-raw-colors": 0,
+      "no-style-values": 0,
+      "prefer-components": 0
+    },
+    "porArchivo": {},
+    "desactivaciones": 0,
+    "erroresDeAnalisis": []
+  },
+  "usoDelSistema": {
+    "componentesDistintos": 30,
+    "usosTotales": 352,
+    "porComponente": {
+      "SearchInput": 3,
+      "Button": 71,
+      "Drawer": 10,
+      "Select": 38,
+      "Textarea": 7,
+      "Avatar": 7,
+      "Card": 43,
+      "CardFooter": 15,
+      "EmptyState": 27,
+      "FilterTabs": 2,
+      "IconButton": 6,
+      "PageHeader": 20,
+      "RecordTable": 7,
+      "SegmentedControl": 2,
+      "StatusLabel": 1,
+      "Input": 37,
+      "CardHeader": 20,
+      "TaskGroup": 4,
+      "TaskRow": 2,
+      "Checkbox": 3,
+      "AppShell": 1,
+      "Sidebar": 1,
+      "ToastProvider": 1,
+      "FunnelChart": 1,
+      "StatCard": 16,
+      "TextureDefs": 2,
+      "TextureSwatch": 1,
+      "StageStepper": 1,
+      "Timeline": 1,
+      "KanbanBoard": 2
+    },
+    "archivosQueImportan": 30
+  },
+  "componentesPropios": {
+    "total": 30,
+    "duplicanAlSistema": 3,
+    "reutilizados": 6,
+    "nota": "duplicaA es una heurística por nombre o por palabras clave de función: revisar a mano. usadoEn lista las páginas (y layouts) que llegan al componente por importaciones.",
+    "lista": [
+      {
+        "archivo": "components/BuscadorGlobal.tsx",
+        "exportados": [
+          "BuscadorGlobal"
+        ],
+        "duplicaA": {
+          "componente": "SearchInput",
+          "por": "función"
+        },
+        "usadoEn": [
+          "app/layout.tsx"
+        ]
+      },
+      {
+        "archivo": "components/empresas/CambiarEstado.tsx",
+        "exportados": [
+          "CambiarEstado"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/empresas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/empresas/DescartarEmpresas.tsx",
+        "exportados": [
+          "DescartarEmpresas"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/empresas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/empresas/PaginaEmpresas.tsx",
+        "exportados": [
+          "PaginaEmpresas"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/empresas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/Enlace.tsx",
+        "exportados": [
+          "Enlace",
+          "EnlaceAccion"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/empresas/page.tsx",
+          "app/metricas/page.tsx",
+          "app/oportunidades/[id]/page.tsx",
+          "app/page.tsx",
+          "app/pipeline/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/hoy/AgregarContacto.tsx",
+        "exportados": [
+          "AgregarContacto"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/empresas/page.tsx",
+          "app/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/hoy/BloqueTareas.tsx",
+        "exportados": [
+          "BloqueTareas"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/hoy/CompletarTarea.tsx",
+        "exportados": [
+          "CompletarTarea"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/oportunidades/[id]/page.tsx",
+          "app/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/hoy/EmpresasPorInvestigar.tsx",
+        "exportados": [
+          "EmpresasPorInvestigar"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/hoy/OportunidadesSinPaso.tsx",
+        "exportados": [
+          "OportunidadesSinPaso"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/hoy/PaginaHoy.tsx",
+        "exportados": [
+          "PaginaHoy"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/hoy/PosponerTarea.tsx",
+        "exportados": [
+          "PosponerTarea"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/oportunidades/[id]/page.tsx",
+          "app/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/Marco.tsx",
+        "exportados": [
+          "Marco"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/layout.tsx"
+        ]
+      },
+      {
+        "archivo": "components/metricas/Diagnostico.tsx",
+        "exportados": [
+          "Diagnostico"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/metricas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/metricas/Disciplina.tsx",
+        "exportados": [
+          "Disciplina"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/metricas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/metricas/Embudo.tsx",
+        "exportados": [
+          "Embudo"
+        ],
+        "duplicaA": {
+          "componente": "FunnelChart",
+          "por": "función"
+        },
+        "usadoEn": [
+          "app/metricas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/metricas/Indicadores.tsx",
+        "exportados": [
+          "Indicadores"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/metricas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/metricas/MotivosPerdida.tsx",
+        "exportados": [
+          "MotivosPerdida"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/metricas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/metricas/PaginaMetricas.tsx",
+        "exportados": [
+          "PaginaMetricas"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/metricas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/metricas/PorFuente.tsx",
+        "exportados": [
+          "PorFuente"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/metricas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/metricas/Tendencia.tsx",
+        "exportados": [
+          "Tendencia"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/metricas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/metricas/TiempoEnEtapa.tsx",
+        "exportados": [
+          "TiempoEnEtapa"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/metricas/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/oportunidad/EditarOportunidad.tsx",
+        "exportados": [
+          "EditarOportunidad"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/oportunidades/[id]/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/oportunidad/PaginaOportunidad.tsx",
+        "exportados": [
+          "PaginaOportunidad"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/oportunidades/[id]/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/PanelNuevo.tsx",
+        "exportados": [
+          "PRIORIDADES",
+          "TAMANOS",
+          "TIPOS_TAREA",
+          "TIPOS_ACTIVIDAD",
+          "PanelNuevoProvider"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/empresas/page.tsx",
+          "app/layout.tsx",
+          "app/oportunidades/[id]/page.tsx",
+          "app/page.tsx",
+          "app/pipeline/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/pipeline/AccionesTarjeta.tsx",
+        "exportados": [
+          "AccionesTarjeta"
+        ],
+        "duplicaA": {
+          "componente": "Card",
+          "por": "función"
+        },
+        "usadoEn": [
+          "app/pipeline/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/pipeline/CerrarOportunidad.tsx",
+        "exportados": [
+          "CerrarOportunidad"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/oportunidades/[id]/page.tsx",
+          "app/pipeline/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/pipeline/PaginaPipeline.tsx",
+        "exportados": [
+          "PaginaPipeline"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/pipeline/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/proyectos/AccionesProyecto.tsx",
+        "exportados": [
+          "AccionesProyecto"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/proyectos/page.tsx"
+        ]
+      },
+      {
+        "archivo": "components/proyectos/PaginaProyectos.tsx",
+        "exportados": [
+          "PaginaProyectos"
+        ],
+        "duplicaA": null,
+        "usadoEn": [
+          "app/proyectos/page.tsx"
+        ]
+      }
+    ]
+  },
+  "compila": true,
+  "tamano": {
+    "archivos": 48,
+    "lineasApp": 6404,
+    "lineasAgregadas": 6755
+  },
+  "costo": {
+    "costoUsd": 13.8350048,
+    "duracionMs": 2168998,
+    "turnos": 253,
+    "permisosNegados": 30,
+    "tokensEntrada": 342,
+    "tokensSalida": 224500,
+    "tokensCacheEscritura": 760368,
+    "tokensCacheLectura": 16303464,
+    "porPagina": [
+      {
+        "slug": "01-hoy",
+        "error": false,
+        "costoUsd": 3.4153811999999997,
+        "duracionMs": 576340,
+        "turnos": 55,
+        "permisosNegados": 7,
+        "tokensEntrada": 78,
+        "tokensSalida": 60765,
+        "tokensCacheEscritura": 166393,
+        "tokensCacheLectura": 4343126
+      },
+      {
+        "slug": "02-metricas",
+        "error": false,
+        "costoUsd": 2.4275732,
+        "duracionMs": 390963,
+        "turnos": 32,
+        "permisosNegados": 2,
+        "tokensEntrada": 52,
+        "tokensSalida": 41996,
+        "tokensCacheEscritura": 135924,
+        "tokensCacheLectura": 2500266
+      },
+      {
+        "slug": "03-empresas",
+        "error": false,
+        "costoUsd": 2.0291642,
+        "duracionMs": 282812,
+        "turnos": 46,
+        "permisosNegados": 7,
+        "tokensEntrada": 56,
+        "tokensSalida": 30794,
+        "tokensCacheEscritura": 116375,
+        "tokensCacheLectura": 2410301
+      },
+      {
+        "slug": "04-pipeline",
+        "error": false,
+        "costoUsd": 2.4746766000000004,
+        "duracionMs": 387439,
+        "turnos": 45,
+        "permisosNegados": 6,
+        "tokensEntrada": 62,
+        "tokensSalida": 43562,
+        "tokensCacheEscritura": 126826,
+        "tokensCacheLectura": 2942903
+      },
+      {
+        "slug": "05-detalle-oportunidad",
+        "error": false,
+        "costoUsd": 2.3418542,
+        "duracionMs": 324199,
+        "turnos": 52,
+        "permisosNegados": 6,
+        "tokensEntrada": 60,
+        "tokensSalida": 32051,
+        "tokensCacheEscritura": 136391,
+        "tokensCacheLectura": 3047331
+      },
+      {
+        "slug": "06-proyectos",
+        "error": false,
+        "costoUsd": 1.1463554,
+        "duracionMs": 207245,
+        "turnos": 23,
+        "permisosNegados": 2,
+        "tokensEntrada": 34,
+        "tokensSalida": 15332,
+        "tokensCacheEscritura": 78459,
+        "tokensCacheLectura": 1059537
+      }
+    ]
+  },
+  "herramientas": {
+    "nota": "Llamadas a herramientas de cada sesión (de <página>.jsonl). lecturas*/consultas* cuentan las llamadas cuya entrada menciona esa ruta.",
+    "llamadas": 242,
+    "mcp": 0,
+    "skill": 5,
+    "lecturasSkill": 26,
+    "lecturasDesignMd": 1,
+    "lecturasAgentsMd": 0,
+    "consultasNodeModulesDS": 25,
+    "porPagina": [
+      {
+        "slug": "01-hoy",
+        "llamadas": 53,
+        "porHerramienta": {
+          "Skill": 1,
+          "PowerShell": 1,
+          "Bash": 15,
+          "Read": 6,
+          "Grep": 7,
+          "Write": 17,
+          "Edit": 6
+        },
+        "mcp": 0,
+        "mcpPorHerramienta": {},
+        "skill": 1,
+        "skillsInvocadas": {
+          "dashces": 1
+        },
+        "lecturasSkill": 5,
+        "lecturasDesignMd": 0,
+        "lecturasAgentsMd": 0,
+        "consultasNodeModulesDS": 4,
+        "mcpEstadoInicial": "connected"
+      },
+      {
+        "slug": "02-metricas",
+        "llamadas": 30,
+        "porHerramienta": {
+          "Skill": 1,
+          "Bash": 15,
+          "Read": 2,
+          "Grep": 1,
+          "Write": 11
+        },
+        "mcp": 0,
+        "mcpPorHerramienta": {},
+        "skill": 1,
+        "skillsInvocadas": {
+          "dashces": 1
+        },
+        "lecturasSkill": 4,
+        "lecturasDesignMd": 0,
+        "lecturasAgentsMd": 0,
+        "consultasNodeModulesDS": 7,
+        "mcpEstadoInicial": "connected"
+      },
+      {
+        "slug": "03-empresas",
+        "llamadas": 44,
+        "porHerramienta": {
+          "Skill": 1,
+          "PowerShell": 2,
+          "Bash": 10,
+          "Read": 10,
+          "Grep": 8,
+          "Edit": 8,
+          "Write": 5
+        },
+        "mcp": 0,
+        "mcpPorHerramienta": {},
+        "skill": 1,
+        "skillsInvocadas": {
+          "dashces": 1
+        },
+        "lecturasSkill": 7,
+        "lecturasDesignMd": 0,
+        "lecturasAgentsMd": 0,
+        "consultasNodeModulesDS": 2,
+        "mcpEstadoInicial": "connected"
+      },
+      {
+        "slug": "04-pipeline",
+        "llamadas": 43,
+        "porHerramienta": {
+          "Skill": 1,
+          "Bash": 11,
+          "Read": 12,
+          "Grep": 5,
+          "PowerShell": 2,
+          "Edit": 8,
+          "Write": 4
+        },
+        "mcp": 0,
+        "mcpPorHerramienta": {},
+        "skill": 1,
+        "skillsInvocadas": {
+          "dashces": 1
+        },
+        "lecturasSkill": 5,
+        "lecturasDesignMd": 1,
+        "lecturasAgentsMd": 0,
+        "consultasNodeModulesDS": 6,
+        "mcpEstadoInicial": "connected"
+      },
+      {
+        "slug": "05-detalle-oportunidad",
+        "llamadas": 50,
+        "porHerramienta": {
+          "Skill": 1,
+          "PowerShell": 1,
+          "Bash": 13,
+          "Read": 20,
+          "Grep": 5,
+          "Glob": 1,
+          "Edit": 6,
+          "Write": 3
+        },
+        "mcp": 0,
+        "mcpPorHerramienta": {},
+        "skill": 1,
+        "skillsInvocadas": {
+          "dashces": 1
+        },
+        "lecturasSkill": 1,
+        "lecturasDesignMd": 0,
+        "lecturasAgentsMd": 0,
+        "consultasNodeModulesDS": 5,
+        "mcpEstadoInicial": "connected"
+      },
+      {
+        "slug": "06-proyectos",
+        "llamadas": 22,
+        "porHerramienta": {
+          "Bash": 11,
+          "Read": 2,
+          "Edit": 6,
+          "Write": 3
+        },
+        "mcp": 0,
+        "mcpPorHerramienta": {},
+        "skill": 0,
+        "skillsInvocadas": {},
+        "lecturasSkill": 4,
+        "lecturasDesignMd": 0,
+        "lecturasAgentsMd": 0,
+        "consultasNodeModulesDS": 1,
+        "mcpEstadoInicial": "connected"
+      }
+    ]
+  },
+  "capturas": [
+    {
+      "slug": "01-hoy",
+      "ruta": "/",
+      "estado": 200
+    },
+    {
+      "slug": "02-metricas",
+      "ruta": "/metricas",
+      "estado": 200
+    },
+    {
+      "slug": "03-empresas",
+      "ruta": "/empresas",
+      "estado": 200
+    },
+    {
+      "slug": "04-pipeline",
+      "ruta": "/pipeline",
+      "estado": 200
+    },
+    {
+      "slug": "05-detalle-oportunidad",
+      "ruta": "/oportunidades/opp-001",
+      "estado": 200
+    },
+    {
+      "slug": "06-proyectos",
+      "ruta": "/proyectos",
+      "estado": 200
+    }
+  ]
+}

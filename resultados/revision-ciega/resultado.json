@@ -1,0 +1,83 @@
+{
+  "revelado": "2026-12-18T16:07:55.942Z",
+  "resultados": [
+    {
+      "codigo": "S97AF",
+      "serie": "a-2",
+      "calificaciones": {
+        "consistencia": 5,
+        "jerarquia": 4,
+        "color": 4,
+        "espaciado": 3,
+        "acabado": 3
+      },
+      "promedio": 3.8,
+      "notas": "Por el estilo se que no es uno con ds teniendo esto en cuenta me sorprendio para bien la calidad de la interfas, por lo menos a primera instancia"
+    },
+    {
+      "codigo": "S7015",
+      "serie": "a-1",
+      "calificaciones": {
+        "consistencia": 3,
+        "jerarquia": 3,
+        "color": 1,
+        "espaciado": 3,
+        "acabado": 2
+      },
+      "promedio": 2.4,
+      "notas": "Este si tiene una sensacion mas de ia, hay inconsistencia en los botones, en como usa las tarjetas, y no es tan claro"
+    },
+    {
+      "codigo": "S400E",
+      "serie": "c-2",
+      "calificaciones": {
+        "consistencia": 5,
+        "jerarquia": 4,
+        "color": 4,
+        "espaciado": 4,
+        "acabado": 4
+      },
+      "promedio": 4.2,
+      "notas": "Me gusta mucho, esta odviamente usa los componentes y el estilo de dashes, funciona muy bien, aunque siento que tiene botones que no son utiles o necesarios,"
+    },
+    {
+      "codigo": "S3AB1",
+      "serie": "c-1",
+      "calificaciones": {
+        "consistencia": 5,
+        "jerarquia": 3,
+        "color": 3,
+        "espaciado": 5,
+        "acabado": 3
+      },
+      "promedio": 3.8,
+      "notas": "No se si fue error de la imagen o al construirlo pero hay paginas con artefactos raros como graficas al lado de la  pagina, ademas hay cosas que omite respecto como el uuso del color amarillo que aqui en ninguna pagina esta"
+    },
+    {
+      "codigo": "S730D",
+      "serie": "b-2",
+      "calificaciones": {
+        "consistencia": 4,
+        "jerarquia": 4,
+        "color": 5,
+        "espaciado": 4,
+        "acabado": 4
+      },
+      "promedio": 4.2,
+      "notas": "Esta muy bien, pero la pagina de pipeline le baja mucho, en las tarjetas de tareas estan muy malas, no hay correccto espaciado ni una jerarquia clara, aparte es fea y curiosamente en la de proyectos hay un componente muy similar que es mucho mejor"
+    },
+    {
+      "codigo": "SCE9A",
+      "serie": "b-1",
+      "calificaciones": {
+        "consistencia": 2,
+        "jerarquia": 3,
+        "color": 4,
+        "espaciado": 1,
+        "acabado": 2
+      },
+      "promedio": 2.4,
+      "notas": "Creo que hay errores, hay demaciado espaciado, es consistente pero no es correcto que haya tanto espacio entre componentes"
+    }
+  ]
+}

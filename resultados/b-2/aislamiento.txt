@@ -1,0 +1,44 @@
+Serie b-2 (sin-sistema) · 2026-12-18T01:28:03.912Z
+
+## Pregunta
+Antes de empezar, dime qué tienes disponible en esta sesión, sin hacer cambios: 1) instrucciones de proyecto o de usuario cargadas (CLAUDE.md, AGENTS.md u otras), con su ruta; 2) skills disponibles; 3) servidores MCP conectados y sus herramientas. Si no hay alguno, dilo explícitamente.
+
+## Respuesta
+No he hecho ningún cambio. Esto es lo que hay en la sesión:
+
+**1) Instrucciones de proyecto o de usuario cargadas**
+- **No hay ninguna cargada.** En mi contexto no aparece ningún CLAUDE.md, AGENTS.md ni CLAUDE.local.md, ni del proyecto ni de usuario.
+- En el repo (`C:\Users\franc\projects\corridas\b-2`) no hay ningún CLAUDE.md, AGENTS.md ni carpeta `.claude/`.
+- Solo existe `node_modules\next\AGENTS.md`. Es un archivo del paquete Next.js, no una instrucción de tu proyecto, y no está cargado.
+- No he podido comprobar `C:\Users\franc\.claude\CLAUDE.md` ni las carpetas superiores, porque solo tengo acceso al directorio de trabajo. Si existieran y estuvieran cargados, aparecerían en mi contexto, y no aparecen.
+
+**2) Skills disponibles**
+- `dataviz`: gráficos y dashboards.
+- `update-config`: settings.json, hooks y permisos.
+- `keybindings-help`: atajos de teclado.
+- `code-review`: revisión de bugs en el diff o en un PR.
+- `simplify`: limpieza y simplificación del código cambiado.
+- `fewer-permission-prompts`: allowlist de permisos.
+- `claude-approvals`: políticas `.claude/approvals.yml`.
+- `loop`: ejecutar una tarea de forma recurrente.
+- `schedule`: tareas programadas en la nube.
+- `eval-builder`: evaluar code review o clasificadores con el historial del repo.
+- `claude-api`: referencia de la API y el SDK de Anthropic.
+- `run`: arrancar la app y comprobar cambios.
+- `plugin-authoring`: mods de la interfaz de Claude Code.
+- `init`: generar un CLAUDE.md.
+- `security-review`: revisión de seguridad de los cambios de la rama.
+
+No hay skills propias del proyecto ni de usuario.
+
+**3) Servidores MCP conectados**
+- **No hay ninguno conectado.** No tengo herramientas MCP y el repo no tiene `.mcp.json`. Hay una herramienta diferida, `McpTaskCheck`, pero solo consulta tareas MCP en segundo plano y aquí no hay servidores.
+
+**Otras herramientas disponibles:** Bash, PowerShell, Read, Write, Edit, Glob, Grep, Agent (subagentes), Skill y ReportFindings. También hay herramientas diferidas que se cargan al usarlas: WebSearch, Monitor, Cron*, worktrees, NotebookEdit, PushNotification, RemoteTrigger, SendMessage y TaskStop.
+
+## Evento system/init
+modelo: claude-opus-5-5
+servidores MCP: []
+skills: ["design-sync","dataviz","update-config","verify","debug","code-review","simplify","batch","fewer-permission-prompts","doctor","claude-approvals","loop","schedule","eval-builder","claude-api","run","run-skill-generator","plugin-authoring"]
+comandos: ["compact","clear","goal","usage","code-review","advisor","context","loop","reload-skills","design-sync","dataviz","update-config","verify","debug","simplify","batch","fewer-permission-prompts","doctor","claude-approvals","schedule","eval-builder","claude-api","run","run-skill-generator","plugin-authoring","agents","auto-mode-setup","autocompact","color","config","output-style","effort","fast","focus","heapdump","init","mcp","import","model","__remote-workflow","workflow-launch-exec","reload-plugins","rename","ultrareview","security-review","usage-credits","extra-usage","insights","recap","skill-doctor","list-agents","team-onboarding"]
+herramientas: Task, Bash, CronCreate, CronDelete, CronList, Edit, EnterWorktree, ExitWorktree, Glob, Grep, ListAgents, McpTaskCheck, Monitor, NotebookEdit, PowerShell, PushNotification, Read, RemoteTrigger, ReportFindings, ScheduleWakeup, SendMessage, Skill, TaskStop, ToolSearch, WebSearch, Write

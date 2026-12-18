@@ -1,0 +1,169 @@
+{
+  "duration_api_ms": 279910,
+  "stop_reason": "end_turn",
+  "session_id": "b158e052-84d5-41d2-881a-3311b2f39b51",
+  "total_cost_usd": 1.9623271999999998,
+  "usage": {
+    "input_tokens": 46,
+    "cache_creation_input_tokens": 101214,
+    "cache_read_input_tokens": 1950756,
+    "output_tokens": 38114,
+    "output_tokens_details": {
+      "thinking_tokens": 5171
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 101214,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1537,
+        "cache_read_input_tokens": 117611,
+        "cache_creation_input_tokens": 200,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 200
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 46,
+      "outputTokens": 38114,
+      "cacheReadInputTokens": 1950756,
+      "cacheCreationInputTokens": 101214,
+      "webSearchRequests": 0,
+      "costUSD": 1.9623271999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 5171,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 101214,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01GSSaz6SgeXvwq1xF2tQrmE",
+      "tool_input": {
+        "command": "cd C:/Users/franc/projects/corridas/a-2 && grep -o '\"valor\": [0-9]*' data/oportunidades.json | sort -t: -k2 -n | tr '\\n' ' '; echo; cat components/shell/avisos.tsx | head -40; sed -n 1,60p components/hoy/pagina-hoy.tsx",
+        "description": "Check value distribution and Hoy page patterns"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01WiMkJ9h4LGjwo7bgJqQ4m9",
+      "tool_input": {
+        "command": "cd C:/Users/franc/projects/corridas/a-2 && npx tsc --noEmit -p . && npx eslint app components lib 2>&1 | tail -30",
+        "timeout": 240000,
+        "description": "Typecheck and lint the project"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01E3JdyQKydC5JeS7o4XkanQ",
+      "tool_input": {
+        "command": "npx tsc --noEmit -p .; if ($?) { npx eslint app components lib }",
+        "timeout": 240000,
+        "description": "Typecheck and lint the project"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01RRfRod7ncFe6Z8pMqui9ao",
+      "tool_input": {
+        "command": "npx tsc --noEmit -p .",
+        "timeout": 240000,
+        "description": "Typecheck the project"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 42,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "La página Pipeline está lista en `/pipeline`. La compilación (`npm run build`, incluye TypeScript) y el lint pasan sin errores. No la abrí en el navegador, así que falta probar a mano el arrastre y los diálogos de cierre.\n\n**Qué incluye**\n- **Encabezado:** valor abierto, valor ponderado (valor × probabilidad), número de oportunidades y botón Nueva oportunidad. Las cifras siguen los filtros activos.\n- **Filtros:** servicio, fuente, responsable, rango de valor (menos de $30k, $30–100k, $100–150k, $150k o más) y búsqueda por empresa, contacto u oportunidad.\n- **Seis columnas,** de Por contactar a Negociación, con nombre, número de oportunidades, valor total y probabilidad. Una columna vacía muestra \"Sin oportunidades en esta etapa\" y, mientras arrastras, \"Suelta aquí\".\n- **Tarjeta:**\n  - Muestra empresa, servicio, valor, días en la etapa, y el próximo paso con su fecha (en rojo si ya venció) o el aviso \"Sin próximo paso\" con un botón Agendar.\n  - La marca de estancada aparece con más de 14 días sin actividad, como dice la especificación. La página Hoy usa \"14 o más\", así que hay un día de diferencia entre ambas.\n- **Cerradas:** un selector Abiertas / Ganadas / Perdidas muestra las cerradas en una tabla. En Perdidas se puede filtrar además por motivo.\n- **Estados:** cargando, error (con Reintentar y Restablecer datos), pipeline vacío (con Crear la primera oportunidad e Ir a Empresas) y un aviso cuando los filtros no dejan ninguna oportunidad.\n\n**Interacciones**\n- **Arrastrar a otra columna** cambia la etapa, asigna su probabilidad por defecto y la registra en el historial de etapas. También se puede mover desde el menú ⋮ de la tarjeta.\n- **Al arrastrar** aparecen al pie las zonas Ganada y Perdida. Ambos cierres también están en el menú.\n- **Perdida** pide el motivo, que es obligatorio. La empresa recalcula su estado, salvo si está Descartada.\n- **Ganada** pide confirmar el valor final y ofrece crear el proyecto en Arranque, con fechas que puedes editar. La empresa pasa a Cliente.\n- **Clic en la tarjeta** abre `/oportunidades/[id]`. Esa página aún no existe, así que por ahora da 404.\n- **Deshacer:** todos los cambios lo ofrecen desde el aviso y viven solo en el navegador.\n\n**Decisiones que tomé por mi cuenta**\n- **Mover una tarjeta cuenta como actividad:** actualiza la \"última actividad\", así que una oportunidad estancada deja de estarlo al cambiarla de etapa.\n- **Tareas pendientes al cerrar:** los diálogos de Ganada y Perdida traen una casilla, marcada por defecto, para quitar las tareas pendientes de esa oportunidad. Si se desmarca, siguen apareciendo en Hoy.\n- **Enlaces desde Métricas:** el Pipeline lee los parámetros que ya generaba esa página (`estado`, `fuente`, `motivo` y `etapa`, que resalta la columna).\n\n**Cambios en código compartido (no toqué otras páginas)**\n- `components/formularios/form-oportunidad.tsx`: añadí lo que pide la especificación y faltaba, que es el campo fuente y la opción de empresa existente o nueva (con contacto nuevo). También se puede crear un contacto para una empresa existente. Como el botón Nuevo de todas las páginas usa este mismo formulario, el cambio se ve en todas.\n- `lib/acciones.ts`: `crearOportunidad` acepta ahora una `fuente` opcional. Si no se pasa, usa la de la empresa como antes.\n\n**Archivos nuevos:** `app/pipeline/page.tsx`, `components/pipeline/pagina-pipeline.tsx`, `components/pipeline/dialogos-cierre.tsx` y `lib/pipeline.ts`.\n\nNo hice commit. Avísame si quieres que lo haga en `run/a-2`.",
+  "ttft_ms": 1745,
+  "type": "result",
+  "duration_ms": 372270,
+  "uuid": "e8d94000-b846-423d-b097-d44621adaba4",
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 4
+    },
+    "not_refused": {
+      "read_only": 25,
+      "sent": 0,
+      "may_change": 12
+    }
+  },
+  "ttft_stream_ms": 1476,
+  "time_to_request_ms": 872,
+  "first_content_frame_ms": 1476,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 46,
+      "outputTokens": 38114,
+      "cacheReadInputTokens": 1950756,
+      "cacheCreationInputTokens": 101214,
+      "webSearchRequests": 0,
+      "costUSD": 1.9623271999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 5171,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 101214,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-17T23:39:44.964Z"
+}

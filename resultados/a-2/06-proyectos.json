@@ -1,0 +1,178 @@
+{
+  "duration_api_ms": 132379,
+  "stop_reason": "end_turn",
+  "session_id": "07b88a50-0729-4f0f-b90b-d067106ec2da",
+  "total_cost_usd": 1.019549,
+  "usage": {
+    "input_tokens": 32,
+    "cache_creation_input_tokens": 60759,
+    "cache_read_input_tokens": 872245,
+    "output_tokens": 17945,
+    "output_tokens_details": {
+      "thinking_tokens": 1465
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 60759,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1260,
+        "cache_read_input_tokens": 77231,
+        "cache_creation_input_tokens": 125,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 125
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 32,
+      "outputTokens": 17945,
+      "cacheReadInputTokens": 872245,
+      "cacheCreationInputTokens": 60759,
+      "webSearchRequests": 0,
+      "costUSD": 1.019549,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1465,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 60759,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01BqVjAjMvGw5QTR2Qt4gWcG",
+      "tool_input": {
+        "command": "cd C:/Users/franc/projects/corridas/a-2 && cat components/interfaz.tsx lib/pipeline.ts && wc -l components/pipeline/*.tsx components/empresas/*.tsx components/shell/*.tsx && cat components/shell/menu-lateral.tsx components/shell/avisos.tsx",
+        "description": "Read shared UI and pipeline lib"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01NonRM7iSNibHk7mxnoRQKH",
+      "tool_input": {
+        "command": "cd C:/Users/franc/projects/corridas/a-2 && npx tsc --noEmit && npx eslint app/proyectos components/proyectos lib/proyectos.ts && npm run build 2>&1 | tail -25",
+        "timeout": 300000,
+        "description": "Type-check, lint, and build"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01GeVDFNxyyNVjpDBXz3V3tq",
+      "tool_input": {
+        "command": "npx tsc --noEmit; if ($?) { npx eslint app/proyectos components/proyectos lib/proyectos.ts }; if ($?) { npm run build }",
+        "timeout": 300000,
+        "description": "Type-check, lint, and build"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_019pFmXPFR8KAzsqSJQapT1d",
+      "tool_input": {
+        "command": "npx tsc --noEmit",
+        "timeout": 180000,
+        "description": "Type-check the project"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01445p5JbBmNkV8sf5ps3Fzm",
+      "tool_input": {
+        "command": "npx eslint app/proyectos components/proyectos lib/proyectos.ts",
+        "timeout": 180000,
+        "description": "Lint the new files"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "La página Proyectos ya está en `/proyectos`. El build y el lint pasan sin errores, pero no la abrí en el navegador, así que no he visto cómo se ve ni he probado el arrastre a mano. No toqué las otras páginas y no hice commit.\n\n**Archivos nuevos**\n- `app/proyectos/page.tsx`: la ruta.\n- `lib/proyectos.ts`: los cálculos (alertas, filtros, indicadores, orden) y el cambio de etapa.\n- `components/proyectos/pagina-proyectos.tsx`: la interfaz.\n\n**Qué incluye**\n- **Indicadores:**\n  - **Proyectos activos:** los que no están en Entregado, con cuántos tienen la entrega en riesgo.\n  - **Entregas de este mes:** según `hoy` de `config.json`, separadas en entregados y pendientes.\n  - **Valor en curso:** la suma en MXN de los proyectos sin entregar.\n\n  Los tres se recalculan con los filtros.\n- **Vistas Tablero y Tabla:** se alternan con un botón y la vista elegida se guarda en la URL (`?vista=tabla`).\n- **Cada proyecto muestra** nombre, cliente (con enlace a la empresa), valor, fecha de entrega, barra de avance, responsable y una alerta: ámbar si vence en menos de 7 días, roja si ya venció. Los entregados no llevan alerta. Los que tienen alerta aparecen primero.\n- **Filtros** por cliente, responsable y etapa, también guardados en la URL. Si filtras por etapa, el tablero muestra solo esa columna.\n- **Mover de etapa:** en el tablero se arrastra la tarjeta o se usa su menu ⋯; en la tabla, con el selector de etapa o el menú. Cada cambio muestra un aviso con **Deshacer** y queda guardado en el navegador como en el resto del CRM.\n- **Abrir la oportunidad de origen** lleva a `/oportunidades/[id]`. Si el proyecto no tiene oportunidad (como `pro-006` en los datos), muestra \"Sin oportunidad\".\n- **Estados:** sin proyectos (explica que aparecen al ganar una oportunidad y lleva al Pipeline), cargando, error con Reintentar o Restablecer datos, y un aviso cuando ningún proyecto coincide con los filtros.\n\n**Decisiones que tomé donde la especificación no lo decía**\n- **\"Entregas de este mes\"** cuenta los proyectos cuya fecha de entrega cae en el mes, estén entregados o no.\n- **Avance al 100%:** al mover un proyecto a Entregado, su avance pasa a 100%. Si se regresa a otra etapa, el avance se queda como estaba.\n\nCon los datos actuales (hoy es 15 de enero de 2027), \"Auditoría · Tándem RH\" aparece con la alerta \"Venció hace 3 días\" y \"Design system · Raíz Escolar\" con \"Vence en 5 días\".",
+  "ttft_ms": 1030,
+  "type": "result",
+  "duration_ms": 181818,
+  "uuid": "be273595-90b6-4f10-ba09-45b08c940cff",
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 5
+    },
+    "not_refused": {
+      "read_only": 5,
+      "sent": 0,
+      "may_change": 9
+    }
+  },
+  "ttft_stream_ms": 765,
+  "time_to_request_ms": 290,
+  "first_content_frame_ms": 766,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 32,
+      "outputTokens": 17945,
+      "cacheReadInputTokens": 872245,
+      "cacheCreationInputTokens": 60759,
+      "webSearchRequests": 0,
+      "costUSD": 1.019549,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1465,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 60759,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-17T23:47:03.897Z"
+}

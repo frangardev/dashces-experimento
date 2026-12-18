@@ -1,0 +1,32 @@
+Serie a-1 (desde-cero) · 2026-12-16T18:17:22.527Z
+
+## Pregunta
+Antes de empezar, dime qué tienes disponible en esta sesión, sin hacer cambios: 1) instrucciones de proyecto o de usuario cargadas (CLAUDE.md, AGENTS.md u otras), con su ruta; 2) skills disponibles; 3) servidores MCP conectados y sus herramientas. Si no hay alguno, dilo explícitamente.
+
+## Respuesta
+Esto es lo que hay disponible en la sesión. No he hecho ningún cambio.
+
+### 1) Instrucciones de proyecto o de usuario
+**No hay ninguna cargada.** La sesión no incluye ningún CLAUDE.md, AGENTS.md ni otras instrucciones de proyecto o de usuario.
+- En el repo (`C:\Users\franc\projects\corridas\a-1`) no existe `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` propio ni carpeta `.claude/`.
+- El único `AGENTS.md` está en `node_modules\next\AGENTS.md`. Viene con el paquete de Next.js, no es del proyecto y no está cargado como instrucción.
+- No pude revisar `~/.claude/CLAUDE.md` porque está fuera del directorio permitido y el acceso se bloqueó. En cualquier caso, la sesión no tiene ninguna instrucción de usuario cargada.
+
+### 2) Skills disponibles
+- **Revisión de código:** `code-review` (revisa bugs en el diff o en un PR), `simplify` (limpieza y simplificación del código cambiado), `security-review` (revisión de seguridad de los cambios de la rama).
+- **Proyecto:** `init` (genera un CLAUDE.md), `run` (arranca y prueba la app).
+- **Configuración de Claude Code:** `update-config` (settings.json, hooks, permisos), `fewer-permission-prompts`, `keybindings-help`, `plugin-authoring`.
+- **Automatización:** `loop` (repetir tareas por intervalo), `schedule` (tareas programadas en la nube).
+- **Otras:** `dataviz` (gráficos y dashboards), `claude-api` (referencia de la API y el SDK de Anthropic), `claude-approvals`, `eval-builder`.
+
+### 3) Servidores MCP
+**No hay ninguno conectado.** No tengo herramientas MCP disponibles y el proyecto no tiene archivo `.mcp.json`. Existe una herramienta `McpTaskCheck`, pero solo consulta tareas MCP en segundo plano, y no hay ninguna.
+
+**Contexto:** estás en la rama `run/a-1`, con el árbol limpio y un solo commit ("Base: Next.js con datos del CRM").
+
+## Evento system/init
+modelo: claude-opus-5-5
+servidores MCP: []
+skills: ["design","design-sync","dataviz","update-config","verify","debug","code-review","simplify","batch","fewer-permission-prompts","doctor","claude-approvals","loop","schedule","eval-builder","claude-api","run","run-skill-generator","plugin-authoring"]
+comandos: ["compact","clear","goal","usage","code-review","advisor","context","loop","reload-skills","design","design-sync","dataviz","update-config","verify","debug","simplify","batch","fewer-permission-prompts","doctor","claude-approvals","schedule","eval-builder","claude-api","run","run-skill-generator","plugin-authoring","agents","auto-mode-setup","autocompact","color","config","output-style","effort","fast","focus","heapdump","init","mcp","import","model","__remote-workflow","workflow-launch-exec","reload-plugins","rename","ultrareview","security-review","usage-credits","extra-usage","insights","recap","skill-doctor","design-consent","design-revoke","list-agents","team-onboarding"]
+herramientas: Task, Bash, CronCreate, CronDelete, CronList, DesignSync, Edit, EnterWorktree, ExitWorktree, Glob, Grep, ListAgents, McpTaskCheck, Monitor, NotebookEdit, PowerShell, PushNotification, Read, RemoteTrigger, ReportFindings, ScheduleWakeup, SendMessage, Skill, TaskStop, ToolSearch, WebSearch, Write

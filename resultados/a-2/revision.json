@@ -1,0 +1,35 @@
+{
+  "revisado": "2026-12-18T16:07:55.924Z",
+  "codigoCiego": "S97AF",
+  "criterios": [
+    {
+      "id": "consistencia",
+      "pregunta": "¿Las 6 páginas se sienten del mismo producto? Mismos patrones para lo mismo: encabezados, tarjetas, tablas, botones, estados."
+    },
+    {
+      "id": "jerarquia",
+      "pregunta": "¿Se entiende de un vistazo qué es lo más importante de cada página y en qué orden leer?"
+    },
+    {
+      "id": "color",
+      "pregunta": "¿El color se usa con intención y con moderación (resalta lo importante, marca lo vencido) o está por todas partes?"
+    },
+    {
+      "id": "espaciado",
+      "pregunta": "¿Márgenes, separaciones y alineaciones son parejos y ordenados?"
+    },
+    {
+      "id": "acabado",
+      "pregunta": "¿Se ve como un producto terminado o como un prototipo? Nada roto, cortado o desbordado."
+    }
+  ],
+  "calificaciones": {
+    "consistencia": 5,
+    "jerarquia": 4,
+    "color": 4,
+    "espaciado": 3,
+    "acabado": 3
+  },
+  "promedio": 3.8,
+  "notas": "Por el estilo se que no es uno con ds teniendo esto en cuenta me sorprendio para bien la calidad de la interfas, por lo menos a primera instancia"
+}

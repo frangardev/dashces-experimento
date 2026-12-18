@@ -1,0 +1,160 @@
+{
+  "duration_api_ms": 260260,
+  "stop_reason": "end_turn",
+  "session_id": "8c78c37d-6a31-4b43-9014-d45d184580df",
+  "total_cost_usd": 1.60958,
+  "usage": {
+    "input_tokens": 34,
+    "cache_creation_input_tokens": 86572,
+    "cache_read_input_tokens": 1132340,
+    "output_tokens": 34520,
+    "output_tokens_details": {
+      "thinking_tokens": 7115
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 86572,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1816,
+        "cache_read_input_tokens": 102992,
+        "cache_creation_input_tokens": 177,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 177
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 34520,
+      "cacheReadInputTokens": 1132340,
+      "cacheCreationInputTokens": 86572,
+      "webSearchRequests": 0,
+      "costUSD": 1.60958,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7115,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 86572,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01UbkAxdfycxuX5pZpk4Ftbc",
+      "tool_input": {
+        "command": "cat components/hoy/pagina-hoy.tsx components/hoy/menu-posponer.tsx components/use-click-fuera.ts components/formularios/campos-tarea.tsx && cat data/config.json && head -c 1500 data/empresas.json && node -e \"const e=require('./data/empresas.json');console.log(e.length);for(const k of ['industria','tamano','pais','fuente','estado'])console.log(k,[...new Set(e.map(x=>x[k]))])\" && head -c 600 data/tareas.json",
+        "description": "Read Hoy page, helpers and data samples"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0177eh9iY3wgTVg2Mau24QDQ",
+      "tool_input": {
+        "command": "npx tsc --noEmit 2>&1 | tail -20; npx eslint app components lib 2>&1 | tail -30",
+        "timeout": 300000,
+        "description": "Type-check and lint"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_019sN33FFVGv1FDJTLrZuV25",
+      "tool_input": {
+        "command": "npx tsc --noEmit",
+        "timeout": 300000,
+        "description": "Type-check project"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Terminé la página Empresas en `/empresas`. `npm run build` y `npm run lint` pasan sin errores. No la probé en el navegador, así que falta revisarla en uso real. No hice commit.\n\n**Archivos nuevos**\n- `app/empresas/page.tsx`\n- `components/empresas/pagina-empresas.tsx`: encabezado, filtros, tabla, acciones en lote y los cuatro estados de la página (vacía, sin resultados, cargando y error).\n- `components/empresas/menu-fila.tsx`: el menú de acciones de cada fila. Se muestra sobre la página para que la tabla, que se desplaza a lo ancho, no lo corte.\n- `components/empresas/dialogo-descartar.tsx`: ventana para descartar con motivo, que es obligatorio.\n- `lib/empresas.ts`: lógica de filtros, orden, reglas de estado y acciones de la página.\n\n**Qué hace**\n- **Filtros rápidos por estado** con su conteo. Los conteos respetan la búsqueda y los filtros de la barra. El filtro elegido queda en la URL (`?estado=sin-contacto`), así que el enlace que ya existe en Hoy funciona.\n- **Barra de filtros:** nombre, industria, país, tamaño y fuente. Se puede ordenar por fecha de alta o por última actividad.\n- **Tabla** con todas las columnas de la especificación. Si una empresa activa no tiene próximo paso, la celda lo marca en ámbar. Al hacer clic en el nombre se abre el detalle: contactos, oportunidades (con enlace a `/oportunidades/[id]`), señal de compra y motivo de descarte.\n- **Al llegar desde el buscador** (`?id=emp-xxx`), la fila se resalta, se abre su detalle y la página baja hasta ella.\n- **Acciones por fila:**\n  - Agregar contacto.\n  - Crear tarea «Buscar contacto» directamente, para mañana, con opción de deshacer. No se ofrece si ya hay una pendiente.\n  - Crear oportunidad. Queda desactivada si la empresa no tiene contactos.\n  - Descartar con motivo. En las empresas descartadas, esta opción cambia a Restaurar, que les devuelve el estado que les corresponde según sus datos.\n- **Acciones en lote:** cambiar estado y crear tareas «Buscar contacto». Las empresas que ya tienen una tarea pendiente se omiten y el aviso lo indica. Todas las acciones se pueden deshacer.\n\n**Decisiones que conviene revisar**\n- **Cambio de estado en lote:** se omiten los cambios que contradicen los datos, por ejemplo pasar a «Con contacto» una empresa sin contactos, y el aviso explica por qué. «Cliente» se permite siempre, para clientes que ya tenías antes del CRM.\n- **Motivos de descarte:** la especificación solo define motivos para las oportunidades, así que propuse una lista para empresas, más «Otro» con texto libre. El motivo se guarda en un campo opcional nuevo, `motivoDescarte`, en `lib/tipos.ts`.\n- **Oportunidades abiertas al descartar:** no se cierran solas. El diálogo avisa que siguen en el Pipeline hasta que las marques como Perdidas.\n\n**Cambios fuera de la página Empresas**\nModifiqué el formulario Nueva empresa (`components/formularios/form-empresa.tsx`). Es el mismo que abre el botón Nuevo en todas las páginas, así que estos cambios también se ven desde Hoy y Métricas:\n- El sitio web ahora es obligatorio, se normaliza y se revisa que no esté duplicado.\n- Agregué el campo País y sugerencias de industria a partir de las empresas que ya existen.\n- Al crear, el panel se cierra y aparece un aviso con Deshacer. Antes se abría siempre el formulario de contacto; ahora solo se abre si marcas «Ya tengo un contacto». Así una empresa sin contacto se registra en menos de un minuto.\n\n**Pendiente:** la regla «una oportunidad ganada pasa la empresa a Cliente» depende de la página Pipeline, que aún no existe. En `lib/empresas.ts` dejé la función `estadoSegunDatos`, que ya considera las oportunidades ganadas, para usarla al construir Pipeline.",
+  "ttft_ms": 1080,
+  "type": "result",
+  "duration_ms": 320417,
+  "uuid": "33413bcb-5730-4291-83e1-e3f6c9040256",
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 3
+    },
+    "not_refused": {
+      "read_only": 6,
+      "sent": 0,
+      "may_change": 12
+    }
+  },
+  "ttft_stream_ms": 793,
+  "time_to_request_ms": 274,
+  "first_content_frame_ms": 793,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 34520,
+      "cacheReadInputTokens": 1132340,
+      "cacheCreationInputTokens": 86572,
+      "webSearchRequests": 0,
+      "costUSD": 1.60958,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7115,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 86572,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-17T23:33:29.868Z"
+}

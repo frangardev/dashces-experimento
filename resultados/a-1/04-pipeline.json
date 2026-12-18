@@ -1,0 +1,182 @@
+{
+  "duration_api_ms": 341926,
+  "stop_reason": "end_turn",
+  "session_id": "f1b68459-a014-4977-84a5-d4ae11f59f88",
+  "total_cost_usd": 2.2665550000000003,
+  "usage": {
+    "input_tokens": 68,
+    "cache_creation_input_tokens": 98757,
+    "cache_read_input_tokens": 2788735,
+    "output_tokens": 45924,
+    "output_tokens_details": {
+      "thinking_tokens": 7523
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 98757,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1552,
+        "cache_read_input_tokens": 114607,
+        "cache_creation_input_tokens": 805,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 805
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 68,
+      "outputTokens": 45924,
+      "cacheReadInputTokens": 2788735,
+      "cacheCreationInputTokens": 98757,
+      "webSearchRequests": 0,
+      "costUSD": 2.2665550000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7523,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 98757,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01PATX1LcDDnho8xDPuYRfFQ",
+      "tool_input": {
+        "command": "sed -n 1,140p components/empresas/PaginaEmpresas.tsx && sed -n 830,905p components/empresas/PaginaEmpresas.tsx && grep -n \"historialEtapas\\|ultimaActividad\" lib/metricas.ts | head; node -e \"const o=require('./data/oportunidades.json');console.log(o.length, o.map(x=>x.etapa+'|'+x.responsable+'|'+x.estado).reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{}))\"",
+        "description": "Read Empresas page conventions and data summary"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01LcCrRTM5TJoUF1pvjeQjPw",
+      "tool_input": {
+        "command": "python - <<'EOF'\np='lib/store.ts'\ns=open(p,encoding='utf-8').read()\ns=s.replace(\"\"\"  oportunidades as oportunidadesBase,\n  tareas as tareasBase,\"\"\",\"\"\"  oportunidades as oportunidadesBase,\n  proyectos as proyectosBase,\n  tareas as tareasBase,\"\"\")\ns=s.replace(\"\"\"  Oportunidad,\n  Prioridad,\"\"\",\"\"\"  MotivoPerdida,\n  Oportunidad,\n  Prioridad,\n  Proyecto,\"\"\",1)\ns=s.replace(\"\"\"  tareas: Tarea[];\n}\n\nexport type EstadoCRM\"\"\",\"\"\"  tareas: Tarea[];\n  proyectos: Proyecto[];\n}\n\nexport type EstadoCRM\"\"\")\ns=s.replace(\"\"\"    tareas: tareasBase,\n  };\"\"\",\"\"\"    tareas: tareasBase,\n    proyectos: proyectosBase,\n  };\"\"\")\ns=s.replace(\"\"\"    return { estado: \"listo\", datos: datos as Datos };\"\"\",\"\"\"    // Datos guardados antes de que existieran los proyectos en el navegador.\n    if (!Array.isArray(datos.proyectos)) datos.proyectos = proyectosBase;\n    return { estado: \"listo\", datos: datos as Datos };\"\"\")\ns=s.replace(\"\"\"export function crearContacto(input: NuevoContactoInput) {\n  actualizar\"\"\",\"\"\"export function crearContacto(input: NuevoContactoInput): string {\n  const id = nuevoId(\"con\");\n  actualizar\"\"\")\ns=s.replace(\"\"\"    contactos: [...d.contactos, { id: nuevoId(\"con\"), ...input, notas: \"\" }],\"\"\",\"\"\"    contactos: [...d.contactos, { id, ...input, notas: \"\" }],\"\"\")\ns=s.replace(\"\"\"        ? { ...t, estado: \"Hecha\", completadaEl: HOY }\n        : t,\n    ),\n  }));\n}\n\nexport interface NuevaEmpresaInput\"\"\",\"\"\"        ? { ...t, estado: \"Hecha\", completadaEl: HOY }\n        : t,\n    ),\n  }));\n  return id;\n}\n\nexport interface NuevaEmpresaInput\"\"\")\ns+='''\n// ─── Pipeline: cambio de etapa y cierre ──────────────────────────────────\n\n/** Mueve una oportunidad abierta a otra etapa y le asigna la probabilidad por defecto. */\nexport function moverEtapa(id: string, etapa: EtapaAbierta) {\n  actualizar((d) => ({\n    ...d,\n    oportunidades: d.oportunidades.map((o) =>\n      o.id === id && o.estado === \"Abierta\" && o.etapa !== etapa\n        ? {\n            ...o,\n            etapa,\n            probabilidad: config.probabilidadPorEtapa[etapa],\n            historialEtapas: [...o.historialEtapas, { etapa, desde: HOY }],\n          }\n        : o,\n    ),\n  }));\n}\n\n/** Estado de la empresa tras cerrar una oportunidad (sin tocar las descartadas). */\nfunction recalcularEmpresa(d: Datos, empresaId: string): Datos {\n  return {\n    ...d,\n    empresas: d.empresas.map((e) =>\n      e.id === empresaId && e.estado !== \"Descartada\" ? { ...e, estado: estadoSegunDatos(d, e.id) } : e,\n    ),\n  };\n}\n\n/** Pendientes de una oportunidad cerrada: ya no hay próximo paso que dar. */\nfunction cerrarTareas(d: Datos, oportunidadId: string): Datos {\n  return {\n    ...d,\n    tareas: d.tareas.map((t) =>\n      t.oportunidadId === oportunidadId && t.estado === \"Pendiente\" ? { ...t, estado: \"Hecha\", completadaEl: HOY } : t,\n    ),\n  };\n}\n\nexport function marcarPerdida(id: string, motivo: MotivoPerdida) {\n  actualizar((d) => {\n    const o = d.oportunidades.find((x) => x.id === id);\n    if (!o || o.estado !== \"Abierta\") return d;\n    const r: Datos = {\n      ...d,\n      oportunidades: d.oportunidades.map((x) =>\n        x.id === id\n          ? { ...x, estado: \"Perdida\", etapa: \"Perdida\", probabilidad: 0, motivoPerdida: motivo, fechaCierre: HOY }\n          : x,\n      ),\n    };\n    return recalcularEmpresa(cerrarTareas(r, id), o.empresaId);\n  });\n}\n\nexport interface ProyectoNuevoInput {\n  fechaInicio: string;\n  fechaEntrega: string;\n}\n\n/**\n * Marca una oportunidad como ganada con su valor final. La empresa pasa a\n * Cliente. Si se pasa `proyecto`, crea el proyecto en Arranque y devuelve su id.\n */\nexport function marcarGanada(id: string, valorFinal: number, proyecto?: ProyectoNuevoInput): string | null {\n  const proyectoId = proyecto ? nuevoId(\"pro\") : null;\n  actualizar((d) => {\n    const o = d.oportunidades.find((x) => x.id === id);\n    if (!o || o.estado !== \"Abierta\") return d;\n    let r: Datos = {\n      ...d,\n      oportunidades: d.oportunidades.map((x) =>\n        x.id === id\n          ? { ...x, estado: \"Ganada\", etapa: \"Ganada\", probabilidad: 100, valor: valorFinal, fechaCierre: HOY, motivoPerdida: null }\n          : x,\n      ),\n    };\n    r = recalcularEmpresa(cerrarTareas(r, id), o.empresaId);\n    if (proyecto && proyectoId) {\n      r = {\n        ...r,\n        proyectos: [\n          ...r.proyectos,\n          {\n            id: proyectoId,\n            nombre: o.nombre,\n            empresaId: o.empresaId,\n            oportunidadId: o.id,\n            valor: valorFinal,\n            etapa: \"Arranque\",\n            fechaInicio: proyecto.fechaInicio,\n            fechaEntrega: proyecto.fechaEntrega,\n            avance: 0,\n            responsable: o.responsable,\n          },\n        ],\n      };\n    }\n    return r;\n  });\n  return proyectoId;\n}\n'''\nopen(p,'w',encoding='utf-8').write(s)\nEOF\ngrep -rn \"crearContacto(\" components | head",
+        "description": "Add pipeline actions and projects to store"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01KsbjFsTsTXTArF6aTWyK8Y",
+      "tool_input": {
+        "command": "cat >> lib/store.ts <<'EOF'\n\n// ─── Pipeline: cambio de etapa y cierre ──────────────────────────────────\n\n/** Mueve una oportunidad abierta a otra etapa y le asigna la probabilidad por defecto de esa etapa. */\nexport function moverEtapa(id: string, etapa: EtapaAbierta) {\n  actualizar((d) => ({\n    ...d,\n    oportunidades: d.oportunidades.map((o) =>\n      o.id === id && o.estado === \"Abierta\" && o.etapa !== etapa\n        ? {\n            ...o,\n            etapa,\n            probabilidad: config.probabilidadPorEtapa[etapa],\n            historialEtapas: [...o.historialEtapas, { etapa, desde: HOY }],\n          }\n        : o,\n    ),\n  }));\n}\n\n/** Recalcula el estado de la empresa después de cerrar una oportunidad (las descartadas no se tocan). */\nfunction recalcularEmpresa(d: Datos, empresaId: string): Datos {\n  return {\n    ...d,\n    empresas: d.empresas.map((e) =>\n      e.id === empresaId && e.estado !== \"Descartada\" ? { ...e, estado: estadoSegunDatos(d, e.id) } : e,\n    ),\n  };\n}\n\n/** Al cerrar una oportunidad sus tareas pendientes dejan de tener sentido: se dan por hechas. */\nfunction cerrarTareas(d: Datos, oportunidadId: string): Datos {\n  return {\n    ...d,\n    tareas: d.tareas.map((t) =>\n      t.oportunidadId === oportunidadId && t.estado === \"Pendiente\"\n        ? { ...t, estado: \"Hecha\", completadaEl: HOY }\n        : t,\n    ),\n  };\n}\n\nexport function marcarPerdida(id: string, motivo: MotivoPerdida) {\n  actualizar((d) => {\n    const o = d.oportunidades.find((x) => x.id === id);\n    if (!o || o.estado !== \"Abierta\") return d;\n    const r: Datos = {\n      ...d,\n      oportunidades: d.oportunidades.map((x) =>\n        x.id === id\n          ? { ...x, estado: \"Perdida\", etapa: \"Perdida\", probabilidad: 0, motivoPerdida: motivo, fechaCierre: HOY }\n          : x,\n      ),\n    };\n    return recalcularEmpresa(cerrarTareas(r, id), o.empresaId);\n  });\n}\n\nexport interface ProyectoNuevoInput {\n  fechaInicio: string;\n  fechaEntrega: string;\n}\n\n/**\n * Marca una oportunidad como ganada con su valor final; la empresa pasa a\n * Cliente. Si se pasa `proyecto`, crea el proyecto en Arranque y devuelve su id.\n */\nexport function marcarGanada(id: string, valorFinal: number, proyecto?: ProyectoNuevoInput): string | null {\n  const proyectoId = proyecto ? nuevoId(\"pro\") : null;\n  actualizar((d) => {\n    const o = d.oportunidades.find((x) => x.id === id);\n    if (!o || o.estado !== \"Abierta\") return d;\n    let r: Datos = {\n      ...d,\n      oportunidades: d.oportunidades.map((x) =>\n        x.id === id\n          ? {\n              ...x,\n              estado: \"Ganada\",\n              etapa: \"Ganada\",\n              probabilidad: 100,\n              valor: valorFinal,\n              fechaCierre: HOY,\n              motivoPerdida: null,\n            }\n          : x,\n      ),\n    };\n    r = recalcularEmpresa(cerrarTareas(r, id), o.empresaId);\n    if (proyecto && proyectoId) {\n      const nuevo: Proyecto = {\n        id: proyectoId,\n        nombre: o.nombre,\n        empresaId: o.empresaId,\n        oportunidadId: o.id,\n        valor: valorFinal,\n        etapa: \"Arranque\",\n        fechaInicio: proyecto.fechaInicio,\n        fechaEntrega: proyecto.fechaEntrega,\n        avance: 0,\n        responsable: o.responsable,\n      };\n      r = { ...r, proyectos: [...r.proyectos, nuevo] };\n    }\n    return r;\n  });\n  return proyectoId;\n}\nEOF",
+        "description": "Append pipeline actions to store"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01DfgGYpKZ4eqbferKi7nTW4",
+      "tool_input": {
+        "command": "npx tsc --noEmit 2>&1 | head -30; npx eslint lib components app 2>&1 | tail -30",
+        "timeout": 180000,
+        "description": "Run TypeScript and ESLint"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01YYUVZ9GJBo5dMF21PS8RbS",
+      "tool_input": {
+        "command": "npx tsc --noEmit",
+        "timeout": 180000,
+        "description": "Run TypeScript type check"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01W4mxW19neQ2m7x6FA9yiy6",
+      "tool_input": {
+        "command": "npx tsc --noEmit; npx eslint lib components app",
+        "timeout": 180000,
+        "description": "Run TypeScript and ESLint"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_011BDTEtSqhj9jp86dVLtu3J",
+      "tool_input": {
+        "command": "npm run lint; if ($?) { npm run build 2>&1 | Select-Object -Last 12 }",
+        "timeout": 300000,
+        "description": "Re-run lint and build"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 49,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "La página Pipeline está construida en `/pipeline`. El build y el lint pasan sin errores, pero **no la probé en un navegador**: el arrastrar y soltar, los diálogos y el formulario no se han revisado a mano. Tampoco hice commit; te lo hago si me lo pides (por ejemplo, «Página: Pipeline», como las anteriores).\n\n**Qué incluye la página**\n- **Encabezado:** valor abierto, valor ponderado (valor × probabilidad), número de oportunidades y botón Nueva oportunidad. Las cifras se recalculan con los filtros y aparece un \"de X abiertas\".\n- **Filtros:** servicio, fuente, responsable, rango de valor (cuatro rangos fijos) y búsqueda por empresa, contacto u oportunidad. Las Ganadas y Perdidas se consultan en pestañas aparte, como tablas; en Perdidas también se puede filtrar por motivo.\n- **Columnas:** las seis etapas abiertas, cada una con su número de oportunidades y valor total. Primero salen las tarjetas que necesitan atención (estancadas o sin próximo paso) y luego las de mayor valor.\n- **Tarjeta:** muestra empresa, servicio, valor, días en la etapa y el próximo paso con su fecha (en rojo si ya venció). Si no hay próximo paso, aparece el aviso \"⚠ Sin próximo paso\". Las que pasan de 14 días sin actividad llevan la marca de estancada. Un clic abre `/oportunidades/[id]`.\n- **Arrastrar y cerrar:**\n  - Mover una tarjeta a otra etapa le asigna la probabilidad por defecto y la añade al historial.\n  - Al arrastrar aparecen al pie las zonas Ganada y Perdida.\n  - El menú ⋯ de cada tarjeta permite mover de etapa y cerrar, también sin ratón.\n  - Perdida exige el motivo.\n  - Ganada pide confirmar el valor final y ofrece crear el proyecto (marcado por defecto, en Arranque, con fechas de inicio y entrega).\n  - Cada acción muestra un aviso con Deshacer.\n- **Estados:** columna vacía, pipeline vacío (con \"Crear la primera oportunidad\" e \"Ir a Empresas\"), sin resultados por filtros, cargando y error.\n- **Enlaces desde Métricas:** la página respeta `?etapa=`, `?fuente=` y `?motivo=`. Una etapa abierta resalta su columna y la lleva a la vista; `Ganada` o `Perdida` abren su pestaña.\n\n**Archivos que cambié fuera de la página, a revisar**\n- **`components/panel/formularios.tsx`:** amplié el formulario Nueva oportunidad para cumplir la especificación: empresa existente o nueva, contacto existente o nuevo capturado ahí mismo, y campo de fuente. El próximo paso sigue siendo obligatorio. Es el formulario compartido, así que el cambio también se ve desde el botón Nuevo en las demás páginas.\n- **`lib/store.ts`:**\n  - Ahora guarda los proyectos en el estado del navegador. Los datos que ya estaban guardados sin proyectos los toman de `data/`.\n  - Agregué las acciones para cambiar de etapa y marcar como ganada o perdida.\n  - `crearContacto` ahora devuelve el id del contacto.\n- **Al cerrar una oportunidad** pasan dos cosas que decidí yo y conviene que veas:\n  - Sus tareas pendientes se marcan como hechas, para que no sigan apareciendo en Hoy.\n  - El estado de la empresa se recalcula: Cliente si se ganó; si se perdió, el que corresponda a sus datos. Las empresas descartadas no se tocan.\n\n**Pendiente**\n- La ruta `/oportunidades/[id]` todavía no existe, así que abrir el detalle de una tarjeta da 404 por ahora.\n- En pantallas angostas el tablero se desplaza en horizontal y no hace scroll solo mientras arrastras; para esos casos queda el menú \"Mover a…\" de cada tarjeta.\n\nArchivos nuevos: `app/pipeline/page.tsx`, `components/pipeline/PaginaPipeline.tsx`, `components/pipeline/DialogosCierre.tsx` y `lib/pipeline.ts`.",
+  "ttft_ms": 1219,
+  "type": "result",
+  "duration_ms": 464496,
+  "uuid": "22eed5c4-2b53-46dd-afe8-aa5d439a23b4",
+  "ttft_stream_ms": 979,
+  "time_to_request_ms": 393,
+  "first_content_frame_ms": 979,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 68,
+      "outputTokens": 45924,
+      "cacheReadInputTokens": 2788735,
+      "cacheCreationInputTokens": 98757,
+      "webSearchRequests": 0,
+      "costUSD": 2.2665550000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7523,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 98757,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-16T18:44:36.102Z"
+}

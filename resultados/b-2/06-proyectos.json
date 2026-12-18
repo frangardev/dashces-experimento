@@ -1,0 +1,195 @@
+{
+  "duration_api_ms": 166503,
+  "stop_reason": "end_turn",
+  "session_id": "37163e87-56dd-4a37-8a56-0b2e4cc1b9fd",
+  "total_cost_usd": 1.3514212,
+  "usage": {
+    "input_tokens": 50,
+    "cache_creation_input_tokens": 75195,
+    "cache_read_input_tokens": 1691106,
+    "output_tokens": 20572,
+    "output_tokens_details": {
+      "thinking_tokens": 1963
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 75195,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1352,
+        "cache_read_input_tokens": 91035,
+        "cache_creation_input_tokens": 757,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 757
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 50,
+      "outputTokens": 20572,
+      "cacheReadInputTokens": 1691106,
+      "cacheCreationInputTokens": 75195,
+      "webSearchRequests": 0,
+      "costUSD": 1.3514212,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1963,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 75195,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Ah8HLoy83391EJdm1ptCa3",
+      "tool_input": {
+        "command": "cd /c/Users/franc/projects/corridas/b-2/node_modules/@dashces/ui/dist && grep -oE \"^export (declare )?(function|const|interface|type) [A-Za-z]+\" index.d.ts | awk '{print $NF}' | tr '\\n' ' '; echo; grep -nE \"interface (ProgressBarProps|BadgeProps|SegmentedControlProps|RecordTableProps|RecordTableColumn|StatCardProps|FilterTabsProps|ToggleGroupProps|TagProps|StatusBadgeProps)\" index.d.ts",
+        "description": "List UI exports"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01SFPFbpfZnM2YTyhfjnjYDe",
+      "tool_input": {
+        "command": "cd /c/Users/franc/projects/corridas/b-2 && node -e \"const p=require('./data/proyectos.json');p.forEach(x=>console.log(x.id,x.etapa,x.fechaEntrega,x.avance,x.responsable,x.oportunidadId,x.valor))\" && cat app/layout.tsx && sed -n 1,40p lib/hoy.ts && grep -n \"export function normalizar\" -A5 lib/empresas.ts",
+        "description": "Summarize projects data and layout"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_016iR6hpU4Sha4BMDWVUUnrQ",
+      "tool_input": {
+        "command": "cd /c/Users/franc/projects/corridas/b-2 && npx tsc --noEmit -p . ; npx eslint app/proyectos components/proyectos lib/proyectos.ts lib/store.tsx",
+        "timeout": 300000,
+        "description": "Type-check and lint new files"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01QiCUYhD3WjLuUuaUf2p7VU",
+      "tool_input": {
+        "command": "Set-Location C:\\Users\\franc\\projects\\corridas\\b-2; npx tsc --noEmit -p .; npx eslint app/proyectos components/proyectos lib/proyectos.ts lib/store.tsx",
+        "timeout": 300000,
+        "description": "Type-check and lint new files"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01DeYGPiifP1kG8j79HB4LD5",
+      "tool_input": {
+        "command": "npx tsc --noEmit -p C:\\Users\\franc\\projects\\corridas\\b-2",
+        "timeout": 300000,
+        "description": "Type-check the project"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01U1nhp3VdFcMEemLkVgigPm",
+      "tool_input": {
+        "command": "npx tsc --noEmit",
+        "timeout": 300000,
+        "description": "Type-check the project"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Rqo32cw6utk2aWy92VB9wq",
+      "tool_input": {
+        "command": "npx tsc --noEmit",
+        "timeout": 300000,
+        "description": "Type-check the project"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 36,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Terminé la página Proyectos en `/proyectos`. `npm run build` y el lint pasan sin errores. No la abrí en el navegador, así que falta revisarla a mano.\n\n**Qué incluye**\n- **Indicadores** (calculados sobre todos los proyectos, no sobre los filtrados):\n  - Proyectos activos: 5. Debajo dice cuántos tienen alerta de entrega.\n  - Entregas de este mes: 3 en enero, 1 ya entregada. Se cuentan los proyectos cuya fecha de entrega cae en el mes de \"hoy\", que viene de `config.json`.\n  - Valor en curso: $385,000. Es la suma de los proyectos que no están en Entregado.\n- **Dos vistas**, Tablero y Tabla, con un selector arriba. La vista y los filtros quedan guardados en la URL (`?vista=tabla&cliente=…&responsable=…&etapa=…`).\n- **Cada proyecto muestra** nombre, cliente, valor, fecha de entrega, barra de avance y responsable. Si la entrega está a menos de 7 días o ya pasó, aparece una alerta (\"Vence en 5 días\", \"Venció hace 3 días\"). Los proyectos entregados no llevan alerta. Los que tienen alerta salen primero.\n- **Mover de etapa**:\n  - En el tablero: arrastrando la tarjeta, desde el menú \"…\" o con Alt + ←/→.\n  - En la tabla: con un selector de etapa en cada fila.\n  - En todos los casos sale un aviso con opción \"Deshacer\".\n- **Abrir la oportunidad de origen**: un enlace en la tarjeta, en el menú y en la tabla. Un proyecto de los datos (`pro-006`) no tiene oportunidad; ahí se muestra \"Sin oportunidad\".\n- **Estados**:\n  - Cargando: una versión gris de la página mientras cargan los datos.\n  - Error: botones Reintentar y Restablecer datos.\n  - Sin proyectos: explica que aparecen al ganar una oportunidad y lleva al Pipeline.\n  - Sin resultados: cuando ningún proyecto coincide con los filtros.\n\n**Cambios fuera de la página**\n- En `lib/store.tsx` agregué dos acciones: `moverEtapaProyecto` y `restaurarProyecto` (la que usa \"Deshacer\"). No cambié nada de lo que ya había.\n- Una decisión que tomé yo: al pasar un proyecto a Entregado, el avance se pone en 100%. Si prefieres que no cambie, se quita en una línea.\n- Para el menú \"…\" de las tarjetas reutilicé `components/pipeline/MenuTarjeta.tsx` sin modificarlo. No toqué ninguna otra página.\n\nArchivos nuevos: `app/proyectos/page.tsx`, `lib/proyectos.ts` y `components/proyectos/` (`PaginaProyectos`, `TableroProyectos`, `TarjetaProyecto`, `TablaProyectos`, `AlertaEntrega`). No hice commit.",
+  "ttft_ms": 1558,
+  "type": "result",
+  "duration_ms": 202416,
+  "uuid": "540b7324-d03d-4fa7-9c85-d5f87f1d8a58",
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 7
+    },
+    "not_refused": {
+      "read_only": 14,
+      "sent": 0,
+      "may_change": 14
+    }
+  },
+  "ttft_stream_ms": 1263,
+  "time_to_request_ms": 264,
+  "first_content_frame_ms": 1263,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 50,
+      "outputTokens": 20572,
+      "cacheReadInputTokens": 1691106,
+      "cacheCreationInputTokens": 75195,
+      "webSearchRequests": 0,
+      "costUSD": 1.3514212,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1963,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 75195,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-18T02:19:50.986Z"
+}

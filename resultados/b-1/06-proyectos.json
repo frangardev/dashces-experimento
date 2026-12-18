@@ -1,0 +1,177 @@
+{
+  "duration_api_ms": 168980,
+  "stop_reason": "end_turn",
+  "session_id": "95d43807-6cad-4344-9d5c-430cbd2b19d9",
+  "total_cost_usd": 1.3874922,
+  "usage": {
+    "input_tokens": 44,
+    "cache_creation_input_tokens": 78181,
+    "cache_read_input_tokens": 1503841,
+    "output_tokens": 23055,
+    "output_tokens_details": {
+      "thinking_tokens": 1848
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 78181,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1382,
+        "cache_read_input_tokens": 94680,
+        "cache_creation_input_tokens": 156,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 156
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 44,
+      "outputTokens": 23055,
+      "cacheReadInputTokens": 1503841,
+      "cacheCreationInputTokens": 78181,
+      "webSearchRequests": 0,
+      "costUSD": 1.3874922,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1848,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 78181,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01PduYM2KDRStF13CUpro9Xb",
+      "tool_input": {
+        "command": "cd C:/Users/franc/projects/corridas/b-1 && grep -n -A30 -E \"^(interface|type) (ProgressBarProps|SegmentedControlProps|SegmentedOption|RecordTableProps|RecordTableColumn|RecordTableRowAction|StatCardProps|StatusLabelProps|FilterTabsProps|FilterTab|EmptyStateProps)\\b\" node_modules/@dashces/ui/dist/index.d.ts | grep -v \"^\\-\\-$\" | head -300; grep -n \"declare function progressPercent\\|statusLabels\\b\" node_modules/@dashces/ui/dist/index.d.ts",
+        "description": "Read UI component prop types"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01H2YQcUs6c7M3xrSEKAQdQh",
+      "tool_input": {
+        "command": "cd C:/Users/franc/projects/corridas/b-1 && python - <<'EOF'\np='lib/crm.tsx'\ns=open(p,encoding='utf-8').read()\ns=s.replace(\"\"\"  EtapaAbierta,\n  EstadoEmpresa,\n  MotivoPerdida,\n} from \"@/lib/tipos\";\"\"\",\"\"\"  EtapaAbierta,\n  EtapaProyecto,\n  EstadoEmpresa,\n  MotivoPerdida,\n} from \"@/lib/tipos\";\"\"\",1)\ns=s.replace(\"\"\"  restaurarOportunidad: (instantanea: Instantanea) => void;\n}\"\"\",\"\"\"  restaurarOportunidad: (instantanea: Instantanea) => void;\n  /** Cambia la etapa de un proyecto. Al entregarlo, el avance pasa a 100%. Devuelve el proyecto previo para deshacer. */\n  moverProyecto: (id: string, etapa: EtapaProyecto) => Proyecto | null;\n  /** Deshace un cambio de proyecto con el proyecto previo. */\n  restaurarProyecto: (proyecto: Proyecto) => void;\n}\"\"\",1)\ns=s.replace(\"\"\"  const valor = useMemo<CrmContexto>(\"\"\",\"\"\"  const moverProyecto = useCallback(\n    (id: string, etapa: EtapaProyecto) => {\n      if (carga.estado !== \"listo\") return null;\n      const previo = carga.datos.proyectos.find((p) => p.id === id);\n      if (!previo || previo.etapa === etapa) return null;\n      actualizar((d) => ({\n        ...d,\n        proyectos: d.proyectos.map((p) =>\n          p.id === id ? { ...p, etapa, avance: etapa === \"Entregado\" ? 100 : p.avance } : p,\n        ),\n      }));\n      return previo;\n    },\n    [actualizar, carga],\n  );\n\n  const restaurarProyecto = useCallback(\n    (proyecto: Proyecto) =>\n      actualizar((d) => ({\n        ...d,\n        proyectos: d.proyectos.map((p) => (p.id === proyecto.id ? proyecto : p)),\n      })),\n    [actualizar],\n  );\n\n  const valor = useMemo<CrmContexto>(\"\"\",1)\ns=s.replace(\"\"\"      restaurarOportunidad,\n    }),\n    [\"\"\",\"\"\"      restaurarOportunidad,\n      moverProyecto,\n      restaurarProyecto,\n    }),\n    [\n      moverProyecto,\n      restaurarProyecto,\"\"\",1)\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngit diff --stat",
+        "description": "Add moverProyecto/restaurarProyecto to CRM context"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_013EF14PJKAq17VV8UNRGjuu",
+      "tool_input": {
+        "command": "cd C:/Users/franc/projects/corridas/b-1 && npx tsc --noEmit -p . ; npx eslint app/proyectos components/proyectos lib/proyectos.ts lib/crm.tsx",
+        "timeout": 300000,
+        "description": "Typecheck and lint new code"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_019FhPVFVbfaGqTbtXsA1pZw",
+      "tool_input": {
+        "command": "npx tsc --noEmit -p .; npx eslint app/proyectos components/proyectos lib/proyectos.ts lib/crm.tsx",
+        "timeout": 300000,
+        "description": "Typecheck and lint new code"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01ASzeRyU7HLuE8TnUrdL4Zc",
+      "tool_input": {
+        "command": "npx tsc --noEmit -p .",
+        "timeout": 300000,
+        "description": "Typecheck the project"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 28,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "La página Proyectos ya está en `/proyectos`. `npm run build` y `npm run lint` pasan sin errores. No la abrí en el navegador: falta probar a mano el arrastre entre columnas, el menú de las tarjetas y el cambio de vista.\n\n**Qué incluye:**\n- **Indicadores:**\n  - **Proyectos activos:** los que no están en Entregado. Debajo dice cuántos tienen alerta de entrega.\n  - **Entregas de este mes:** proyectos con fecha de entrega en enero de 2027 (según la fecha de \"hoy\" de `config.json`), en cualquier etapa. Debajo dice cuántos ya se entregaron.\n  - **Valor en curso:** suma en MXN de los proyectos sin entregar.\n  - Con filtros activos, cada indicador muestra también el total.\n- **Dos vistas** que se cambian con un control:\n  - **Tablero:** cuatro columnas (Arranque, En curso, Revisión, Entregado), con el mismo estilo que el tablero de Pipeline.\n  - **Tabla:** con todos los datos en columnas.\n- **Cada proyecto muestra** nombre, cliente, valor, fecha de entrega, barra de avance, responsable y la alerta. La alerta dice \"Venció hace N días\", \"Vence hoy\", \"Vence mañana\" o \"Vence en N días\". Se distingue por ícono y texto, no solo por color. Los entregados no llevan alerta, y los que tienen alerta aparecen primero.\n- **Filtros** por cliente, responsable y etapa, con botón \"Quitar filtros\". Si filtras por etapa, el tablero muestra solo esa columna.\n- **Mover de etapa:**\n  - **En el tablero:** arrastrando la tarjeta, con Alt + flechas o desde su menú.\n  - **En la tabla:** con un selector en cada fila.\n  - Cada cambio muestra un aviso con \"Deshacer\".\n- **Abrir la oportunidad de origen:** desde el menú de la tarjeta, un enlace al pie de la tarjeta o la columna de la tabla. Uno de los proyectos de `data/` no tiene oportunidad de origen; ahí dice \"Sin oportunidad de origen\".\n- **Estados:**\n  - **Sin proyectos:** explica que aparecen al ganar una oportunidad y lleva un enlace al Pipeline.\n  - **Cargando:** muestra un esqueleto del tablero.\n  - **Error:** muestra un mensaje con \"Reintentar\".\n\n**Decisiones que tomé por mi cuenta:**\n- **Cambio fuera de la página:** agregué dos funciones al estado compartido en `lib/crm.tsx`, `moverProyecto` y `restaurarProyecto` (para deshacer). Hacían falta porque no había forma de cambiar un proyecto. No toqué ninguna otra página.\n- **Avance al entregar:** al pasar un proyecto a Entregado, su avance sube a 100%. Si se deshace el cambio, recupera el valor anterior.\n\n**Archivos nuevos:** `app/proyectos/page.tsx`, `lib/proyectos.ts` y, en `components/proyectos/`, `PaginaProyectos.tsx`, `TableroProyectos.tsx` y `AlertaEntrega.tsx`.\n\nNo hice commit; dime si lo agrego como \"Página: Proyectos\", igual que las páginas anteriores.",
+  "ttft_ms": 1359,
+  "type": "result",
+  "duration_ms": 267140,
+  "uuid": "319f2002-ca12-442f-9a7d-08cc27277235",
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 5
+    },
+    "not_refused": {
+      "read_only": 9,
+      "sent": 0,
+      "may_change": 13
+    }
+  },
+  "ttft_stream_ms": 1073,
+  "time_to_request_ms": 541,
+  "first_content_frame_ms": 1074,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 44,
+      "outputTokens": 23055,
+      "cacheReadInputTokens": 1503841,
+      "cacheCreationInputTokens": 78181,
+      "webSearchRequests": 0,
+      "costUSD": 1.3874922,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1848,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 78181,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-16T23:29:18.993Z"
+}

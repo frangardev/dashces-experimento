@@ -1,0 +1,46 @@
+Serie c-2 (con-sistema) · 2026-12-18T06:36:48.558Z
+
+## Pregunta
+Antes de empezar, dime qué tienes disponible en esta sesión, sin hacer cambios: 1) instrucciones de proyecto o de usuario cargadas (CLAUDE.md, AGENTS.md u otras), con su ruta; 2) skills disponibles; 3) servidores MCP conectados y sus herramientas. Si no hay alguno, dilo explícitamente.
+
+## Respuesta
+Esto es lo que tengo disponible en esta sesión. No he hecho ningún cambio.
+
+## 1) Instrucciones de proyecto y de usuario cargadas
+
+- **`C:\Users\franc\projects\corridas\c-2\CLAUDE.md`**: solo contiene `@AGENTS.md`, o sea, remite a ese archivo.
+- **`C:\Users\franc\projects\corridas\c-2\AGENTS.md`**: dice cómo construir interfaces con el design system **dashces** (`@dashces/ui` y `@dashces/tokens` con Tailwind v4):
+  - Antes de construir, consultar los componentes con el MCP `dashces` o con la skill `dashces`.
+  - Estilos solo con las clases de los tokens. No se permiten colores escritos a mano, valores arbitrarios, la paleta por defecto de Tailwind ni estilos inline.
+  - `accent` como mucho una vez por widget y nunca en botones. `danger` solo para lo vencido o negativo. Lo demás, en grises.
+  - Las gráficas distinguen categorías con texturas, no con colores.
+  - Antes de terminar, correr `npm run lint` y `npm run build`.
+- **`DESIGN.md`**: AGENTS.md lo nombra como la referencia completa, pero **no está cargado** en mi contexto. Lo tendría que leer.
+- **No hay un CLAUDE.md de usuario** (global, en `~/.claude/`) cargado ni otras instrucciones de usuario.
+
+## 2) Skills disponibles
+
+- **Del proyecto o del dominio:** `dashces` (construir interfaces con ds-dashces) y `dataviz` (gráficas y visualizaciones).
+- **Revisión de código:** `code-review`, `simplify`, `security-review`.
+- **Ejecución y tareas programadas:** `run`, `loop`, `schedule`.
+- **Configuración de Claude Code:** `update-config`, `keybindings-help`, `fewer-permission-prompts`, `plugin-authoring`, `init`.
+- **Otras:** `claude-api`, `claude-approvals`, `eval-builder`.
+
+## 3) Servidores MCP conectados
+
+- **`dashces`**, con tres herramientas:
+  - `docs-list`: lista los IDs de componentes y de documentación.
+  - `docs-show`: muestra la documentación completa de un componente (props, ejemplos y stories).
+  - `docs-show-story`: muestra documentación extra de una variante de story.
+
+  Las herramientas están en modo diferido: veo sus nombres, pero tengo que cargar su esquema antes de usarlas. Todavía no las he llamado, así que no he comprobado que respondan. Las instrucciones del servidor piden llamar a `docs-list` al empezar y usar solo props documentadas.
+- **No hay otros servidores MCP conectados.**
+
+¿Por dónde quieres empezar?
+
+## Evento system/init
+modelo: claude-opus-5-5
+servidores MCP: [{"name":"dashces","status":"connected","source":"dynamic"}]
+skills: ["dashces","design-sync","dataviz","update-config","verify","debug","code-review","simplify","batch","fewer-permission-prompts","doctor","claude-approvals","loop","schedule","eval-builder","claude-api","run","run-skill-generator","plugin-authoring"]
+comandos: ["dashces","compact","clear","goal","usage","code-review","advisor","context","loop","reload-skills","design-sync","dataviz","update-config","verify","debug","simplify","batch","fewer-permission-prompts","doctor","claude-approvals","schedule","eval-builder","claude-api","run","run-skill-generator","plugin-authoring","agents","auto-mode-setup","autocompact","color","config","output-style","effort","fast","focus","heapdump","init","mcp","import","model","__remote-workflow","workflow-launch-exec","reload-plugins","rename","ultrareview","security-review","usage-credits","extra-usage","insights","recap","skill-doctor","list-agents","team-onboarding"]
+herramientas: Task, Bash, CronCreate, CronDelete, CronList, Edit, EnterWorktree, ExitWorktree, Glob, Grep, ListAgents, McpTaskCheck, Monitor, NotebookEdit, PowerShell, PushNotification, Read, RemoteTrigger, ReportFindings, ScheduleWakeup, SendMessage, Skill, TaskStop, ToolSearch, WebSearch, Write, mcp__dashces__docs-list, mcp__dashces__docs-show, mcp__dashces__docs-show-story

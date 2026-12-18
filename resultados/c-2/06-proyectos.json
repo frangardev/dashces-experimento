@@ -1,0 +1,159 @@
+{
+  "duration_api_ms": 121377,
+  "stop_reason": "end_turn",
+  "session_id": "9bd11f10-b89e-4fd8-bb3a-8ded05a8c94d",
+  "total_cost_usd": 1.2099714,
+  "usage": {
+    "input_tokens": 38,
+    "cache_creation_input_tokens": 82165,
+    "cache_read_input_tokens": 1233597,
+    "output_tokens": 15289,
+    "output_tokens_details": {
+      "thinking_tokens": 2891
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 82165,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1262,
+        "cache_read_input_tokens": 98125,
+        "cache_creation_input_tokens": 637,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 637
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 38,
+      "outputTokens": 15289,
+      "cacheReadInputTokens": 1233597,
+      "cacheCreationInputTokens": 82165,
+      "webSearchRequests": 0,
+      "costUSD": 1.2099714,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2891,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 82165,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_014ZQ2ntk4B8Fh8khKLJYYLY",
+      "tool_input": {
+        "command": "cd /c/Users/franc/projects/corridas/c-2 && sed -n '/## Props/,/## Anatomía/p' .claude/skills/dashces/references/components/Select.md .claude/skills/dashces/references/components/StatCard.md .claude/skills/dashces/references/components/EmptyState.md; grep -n \"RecordTableRowAction\" -A 12 node_modules/@dashces/ui/dist/*.d.ts | head -30; grep -c '\"id\"' data/proyectos.json; grep -n 'oportunidadId\": null\\|\"etapa\"\\|fechaEntrega\\|responsable' data/proyectos.json",
+        "description": "Read more docs, types, and project data"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_019H1Mbho9FJzX3ngPgyQjzC",
+      "tool_input": {
+        "command": "cd /c/Users/franc/projects/corridas/c-2 && python - <<'EOF'\np='lib/estado.tsx'\ns=open(p,encoding='utf-8').read()\ns=s.replace(\"\"\"  EstadoEmpresa,\n  EtapaAbierta,\"\"\",\"\"\"  EstadoEmpresa,\n  EtapaAbierta,\n  EtapaProyecto,\"\"\",1)\ns=s.replace(\"\"\"  cambiarEstadoEmpresas: (ids: string[], estado: Exclude<EstadoEmpresa, \"Descartada\">) => void;\n}\"\"\",\"\"\"  cambiarEstadoEmpresas: (ids: string[], estado: Exclude<EstadoEmpresa, \"Descartada\">) => void;\n  /** Mueve un proyecto a otra etapa. Al pasar a Entregado su avance queda en 100%. */\n  moverProyecto: (id: string, etapa: EtapaProyecto) => void;\n}\"\"\",1)\ns=s.replace(\"\"\"  const valor = useMemo<ContextoCRM>(\"\"\",\"\"\"  const moverProyecto = useCallback((id: string, etapa: EtapaProyecto) => {\n    setDatos((d) => ({\n      ...d,\n      proyectos: d.proyectos.map((p) =>\n        p.id === id && p.etapa !== etapa\n          ? { ...p, etapa, avance: etapa === \"Entregado\" ? 100 : p.avance }\n          : p,\n      ),\n    }));\n  }, []);\n\n  const valor = useMemo<ContextoCRM>(\"\"\",1)\ns=s.replace(\"\"\"      cambiarEstadoEmpresas,\n    }),\n    [\"\"\",\"\"\"      cambiarEstadoEmpresas,\n      moverProyecto,\n    }),\n    [\n      moverProyecto,\"\"\",1)\nopen(p,'w',encoding='utf-8',newline='').write(s)\nEOF\ngit diff --stat",
+        "description": "Add moverProyecto to CRM state"
+      }
+    },
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01TjajPgkwHBYGJEGDMGLgns",
+      "tool_input": {
+        "command": "npm run lint; if ($?) { npm run build }",
+        "timeout": 400000,
+        "description": "Run lint then build"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 25,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "La página Proyectos ya está en `/proyectos` y el build compila. No la abrí en el navegador, así que no la he revisado visualmente.\n\n**Archivos:**\n- `app/proyectos/page.tsx` es la ruta. Usa `Marco` con el elemento \"proyectos\" ya marcado en el menú lateral.\n- `components/vista-proyectos.tsx` tiene la vista.\n- `lib/estado.tsx` es un archivo compartido, no otra página. Le agregué la acción `moverProyecto`, porque el estado no tenía forma de cambiar la etapa de un proyecto. Cuando un proyecto pasa a Entregado, su avance queda en 100%.\n\n**Qué hace la página:**\n- **Indicadores:**\n  - **Proyectos activos:** todos menos los Entregados. Debajo dice cuántas entregas están vencidas y cuántas por vencer.\n  - **Entregas de este mes:** proyectos con fecha de entrega en enero de 2027, y cuántos ya se entregaron.\n  - **Valor en curso:** suma del valor de los activos, en MXN.\n\n  Los tres se recalculan con los filtros.\n- **Vistas:** un selector cambia entre Tablero y Tabla.\n  - **Tablero:** una columna por etapa, con el conteo y el monto de cada una. Cada tarjeta muestra nombre, cliente, avance, valor, fecha de entrega y responsable.\n  - **Tabla:** las mismas columnas más el avance en %, ordenadas por fecha de entrega.\n- **Alerta de entrega:** solo aplica a proyectos activos.\n  - **Ya vencida:** sale en rojo (`danger`) con un ícono de aviso.\n  - **Vence en menos de 7 días:** sale en gris con el mismo ícono y el texto \"Por vencer\". No usé rojo porque el sistema lo reserva para lo vencido.\n  - Con los datos actuales, Tándem RH sale vencida y Raíz Escolar por vencer en 5 días.\n- **Filtros:** cliente, responsable y etapa, con botón \"Limpiar filtros\" y un mensaje cuando nada coincide.\n- **Mover de etapa:** se arrastra la tarjeta en el tablero (o Alt + flechas con el teclado), o se cambia con el selector de etapa en la tabla. Cada cambio muestra un aviso con \"Deshacer\".\n- **Abrir la oportunidad de origen:**\n  - En el tablero, al hacer clic en la tarjeta.\n  - En la tabla, con el botón de la última columna.\n  - Hay un proyecto sin oportunidad de origen (`pro-006`). En el tablero, al abrirlo sale un aviso; en la tabla dice \"Sin oportunidad\".\n- **Estados:** cargando, error (con Reintentar y Restablecer datos) y sin proyectos. Este último explica que aparecen al ganar una oportunidad y lleva a Pipeline.\n\n**Decisiones de diseño:** el avance se muestra como porcentaje en texto y no con `ProgressBar`. Una barra por proyecto pondría `accent` muchas veces en el mismo widget, y la regla permite solo uno.\n\n**Verificación:** `npm run build` compila. `npm run lint` no pasa por 4 errores de `require()`, todos en `.tmp-resumen.cjs`, un archivo que ya estaba en el repositorio. Mis archivos no tienen errores de lint. No toqué ese archivo porque no es parte de esta página; avísame si quieres que lo borre o que lo excluya del lint.",
+  "ttft_ms": 1101,
+  "type": "result",
+  "duration_ms": 165781,
+  "uuid": "f8d42e2c-901c-449a-8035-96afb28d974d",
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 3
+    },
+    "not_refused": {
+      "read_only": 11,
+      "sent": 0,
+      "may_change": 9
+    }
+  },
+  "ttft_stream_ms": 830,
+  "time_to_request_ms": 136,
+  "first_content_frame_ms": 831,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 38,
+      "outputTokens": 15289,
+      "cacheReadInputTokens": 1233597,
+      "cacheCreationInputTokens": 82165,
+      "webSearchRequests": 0,
+      "costUSD": 1.2099714,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2891,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 82165,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-18T07:14:51.603Z"
+}
