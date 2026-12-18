@@ -53,6 +53,11 @@ export function fechaCorta(iso: string): string {
   return formatear(iso, { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "");
 }
 
+/** "2 mar 2027" */
+export function fechaMedia(iso: string): string {
+  return formatear(iso, { day: "numeric", month: "short", year: "numeric" }).replace(/\./g, "");
+}
+
 /** Vencimiento relativo y corto para una tarea: "Ayer", "Hace 3 días", "Hoy", "Mañana", "Lun 18". */
 export function vencimientoRelativo(vencimiento: string, hoy: string, hora: string | null): string {
   const dias = diasEntre(hoy, vencimiento);
