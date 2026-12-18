@@ -127,6 +127,16 @@ export interface NuevaOportunidadDatos {
   valor: number;
   etapa: EtapaAbierta;
   fechaCierreEstimada: string | null;
+  /** Si falta, se usa la fuente de la empresa. */
+  fuente?: Fuente;
+  /** Primer próximo paso: se crea como tarea pendiente de la oportunidad. */
+  proximoPaso?: { titulo: string; vencimiento: string; tipo: TipoTarea };
+}
+
+export interface GanarOportunidadDatos {
+  valorFinal: number;
+  /** Si viene, se crea el proyecto en Arranque. */
+  proyecto?: { nombre: string; fechaEntrega: string };
 }
 
 export interface NuevoContactoDatos {
@@ -152,6 +162,12 @@ interface ContextoCRM {
   crearEmpresa: (datos: NuevaEmpresaDatos) => string;
   crearOportunidad: (datos: NuevaOportunidadDatos) => string;
   crearContacto: (datos: NuevoContactoDatos) => string;
+  /** Mueve una oportunidad abierta a otra etapa y le asigna la probabilidad por defecto de esa etapa. */
+  moverOportunidad: (id: string, etapa: EtapaAbierta) => void;
+  /** Cierra como Ganada con el valor final; la empresa pasa a Cliente. Devuelve el id del proyecto si se creó. */
+  ganarOportunidad: (id: string, datos: GanarOportunidadDatos) => string | null;
+  /** Cierra como Perdida con su motivo (obligatorio). */
+  perderOportunidad: (id: string, motivo: MotivoPerdida) => void;
   /** Descarta empresas con un motivo y marca como Perdidas sus oportunidades abiertas, con el mismo motivo. */
   descartarEmpresas: (ids: string[], motivo: MotivoPerdida) => void;
   /** Cambia el estado de varias empresas (acción en lote). Para descartar usa `descartarEmpresas`. */
@@ -299,7 +315,7 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
         probabilidad: config.probabilidadPorEtapa[n.etapa],
         etapa: n.etapa,
         estado: "Abierta",
-        fuente: empresa?.fuente ?? "Contacto directo",
+        fuente: n.fuente ?? empresa?.fuente ?? "Contacto directo",
         historialEtapas: [{ etapa: n.etapa, desde: HOY }],
         fechaCreacion: HOY,
         fechaCierreEstimada: n.fechaCierreEstimada,
@@ -309,8 +325,26 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
         propuesta: null,
         ultimaActividad: HOY,
       };
+      const tareas: Tarea[] = n.proximoPaso
+        ? [
+            ...d.tareas,
+            {
+              id: nuevoId("tar"),
+              titulo: n.proximoPaso.titulo.trim(),
+              tipo: n.proximoPaso.tipo,
+              vencimiento: n.proximoPaso.vencimiento,
+              hora: null,
+              prioridad: "Media",
+              estado: "Pendiente",
+              completadaEl: null,
+              oportunidadId: id,
+              empresaId: n.empresaId,
+            },
+          ]
+        : d.tareas;
       return {
         ...d,
+        tareas,
         oportunidades: [oportunidad, ...d.oportunidades],
         empresas: d.empresas.map((e) =>
           e.id === n.empresaId && e.estado !== "Cliente" ? { ...e, estado: "En proceso" } : e,
@@ -340,6 +374,103 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
       ),
     }));
     return id;
+  }, []);
+
+  const moverOportunidad = useCallback((id: string, etapa: EtapaAbierta) => {
+    setDatos((d) => ({
+      ...d,
+      oportunidades: d.oportunidades.map((o) =>
+        o.id === id && o.estado === "Abierta" && o.etapa !== etapa
+          ? {
+              ...o,
+              etapa,
+              probabilidad: config.probabilidadPorEtapa[etapa],
+              historialEtapas: [...o.historialEtapas, { etapa, desde: HOY }],
+              ultimaActividad: HOY,
+            }
+          : o,
+      ),
+    }));
+  }, []);
+
+  const ganarOportunidad = useCallback((id: string, g: GanarOportunidadDatos) => {
+    const proyectoId = g.proyecto ? nuevoId("pro") : null;
+    setDatos((d) => {
+      const opp = d.oportunidades.find((o) => o.id === id);
+      if (!opp || opp.estado !== "Abierta") return d;
+      const proyectos: Proyecto[] =
+        g.proyecto && proyectoId
+          ? [
+              ...d.proyectos,
+              {
+                id: proyectoId,
+                nombre: g.proyecto.nombre.trim(),
+                empresaId: opp.empresaId,
+                oportunidadId: opp.id,
+                valor: g.valorFinal,
+                etapa: "Arranque",
+                fechaInicio: HOY,
+                fechaEntrega: g.proyecto.fechaEntrega,
+                avance: 0,
+                responsable: opp.responsable,
+              },
+            ]
+          : d.proyectos;
+      return {
+        ...d,
+        proyectos,
+        oportunidades: d.oportunidades.map((o) =>
+          o.id === id
+            ? {
+                ...o,
+                estado: "Ganada",
+                etapa: "Ganada",
+                valor: g.valorFinal,
+                probabilidad: 100,
+                fechaCierre: HOY,
+                motivoPerdida: null,
+                ultimaActividad: HOY,
+              }
+            : o,
+        ),
+        empresas: d.empresas.map((e) =>
+          e.id === opp.empresaId ? { ...e, estado: "Cliente", motivoDescarte: null, ultimaActividad: HOY } : e,
+        ),
+      };
+    });
+    return proyectoId;
+  }, []);
+
+  const perderOportunidad = useCallback((id: string, motivo: MotivoPerdida) => {
+    setDatos((d) => {
+      const opp = d.oportunidades.find((o) => o.id === id);
+      if (!opp || opp.estado !== "Abierta") return d;
+      const otrasAbiertas = d.oportunidades.some(
+        (o) => o.id !== id && o.empresaId === opp.empresaId && o.estado === "Abierta",
+      );
+      return {
+        ...d,
+        oportunidades: d.oportunidades.map((o) =>
+          o.id === id
+            ? {
+                ...o,
+                estado: "Perdida",
+                etapa: "Perdida",
+                motivoPerdida: motivo,
+                probabilidad: 0,
+                fechaCierre: HOY,
+                ultimaActividad: HOY,
+              }
+            : o,
+        ),
+        // Sin otra oportunidad abierta, la empresa deja de estar En proceso.
+        empresas: d.empresas.map((e) =>
+          e.id === opp.empresaId && e.estado === "En proceso" && !otrasAbiertas
+            ? { ...e, estado: "Con contacto", ultimaActividad: HOY }
+            : e,
+        ),
+      };
+    });
   }, []);
 
   const descartarEmpresas = useCallback((ids: string[], motivo: MotivoPerdida) => {
@@ -391,10 +522,16 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
       crearEmpresa,
       crearOportunidad,
       crearContacto,
+      moverOportunidad,
+      ganarOportunidad,
+      perderOportunidad,
       descartarEmpresas,
       cambiarEstadoEmpresas,
     }),
     [
+      moverOportunidad,
+      ganarOportunidad,
+      perderOportunidad,
       descartarEmpresas,
       cambiarEstadoEmpresas,
       datos,
