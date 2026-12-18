@@ -649,7 +649,7 @@ export default [dashces.configs.recommended];
 
 Storybook público, con cada componente, sus stories y su documentación: https://main--6b1d6a55b8c116bd1e6df473.chromatic.com
 
-La guía completa para construir pantallas con el sistema es la skill `@skills/dashces/SKILL.md`.
+La documentación de cada componente (cuándo usarlo y cuándo no, props e historias) y los patrones de pantalla se consultan con el servidor MCP `dashces`: `docs-list` da los ids y `docs-show` la documentación de cada uno.
 
 ## Colors
 
@@ -795,39 +795,39 @@ Componentes React de `@dashces/ui`. Las apps no reestilizan los componentes: eli
 
 | Componente | Categoría | Qué es | Referencia |
 | --- | --- | --- | --- |
-| `AppShell` | estructura | Estructura de una vista: barra lateral fija, contenido centrado con ancho máximo y, en pantallas angostas, barra superior con menú. | `@skills/dashces/references/components/AppShell.md` |
-| `PageHeader` | estructura | Encabezado de una vista: título grande (h1), descripción del alcance de los datos y acciones de la página. | `@skills/dashces/references/components/PageHeader.md` |
-| `Sidebar` | estructura | Barra lateral de navegación principal: marca, grupos de destinos con ícono y conteo, pie con el usuario; se colapsa a solo íconos. | `@skills/dashces/references/components/Sidebar.md` |
-| `Avatar` | base | Círculo con las iniciales de una persona o empresa, para reconocerla de un vistazo en listas y tablas. | `@skills/dashces/references/components/Avatar.md` |
-| `Button` | base | Botón con texto que dispara una acción en la vista actual: guardar, agregar una tarea, enviar una propuesta. | `@skills/dashces/references/components/Button.md` |
-| `Checkbox` | base | Casilla cuadrada para seleccionar filas de una tabla o activar una opción de un formulario. | `@skills/dashces/references/components/Checkbox.md` |
-| `FilterTabs` | base | Pestañas de filtro con conteo para listas y tablas: "Todas 48", "En proceso 12", "Clientes 9". | `@skills/dashces/references/components/FilterTabs.md` |
-| `IconButton` | base | Botón circular solo con ícono para acciones compactas: el "+" de un widget, llamar, abrir un documento o un registro desde una fila. | `@skills/dashces/references/components/IconButton.md` |
-| `Input` | base | Campo de texto de una línea con etiqueta, ayuda y error, para capturar datos de una empresa, contacto u oportunidad. | `@skills/dashces/references/components/Input.md` |
-| `ProgressBar` | base | Barra de avance con relleno accent y texto opcional: "1 de 6 hechas". | `@skills/dashces/references/components/ProgressBar.md` |
-| `SearchInput` | base | Buscador en forma de pill con lupa y botón para limpiar, para filtrar listas y tablas mientras se escribe. | `@skills/dashces/references/components/SearchInput.md` |
-| `SegmentedControl` | base | Elige una opción entre 2 y 5 excluyentes, siempre visibles: el periodo de una gráfica o la vista de una lista. | `@skills/dashces/references/components/SegmentedControl.md` |
-| `Select` | base | Lista desplegable nativa para elegir una opción entre muchas: etapa de venta, responsable, origen del contacto. | `@skills/dashces/references/components/Select.md` |
-| `SignalBadge` | base | Badge en accent que señala una intención de compra: la oportunidad más caliente de una lista. | `@skills/dashces/references/components/SignalBadge.md` |
-| `StatusLabel` | base | Punto + texto para el estado comercial de una empresa: sin contacto, con contacto, en proceso, cliente o descartada. | `@skills/dashces/references/components/StatusLabel.md` |
-| `TaskCheck` | base | Check circular para completar una tarea; distingue pendiente, vencida y completada. | `@skills/dashces/references/components/TaskCheck.md` |
-| `Textarea` | base | Campo de varias líneas para notas de una llamada, descripción de una oportunidad o comentarios. | `@skills/dashces/references/components/Textarea.md` |
-| `Card` | compuesto | Contenedor de un widget del tablero (`Card`), con encabezado opcional (`CardHeader`: etiqueta o título, valor grande, subtítulo y acciones) y pie (`CardFooter`: nota y enlace). | `@skills/dashces/references/components/Card.md` |
-| `Drawer` | compuesto | Panel lateral modal para ver o editar un registro sin salir de la vista: detalle de una empresa, formulario de oportunidad. | `@skills/dashces/references/components/Drawer.md` |
-| `EmptyState` | compuesto | Mensaje para una lista, tabla o vista sin datos: dice qué pasa, por qué y qué hacer. | `@skills/dashces/references/components/EmptyState.md` |
-| `HeroPanel` | compuesto | Bloque destacado `surface-raised` dentro de una tarjeta que resume el estado del widget en una frase grande. | `@skills/dashces/references/components/HeroPanel.md` |
-| `KanbanBoard` | compuesto | Tablero de oportunidades por etapa (`KanbanBoard`) con tarjetas de oportunidad (`DealCard`) que se mueven arrastrando o con Alt + flechas. | `@skills/dashces/references/components/KanbanBoard.md` |
-| `RecordTable` | compuesto | Tabla de registros (empresas, contactos, oportunidades) con columnas configurables, selección de filas, acción por fila, estado vacío y scroll horizontal propio. | `@skills/dashces/references/components/RecordTable.md` |
-| `StageStepper` | compuesto | Muestra en qué etapa de venta va una oportunidad: un segmento por etapa, con la actual resaltada. | `@skills/dashces/references/components/StageStepper.md` |
-| `StatCard` | compuesto | Tarjeta de un indicador (KPI): etiqueta, valor grande, subtítulo y tendencia respecto al periodo anterior. | `@skills/dashces/references/components/StatCard.md` |
-| `TaskRow` | compuesto | Fila de tarea (`TaskRow`: check, título, metadatos, fecha y acción) agrupada por día o estado con `TaskGroup` (Vencidas, Hoy, Lunes 18), como en el widget de próximos pasos. | `@skills/dashces/references/components/TaskRow.md` |
-| `Timeline` | compuesto | Historial de actividad de un registro: llamadas, correos, propuestas y cambios de etapa, del más reciente al más antiguo. | `@skills/dashces/references/components/Timeline.md` |
-| `Toast` | compuesto | Aviso breve y temporal del resultado de una acción ("Tarea completada"), con acción opcional ("Deshacer"). Se muestra con `useToast()` dentro de `ToastProvider`. | `@skills/dashces/references/components/Toast.md` |
-| `FunnelChart` | gráfica | Embudo de etapas de venta: cada etapa con su textura, su cantidad, su conversión desde la anterior en una pill y su nombre; la mayor caída se marca con accent. | `@skills/dashces/references/components/FunnelChart.md` |
-| `PieChart` | gráfica | Gráfica de pastel con una textura por categoría, acompañada de `ChartLegend`: una tabla que repite la textura, nombra cada categoría y da sus valores. | `@skills/dashces/references/components/PieChart.md` |
-| `TextureDefs` | gráfica | Texturas de gráficas generadas desde los tokens: `TextureDefs` define los `<pattern>` SVG y `TextureSwatch` muestra una textura suelta (leyendas, fundamentos). | `@skills/dashces/references/components/TextureDefs.md` |
+| `AppShell` | estructura | Estructura de una vista: barra lateral fija, contenido centrado con ancho máximo y, en pantallas angostas, barra superior con menú. | MCP `docs-show` con id `estructura-appshell` |
+| `PageHeader` | estructura | Encabezado de una vista: título grande (h1), descripción del alcance de los datos y acciones de la página. | MCP `docs-show` con id `estructura-pageheader` |
+| `Sidebar` | estructura | Barra lateral de navegación principal: marca, grupos de destinos con ícono y conteo, pie con el usuario; se colapsa a solo íconos. | MCP `docs-show` con id `estructura-sidebar` |
+| `Avatar` | base | Círculo con las iniciales de una persona o empresa, para reconocerla de un vistazo en listas y tablas. | MCP `docs-show` con id `base-avatar` |
+| `Button` | base | Botón con texto que dispara una acción en la vista actual: guardar, agregar una tarea, enviar una propuesta. | MCP `docs-show` con id `base-button` |
+| `Checkbox` | base | Casilla cuadrada para seleccionar filas de una tabla o activar una opción de un formulario. | MCP `docs-show` con id `base-checkbox` |
+| `FilterTabs` | base | Pestañas de filtro con conteo para listas y tablas: "Todas 48", "En proceso 12", "Clientes 9". | MCP `docs-show` con id `base-filtertabs` |
+| `IconButton` | base | Botón circular solo con ícono para acciones compactas: el "+" de un widget, llamar, abrir un documento o un registro desde una fila. | MCP `docs-show` con id `base-iconbutton` |
+| `Input` | base | Campo de texto de una línea con etiqueta, ayuda y error, para capturar datos de una empresa, contacto u oportunidad. | MCP `docs-show` con id `base-input` |
+| `ProgressBar` | base | Barra de avance con relleno accent y texto opcional: "1 de 6 hechas". | MCP `docs-show` con id `base-progressbar` |
+| `SearchInput` | base | Buscador en forma de pill con lupa y botón para limpiar, para filtrar listas y tablas mientras se escribe. | MCP `docs-show` con id `base-searchinput` |
+| `SegmentedControl` | base | Elige una opción entre 2 y 5 excluyentes, siempre visibles: el periodo de una gráfica o la vista de una lista. | MCP `docs-show` con id `base-segmentedcontrol` |
+| `Select` | base | Lista desplegable nativa para elegir una opción entre muchas: etapa de venta, responsable, origen del contacto. | MCP `docs-show` con id `base-select` |
+| `SignalBadge` | base | Badge en accent que señala una intención de compra: la oportunidad más caliente de una lista. | MCP `docs-show` con id `base-signalbadge` |
+| `StatusLabel` | base | Punto + texto para el estado comercial de una empresa: sin contacto, con contacto, en proceso, cliente o descartada. | MCP `docs-show` con id `base-statuslabel` |
+| `TaskCheck` | base | Check circular para completar una tarea; distingue pendiente, vencida y completada. | MCP `docs-show` con id `base-taskcheck` |
+| `Textarea` | base | Campo de varias líneas para notas de una llamada, descripción de una oportunidad o comentarios. | MCP `docs-show` con id `base-textarea` |
+| `Card` | compuesto | Contenedor de un widget del tablero (`Card`), con encabezado opcional (`CardHeader`: etiqueta o título, valor grande, subtítulo y acciones) y pie (`CardFooter`: nota y enlace). | MCP `docs-show` con id `compuestos-card` |
+| `Drawer` | compuesto | Panel lateral modal para ver o editar un registro sin salir de la vista: detalle de una empresa, formulario de oportunidad. | MCP `docs-show` con id `compuestos-drawer` |
+| `EmptyState` | compuesto | Mensaje para una lista, tabla o vista sin datos: dice qué pasa, por qué y qué hacer. | MCP `docs-show` con id `compuestos-emptystate` |
+| `HeroPanel` | compuesto | Bloque destacado `surface-raised` dentro de una tarjeta que resume el estado del widget en una frase grande. | MCP `docs-show` con id `compuestos-heropanel` |
+| `KanbanBoard` | compuesto | Tablero de oportunidades por etapa (`KanbanBoard`) con tarjetas de oportunidad (`DealCard`) que se mueven arrastrando o con Alt + flechas. | MCP `docs-show` con id `compuestos-kanbanboard` |
+| `RecordTable` | compuesto | Tabla de registros (empresas, contactos, oportunidades) con columnas configurables, selección de filas, acción por fila, estado vacío y scroll horizontal propio. | MCP `docs-show` con id `compuestos-recordtable` |
+| `StageStepper` | compuesto | Muestra en qué etapa de venta va una oportunidad: un segmento por etapa, con la actual resaltada. | MCP `docs-show` con id `compuestos-stagestepper` |
+| `StatCard` | compuesto | Tarjeta de un indicador (KPI): etiqueta, valor grande, subtítulo y tendencia respecto al periodo anterior. | MCP `docs-show` con id `compuestos-statcard` |
+| `TaskRow` | compuesto | Fila de tarea (`TaskRow`: check, título, metadatos, fecha y acción) agrupada por día o estado con `TaskGroup` (Vencidas, Hoy, Lunes 18), como en el widget de próximos pasos. | MCP `docs-show` con id `compuestos-taskrow` |
+| `Timeline` | compuesto | Historial de actividad de un registro: llamadas, correos, propuestas y cambios de etapa, del más reciente al más antiguo. | MCP `docs-show` con id `compuestos-timeline` |
+| `Toast` | compuesto | Aviso breve y temporal del resultado de una acción ("Tarea completada"), con acción opcional ("Deshacer"). Se muestra con `useToast()` dentro de `ToastProvider`. | MCP `docs-show` con id `compuestos-toast` |
+| `FunnelChart` | gráfica | Embudo de etapas de venta: cada etapa con su textura, su cantidad, su conversión desde la anterior en una pill y su nombre; la mayor caída se marca con accent. | MCP `docs-show` con id `graficas-funnelchart` |
+| `PieChart` | gráfica | Gráfica de pastel con una textura por categoría, acompañada de `ChartLegend`: una tabla que repite la textura, nombra cada categoría y da sus valores. | MCP `docs-show` con id `graficas-piechart` |
+| `TextureDefs` | gráfica | Texturas de gráficas generadas desde los tokens: `TextureDefs` define los `<pattern>` SVG y `TextureSwatch` muestra una textura suelta (leyendas, fundamentos). | Sin entrada propia en el MCP: se explica en `docs-show` con id `graficas-piechart` y `graficas-funnelchart` |
 
-Composiciones completas (tablero, tabla con filtros, widget de próximos pasos): `@skills/dashces/references/patterns.md`.
+Composiciones completas (tablero, tabla con filtros, widget de próximos pasos): MCP `docs-show` con id `patrones`.
 
 ## Do's and Don'ts
 

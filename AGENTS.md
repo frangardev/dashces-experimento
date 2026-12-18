@@ -4,7 +4,7 @@ Este proyecto usa el design system **dashces**: componentes de `@dashces/ui` y t
 
 ## Antes de construir
 
-- Consulta qué componentes existen y cómo se usan, con el servidor MCP `dashces` (`docs-list`, `docs-show`, `docs-show-story`) o con la skill `dashces`.
+- Consulta qué componentes existen y cómo se usan con el servidor MCP `dashces`: `docs-list` para ver los componentes y patrones disponibles, `docs-show` para la documentación de cada uno y `docs-show-story` para ver un ejemplo concreto.
 - Lee "cuándo usar" y "cuándo no usar" del componente antes de elegirlo.
 
 ## Al construir
