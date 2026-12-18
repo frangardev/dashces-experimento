@@ -106,7 +106,25 @@ interface ValorCrm {
   perderOportunidad: (id: string, motivo: MotivoPerdida) => void;
   /** Devuelve una oportunidad (y su empresa) a una copia previa y quita el proyecto creado. Sirve para deshacer. */
   restaurarOportunidad: (previo: CopiaOportunidad) => void;
+  /** Edita los datos de una oportunidad abierta (no cambia etapa ni estado). */
+  editarOportunidad: (id: string, cambios: CambiosOportunidad) => void;
 }
+
+export type CambiosOportunidad = Partial<
+  Pick<
+    Oportunidad,
+    | "nombre"
+    | "contactoId"
+    | "servicio"
+    | "valor"
+    | "probabilidad"
+    | "fuente"
+    | "fechaCierreEstimada"
+    | "responsable"
+    | "propuesta"
+    | "notas"
+  >
+>;
 
 export type NuevoProyecto = Pick<Proyecto, "fechaEntrega">;
 
@@ -393,6 +411,13 @@ export function CrmProvider({ children }: { children: ReactNode }) {
             proyectos: previo.proyectoId ? d.proyectos.filter((p) => p.id !== previo.proyectoId) : d.proyectos,
           };
         }),
+      editarOportunidad: (id, cambios) =>
+        setDatos((d) => ({
+          ...d,
+          oportunidades: d.oportunidades.map((o): Oportunidad =>
+            o.id === id && o.estado === "Abierta" ? { ...o, ...cambios } : o,
+          ),
+        })),
     }),
     [carga, error, datos, hoy, cargar, restablecer, actualizarTarea],
   );

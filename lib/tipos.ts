@@ -138,6 +138,8 @@ export interface Oportunidad {
   responsable: string;
   propuesta: Propuesta | null;
   ultimaActividad: string;
+  /** Notas libres. Solo en oportunidades editadas desde el CRM. */
+  notas?: string;
 }
 
 export interface Proyecto {
