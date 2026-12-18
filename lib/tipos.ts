@@ -93,6 +93,8 @@ export interface Empresa {
   fechaAlta: string;
   responsable: string;
   ultimaActividad: string;
+  /** Por qué se descartó. Solo en empresas descartadas desde el CRM. */
+  motivoDescarte?: string | null;
 }
 
 export interface Contacto {

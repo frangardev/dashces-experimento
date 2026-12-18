@@ -5,7 +5,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import * as semilla from "@/lib/datos";
-import type { Actividad, Contacto, Empresa, Oportunidad, Tarea } from "@/lib/tipos";
+import type { Actividad, Contacto, Empresa, EstadoEmpresa, Oportunidad, Tarea } from "@/lib/tipos";
 
 export interface DatosCrm {
   empresas: Empresa[];
@@ -80,6 +80,14 @@ interface ValorCrm {
   /** Crea el contacto, pasa la empresa a "Con contacto" y cierra sus tareas "buscar contacto". */
   crearContacto: (contacto: NuevoContacto) => { contacto: Contacto; tareasCerradas: number };
   crearOportunidad: (oportunidad: NuevaOportunidad) => Oportunidad;
+  /** Cambia estado (y motivo de descarte) de varias empresas. Sirve también para deshacer. */
+  fijarEstadoEmpresas: (cambios: CambioEstadoEmpresa[]) => void;
+}
+
+export interface CambioEstadoEmpresa {
+  id: string;
+  estado: EstadoEmpresa;
+  motivoDescarte: string | null;
 }
 
 const CrmContext = createContext<ValorCrm | null>(null);
@@ -241,6 +249,16 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           ),
         }));
         return oportunidad;
+      },
+      fijarEstadoEmpresas: (cambios) => {
+        const porId = new Map(cambios.map((c) => [c.id, c]));
+        setDatos((d) => ({
+          ...d,
+          empresas: d.empresas.map((e): Empresa => {
+            const cambio = porId.get(e.id);
+            return cambio ? { ...e, estado: cambio.estado, motivoDescarte: cambio.motivoDescarte } : e;
+          }),
+        }));
       },
     }),
     [carga, error, datos, hoy, cargar, restablecer, actualizarTarea],

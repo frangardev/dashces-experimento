@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Drawer, Input, SegmentedControl, Select, Textarea, useToast } from "@dashces/ui";
 import { config, empresas as empresasSemilla } from "@/lib/datos";
+import { PAISES, TAMANOS, dominio, esSitioValido, normalizar, valoresDe } from "@/lib/empresas";
 import { diaCorto, sumarDias } from "@/lib/fechas";
 import { useCrm } from "@/lib/store";
 import type {
@@ -159,23 +160,47 @@ function useOpcionesEmpresa(incluirIdentificadas = true) {
 // ——— Nueva empresa ———
 
 function FormEmpresa({ alTerminar }: { alTerminar: () => void }) {
-  const { crearEmpresa } = useCrm();
+  const { crearEmpresa, datos } = useCrm();
   const { toast } = useToast();
   const [v, setV] = useState({
     nombre: "",
     sitioWeb: "",
     industria: "",
     tamano: "",
-    pais: "México",
+    pais: "MX",
     fuente: "Contacto directo" as Fuente,
     porQueEncaja: "",
+    senalDeCompra: "",
   });
   const [errores, setErrores] = useState<Errores>({});
 
+  const industrias = useMemo(() => valoresDe(datos.empresas, "industria"), [datos.empresas]);
+  const duplicada = useMemo(() => {
+    const nombre = normalizar(v.nombre.trim());
+    const sitio = normalizar(dominio(v.sitioWeb));
+    if (!nombre && !sitio) return undefined;
+    return datos.empresas.find(
+      (e) => (nombre && normalizar(e.nombre) === nombre) || (sitio && normalizar(dominio(e.sitioWeb)) === sitio),
+    );
+  }, [datos.empresas, v.nombre, v.sitioWeb]);
+
   const enviar = () => {
-    if (!v.nombre.trim()) return setErrores({ nombre: "Escribe el nombre de la empresa" });
-    const empresa = crearEmpresa({ ...v, nombre: v.nombre.trim(), senalDeCompra: null, responsable: RESPONSABLE });
-    toast({ title: "Empresa creada", description: empresa.nombre, tone: "success" });
+    const e: Errores = {};
+    if (!v.nombre.trim()) e.nombre = "Escribe el nombre de la empresa";
+    if (!v.sitioWeb.trim()) e.sitioWeb = "Escribe el sitio web, por ejemplo novalogistica.mx";
+    else if (!esSitioValido(v.sitioWeb)) e.sitioWeb = "Revisa el sitio web: debe verse como novalogistica.mx";
+    setErrores(e);
+    if (Object.keys(e).length) return;
+    const empresa = crearEmpresa({
+      ...v,
+      nombre: v.nombre.trim(),
+      sitioWeb: dominio(v.sitioWeb),
+      industria: v.industria.trim(),
+      porQueEncaja: v.porQueEncaja.trim(),
+      senalDeCompra: v.senalDeCompra.trim() || null,
+      responsable: RESPONSABLE,
+    });
+    toast({ title: "Empresa creada", description: `${empresa.nombre} · Sin contacto`, tone: "success" });
     alTerminar();
   };
 
@@ -191,27 +216,62 @@ function FormEmpresa({ alTerminar }: { alTerminar: () => void }) {
       />
       <Input
         label="Sitio web"
-        type="url"
+        inputMode="url"
         placeholder="novalogistica.mx"
         value={v.sitioWeb}
+        error={errores.sitioWeb}
+        hint={duplicada ? `Ya existe una empresa parecida: ${duplicada.nombre} (${duplicada.sitioWeb})` : undefined}
         onChange={(e) => setV({ ...v, sitioWeb: e.target.value })}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="Industria" placeholder="Logística" value={v.industria} onChange={(e) => setV({ ...v, industria: e.target.value })} />
-        <Input label="Tamaño" placeholder="51-200" value={v.tamano} onChange={(e) => setV({ ...v, tamano: e.target.value })} />
-      </div>
-      <Select
-        label="Fuente"
-        options={opciones(config.fuentes)}
-        value={v.fuente}
-        onChange={(e) => setV({ ...v, fuente: e.target.value as Fuente })}
-      />
-      <Textarea
-        label="Por qué encaja"
-        hint="Qué problema de diseño o producto podrían resolver con ustedes"
-        value={v.porQueEncaja}
-        onChange={(e) => setV({ ...v, porQueEncaja: e.target.value })}
-      />
+      <fieldset className="flex flex-col gap-4 border-t border-border pt-4">
+        <legend className="pb-2 text-label-strong text-text">Opcional</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label="Industria"
+            placeholder="Logística"
+            list="industrias-conocidas"
+            value={v.industria}
+            onChange={(e) => setV({ ...v, industria: e.target.value })}
+          />
+          <datalist id="industrias-conocidas">
+            {industrias.map((i) => (
+              <option key={i} value={i} />
+            ))}
+          </datalist>
+          <Select
+            label="Tamaño"
+            placeholder="Sin dato"
+            options={TAMANOS.map((t) => ({ value: t, label: `${t} personas` }))}
+            value={v.tamano}
+            onChange={(e) => setV({ ...v, tamano: e.target.value })}
+          />
+          <Select
+            label="País"
+            options={Object.entries(PAISES).map(([value, label]) => ({ value, label }))}
+            value={v.pais}
+            onChange={(e) => setV({ ...v, pais: e.target.value })}
+          />
+          <Select
+            label="Fuente"
+            options={opciones(config.fuentes)}
+            value={v.fuente}
+            onChange={(e) => setV({ ...v, fuente: e.target.value as Fuente })}
+          />
+        </div>
+        <Textarea
+          label="Por qué encaja"
+          hint="Qué problema de diseño o producto podrían resolver con ustedes"
+          rows={2}
+          value={v.porQueEncaja}
+          onChange={(e) => setV({ ...v, porQueEncaja: e.target.value })}
+        />
+        <Input
+          label="Señal de compra"
+          placeholder="Levantó ronda, busca diseñador…"
+          value={v.senalDeCompra}
+          onChange={(e) => setV({ ...v, senalDeCompra: e.target.value })}
+        />
+      </fieldset>
     </FormBase>
   );
 }
@@ -486,7 +546,7 @@ function FormOportunidad({ valores, alTerminar }: { valores: ValoresIniciales; a
   const opcionesEmpresa = useOpcionesEmpresa();
   const [v, setV] = useState({
     empresaId: valores.empresaId ?? "",
-    contactoId: "",
+    contactoId: datos.contactos.find((c) => valores.empresaId && c.empresaId === valores.empresaId)?.id ?? "",
     servicio: config.servicios[0] as Servicio,
     valor: "",
     etapa: "Por contactar" as EtapaAbierta,
