@@ -9,3 +9,16 @@ export function hrefOportunidad(oportunidadId: string) {
 }
 
 export const HREF_EMPRESAS_SIN_CONTACTO = "/empresas?estado=sin-contacto";
+export const HREF_EMPRESAS_CON_CONTACTO = "/empresas?estado=con-contacto";
+
+function conFiltros(base: string, filtros: Record<string, string | undefined>): string {
+  const params = new URLSearchParams();
+  for (const [clave, valor] of Object.entries(filtros)) if (valor) params.set(clave, valor);
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+}
+
+/** Pipeline filtrado: `/pipeline?etapa=Diagnóstico`, `/pipeline?fuente=Referido`, `/pipeline?etapa=Perdida&motivo=…`. */
+export function hrefPipeline(filtros: { etapa?: string; fuente?: string; motivo?: string }) {
+  return conFiltros("/pipeline", filtros);
+}
