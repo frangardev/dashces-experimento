@@ -139,6 +139,23 @@ export interface GanarOportunidadDatos {
   proyecto?: { nombre: string; fechaEntrega: string };
 }
 
+/** Campos editables de una oportunidad abierta. */
+export type EdicionOportunidad = Partial<
+  Pick<
+    Oportunidad,
+    | "nombre"
+    | "contactoId"
+    | "servicio"
+    | "valor"
+    | "probabilidad"
+    | "fuente"
+    | "fechaCierreEstimada"
+    | "responsable"
+    | "propuesta"
+    | "notas"
+  >
+>;
+
 export interface NuevoContactoDatos {
   empresaId: string;
   nombre: string;
@@ -164,6 +181,8 @@ interface ContextoCRM {
   crearContacto: (datos: NuevoContactoDatos) => string;
   /** Mueve una oportunidad abierta a otra etapa y le asigna la probabilidad por defecto de esa etapa. */
   moverOportunidad: (id: string, etapa: EtapaAbierta) => void;
+  /** Cambia los datos de una oportunidad abierta (valor, probabilidad, cierre, propuesta, notas…). */
+  editarOportunidad: (id: string, cambio: EdicionOportunidad) => void;
   /** Cierra como Ganada con el valor final; la empresa pasa a Cliente. Devuelve el id del proyecto si se creó. */
   ganarOportunidad: (id: string, datos: GanarOportunidadDatos) => string | null;
   /** Cierra como Perdida con su motivo (obligatorio). */
@@ -393,6 +412,13 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const editarOportunidad = useCallback((id: string, cambio: EdicionOportunidad) => {
+    setDatos((d) => ({
+      ...d,
+      oportunidades: d.oportunidades.map((o) => (o.id === id && o.estado === "Abierta" ? { ...o, ...cambio } : o)),
+    }));
+  }, []);
+
   const ganarOportunidad = useCallback((id: string, g: GanarOportunidadDatos) => {
     const proyectoId = g.proyecto ? nuevoId("pro") : null;
     setDatos((d) => {
@@ -523,6 +549,7 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
       crearOportunidad,
       crearContacto,
       moverOportunidad,
+      editarOportunidad,
       ganarOportunidad,
       perderOportunidad,
       descartarEmpresas,
@@ -530,6 +557,7 @@ export function ProveedorCRM({ children }: { children: ReactNode }) {
     }),
     [
       moverOportunidad,
+      editarOportunidad,
       ganarOportunidad,
       perderOportunidad,
       descartarEmpresas,
