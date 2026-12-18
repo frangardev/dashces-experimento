@@ -7,7 +7,9 @@ import type {
   Actividad,
   Contacto,
   Empresa,
+  EstadoEmpresa,
   EtapaAbierta,
+  MotivoPerdida,
   Oportunidad,
   Prioridad,
   Tarea,
@@ -225,17 +227,42 @@ export function eliminarActividad(id: string) {
   actualizarCRM((d) => ({ ...d, actividades: d.actividades.filter((a) => a.id !== id) }));
 }
 
-export type NuevaEmpresa = Pick<Empresa, "nombre" | "sitioWeb" | "industria" | "fuente" | "porQueEncaja">;
+export type NuevaEmpresa = Pick<
+  Empresa,
+  "nombre" | "sitioWeb" | "industria" | "tamano" | "pais" | "fuente" | "porQueEncaja" | "senalDeCompra"
+>;
+
+/** Tamaños de empresa (número de personas), del más chico al más grande. */
+export const TAMANOS = ["1-10", "11-50", "51-200", "201-500", "501+"];
+
+/** Países por código, como se guardan en las empresas. */
+export const PAISES: Record<string, string> = {
+  MX: "México",
+  CO: "Colombia",
+  CL: "Chile",
+  PE: "Perú",
+  AR: "Argentina",
+  ES: "España",
+  US: "Estados Unidos",
+};
+
+/** "novalogistica.mx" a partir de "https://www.novalogistica.mx/". */
+export function normalizarSitio(sitio: string): string {
+  return sitio
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\/+$/, "");
+}
 
 export function crearEmpresa(nueva: NuevaEmpresa): string {
   const id = nuevoId("emp");
   const empresa: Empresa = {
     ...nueva,
     id,
-    tamano: "",
-    pais: "MX",
     estado: "Identificada",
-    senalDeCompra: null,
+    motivoDescarte: null,
     fechaAlta: HOY,
     responsable: "Fran",
     ultimaActividad: HOY,
@@ -289,4 +316,89 @@ export function crearOportunidad(nueva: NuevaOportunidad): string {
     ),
   }));
   return id;
+}
+
+// ── Empresas ───────────────────────────────────────────────────────────────
+
+/** Copia de los registros que toca un cambio, para poder deshacerlo. */
+export interface Respaldo {
+  empresas: Empresa[];
+  oportunidades: Oportunidad[];
+}
+
+/**
+ * Cambia el estado de varias empresas. Al descartar se guarda el motivo y sus oportunidades
+ * abiertas se marcan como perdidas con ese mismo motivo. Devuelve lo necesario para deshacer.
+ */
+export function cambiarEstadoEmpresas(
+  ids: string[],
+  estado: EstadoEmpresa,
+  motivo: MotivoPerdida | null = null,
+): Respaldo {
+  const elegidas = new Set(ids);
+  const respaldo: Respaldo = { empresas: [], oportunidades: [] };
+  const descartar = estado === "Descartada";
+  actualizarCRM((d) => {
+    respaldo.empresas = d.empresas.filter((e) => elegidas.has(e.id));
+    respaldo.oportunidades = descartar
+      ? d.oportunidades.filter((o) => elegidas.has(o.empresaId) && o.estado === "Abierta")
+      : [];
+    const perdidas = new Set(respaldo.oportunidades.map((o) => o.id));
+    return {
+      ...d,
+      empresas: d.empresas.map((e) =>
+        elegidas.has(e.id) ? { ...e, estado, motivoDescarte: descartar ? motivo : null } : e,
+      ),
+      oportunidades: d.oportunidades.map((o) =>
+        perdidas.has(o.id)
+          ? { ...o, estado: "Perdida", etapa: "Perdida", motivoPerdida: motivo, fechaCierre: HOY }
+          : o,
+      ),
+    };
+  });
+  return respaldo;
+}
+
+/** Deshace un cambio: devuelve los registros respaldados a como estaban. */
+export function restaurar(respaldo: Respaldo) {
+  const empresas = new Map(respaldo.empresas.map((e) => [e.id, e]));
+  const oportunidades = new Map(respaldo.oportunidades.map((o) => [o.id, o]));
+  actualizarCRM((d) => ({
+    ...d,
+    empresas: d.empresas.map((e) => empresas.get(e.id) ?? e),
+    oportunidades: d.oportunidades.map((o) => oportunidades.get(o.id) ?? o),
+  }));
+}
+
+/** Tarea "Buscar contacto" pendiente de una empresa, si existe. */
+export function tareaBuscarContacto(tareas: Tarea[], empresaId: string): Tarea | undefined {
+  return tareas.find((t) => t.empresaId === empresaId && t.tipo === "buscar contacto" && t.estado === "Pendiente");
+}
+
+/**
+ * Crea una tarea "Buscar contacto" para hoy en cada empresa que todavía no tiene una pendiente.
+ * Devuelve los ids de las tareas creadas.
+ */
+export function crearTareasBuscarContacto(empresas: Empresa[], tareas: Tarea[]): string[] {
+  const nuevas: Tarea[] = empresas
+    .filter((e) => !tareaBuscarContacto(tareas, e.id))
+    .map((e) => ({
+      id: nuevoId("tar"),
+      titulo: `Buscar contacto en ${e.nombre}`,
+      tipo: "buscar contacto",
+      vencimiento: HOY,
+      hora: null,
+      prioridad: "Media",
+      estado: "Pendiente",
+      completadaEl: null,
+      oportunidadId: null,
+      empresaId: e.id,
+    }));
+  if (nuevas.length) actualizarCRM((d) => ({ ...d, tareas: [...d.tareas, ...nuevas] }));
+  return nuevas.map((t) => t.id);
+}
+
+export function eliminarTareas(ids: string[]) {
+  const quitar = new Set(ids);
+  actualizarCRM((d) => ({ ...d, tareas: d.tareas.filter((t) => !quitar.has(t.id)) }));
 }

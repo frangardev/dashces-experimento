@@ -6,13 +6,16 @@ import { config } from "@/lib/datos";
 import type { DatosCRM } from "@/lib/estado";
 import {
   HOY,
+  PAISES,
   PRIORIDADES,
+  TAMANOS,
   TIPO_ACTIVIDAD,
   TIPO_TAREA,
   crearContacto,
   crearEmpresa,
   crearOportunidad,
   crearTarea,
+  normalizarSitio,
   registrarActividad,
   siguientePasoSugerido,
 } from "@/lib/crm";
@@ -272,25 +275,51 @@ export function FormularioActividad({ datos, inicial, alGuardar }: PropsFormular
 
 const opcionesFuente: SelectOption[] = config.fuentes.map((f) => ({ value: f, label: f }));
 
-export function FormularioEmpresa({ alGuardar }: PropsFormulario) {
+const opcionesTamano: SelectOption[] = [
+  { value: "", label: "Sin dato" },
+  ...TAMANOS.map((t) => ({ value: t, label: `${t} personas` })),
+];
+const opcionesPais: SelectOption[] = [
+  { value: "", label: "Sin dato" },
+  ...Object.entries(PAISES).map(([codigo, nombre]) => ({ value: codigo, label: nombre })),
+];
+
+export function FormularioEmpresa({ datos, alGuardar }: PropsFormulario) {
   const [nombre, setNombre] = useState("");
   const [sitioWeb, setSitioWeb] = useState("");
   const [industria, setIndustria] = useState("");
+  const [tamano, setTamano] = useState("");
+  const [pais, setPais] = useState("MX");
   const [fuente, setFuente] = useState<Fuente>("Contacto directo");
   const [porQueEncaja, setPorQueEncaja] = useState("");
+  const [senal, setSenal] = useState("");
   const [intentado, setIntentado] = useState(false);
 
-  const errores = { nombre: nombre.trim() ? undefined : "Escribe el nombre de la empresa" };
+  const sitio = normalizarSitio(sitioWeb);
+  const repetida = sitio ? datos.empresas.find((e) => normalizarSitio(e.sitioWeb) === sitio) : undefined;
+  const errores = {
+    nombre: nombre.trim() ? undefined : "Escribe el nombre de la empresa",
+    sitioWeb: !sitio
+      ? "Escribe el sitio web, como novalogistica.mx"
+      : !/^[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/.test(sitio)
+        ? "Escribe un sitio válido, como novalogistica.mx"
+        : repetida
+          ? `Ya tienes ${repetida.nombre} con este sitio web`
+          : undefined,
+  };
 
   function guardar() {
     setIntentado(true);
-    if (errores.nombre) return;
+    if (Object.values(errores).some(Boolean)) return;
     crearEmpresa({
       nombre: nombre.trim(),
-      sitioWeb: sitioWeb.trim(),
+      sitioWeb: sitio,
       industria: industria.trim(),
+      tamano,
+      pais,
       fuente,
       porQueEncaja: porQueEncaja.trim(),
+      senalDeCompra: senal.trim() || null,
     });
     alGuardar({ titulo: "Empresa agregada", descripcion: `${nombre.trim()} · Sin contacto` });
   }
@@ -310,6 +339,7 @@ export function FormularioEmpresa({ alGuardar }: PropsFormulario) {
         placeholder="novalogistica.mx"
         value={sitioWeb}
         onChange={(e) => setSitioWeb(e.target.value)}
+        error={intentado ? errores.sitioWeb : undefined}
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
@@ -317,7 +347,10 @@ export function FormularioEmpresa({ alGuardar }: PropsFormulario) {
           placeholder="Logística"
           value={industria}
           onChange={(e) => setIndustria(e.target.value)}
+          hint="Opcional"
         />
+        <Select label="Tamaño" options={opcionesTamano} value={tamano} onChange={(e) => setTamano(e.target.value)} />
+        <Select label="País" options={opcionesPais} value={pais} onChange={(e) => setPais(e.target.value)} />
         <Select
           label="Fuente"
           options={opcionesFuente}
@@ -327,9 +360,16 @@ export function FormularioEmpresa({ alGuardar }: PropsFormulario) {
       </div>
       <Textarea
         label="Por qué encaja"
-        hint="Qué necesidad ves y qué servicio le ofrecerías"
+        hint="Opcional. Qué necesidad ves y qué servicio le ofrecerías"
         value={porQueEncaja}
         onChange={(e) => setPorQueEncaja(e.target.value)}
+      />
+      <Input
+        label="Señal de compra"
+        placeholder="Levantó ronda"
+        value={senal}
+        onChange={(e) => setSenal(e.target.value)}
+        hint="Opcional. Un hecho concreto: contrata diseñadores, lanzó producto nuevo"
       />
     </Campos>
   );

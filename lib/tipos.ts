@@ -90,6 +90,8 @@ export interface Empresa {
   estado: EstadoEmpresa;
   porQueEncaja: string;
   senalDeCompra: string | null;
+  /** Por qué se descartó. Solo en empresas Descartadas. */
+  motivoDescarte?: MotivoPerdida | null;
   fechaAlta: string;
   responsable: string;
   ultimaActividad: string;
