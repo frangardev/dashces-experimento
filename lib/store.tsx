@@ -11,6 +11,7 @@ import type {
   Empresa,
   EstadoEmpresa,
   EtapaAbierta,
+  EtapaProyecto,
   MotivoPerdida,
   Oportunidad,
   Proyecto,
@@ -108,6 +109,10 @@ interface ValorCrm {
   restaurarOportunidad: (previo: CopiaOportunidad) => void;
   /** Edita los datos de una oportunidad abierta (no cambia etapa ni estado). */
   editarOportunidad: (id: string, cambios: CambiosOportunidad) => void;
+  /** Pasa un proyecto a otra etapa. Al llegar a Entregado, el avance queda en 100%. */
+  moverEtapaProyecto: (id: string, etapa: EtapaProyecto) => void;
+  /** Devuelve un proyecto a una copia previa. Sirve para deshacer. */
+  restaurarProyecto: (previo: Proyecto) => void;
 }
 
 export type CambiosOportunidad = Partial<
@@ -417,6 +422,20 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           oportunidades: d.oportunidades.map((o): Oportunidad =>
             o.id === id && o.estado === "Abierta" ? { ...o, ...cambios } : o,
           ),
+        })),
+      moverEtapaProyecto: (id, etapa) =>
+        setDatos((d) => ({
+          ...d,
+          proyectos: d.proyectos.map((p): Proyecto =>
+            p.id === id && p.etapa !== etapa
+              ? { ...p, etapa, avance: etapa === "Entregado" ? 100 : p.avance }
+              : p,
+          ),
+        })),
+      restaurarProyecto: (previo) =>
+        setDatos((d) => ({
+          ...d,
+          proyectos: d.proyectos.map((p) => (p.id === previo.id ? previo : p)),
         })),
     }),
     [carga, error, datos, hoy, cargar, restablecer, actualizarTarea],
