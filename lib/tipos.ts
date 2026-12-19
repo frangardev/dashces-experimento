@@ -138,6 +138,8 @@ export interface Oportunidad {
   responsable: string;
   propuesta: Propuesta | null;
   ultimaActividad: string;
+  /** Notas libres de la oportunidad. Solo en las editadas desde la app. */
+  notas?: string;
 }
 
 export interface Proyecto {
