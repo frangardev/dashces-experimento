@@ -5,7 +5,7 @@
 // Opciones:
 //   --serie <versión>-<n>   Serie a medir (por ejemplo b-1).
 //   --dir <ruta>            Carpeta de la corrida (por defecto ../corridas/<serie>).
-//   --sin-capturas          No toma capturas con Playwright.
+//   --sin-capturas          No toma capturas con Playwright (conserva las que ya había).
 //   --puerto <número>       Puerto para `next start` (por defecto 3210).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -275,21 +275,52 @@ if (datosSerie.commitRama) {
 
 // ── 6. Costo ─────────────────────────────────────────────────────────────────────────────────────
 const paginas = leerPaginas();
+
+// Una sesión puede tener más de un evento "result": si la IA deja un proceso en segundo plano (por
+// ejemplo `next dev`), la sesión despierta cuando ese proceso termina y escribe otro turno y otro
+// "result". total_cost_usd viene acumulado (se toma el último); num_turns, duration_ms, usage y
+// permission_denials son solo de su tramo (se suman). <página>.json guarda solo el último "result".
+function resultadosDeSesion(slug) {
+  const archivo = path.join(dirResultados, `${slug}.jsonl`);
+  if (fs.existsSync(archivo)) {
+    const eventos = fs
+      .readFileSync(archivo, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => {
+        try {
+          return JSON.parse(l);
+        } catch {
+          return null;
+        }
+      })
+      .filter((e) => e?.type === 'result');
+    if (eventos.length) return eventos;
+  }
+  const s = leerJson(path.join(dirResultados, `${slug}.json`));
+  return s ? [s] : [];
+}
+
 const costoPorPagina = paginas.map((p) => {
-  const s = leerJson(path.join(dirResultados, `${p.slug}.json`));
-  if (!s) return { slug: p.slug, falta: true };
-  const u = s.usage ?? {};
+  const tramos = resultadosDeSesion(p.slug);
+  if (!tramos.length) return { slug: p.slug, falta: true };
+  const ultimo = tramos.at(-1);
+  const sumarTramos = (leer) => {
+    const valores = tramos.map(leer).filter((v) => typeof v === 'number');
+    return valores.length ? valores.reduce((a, b) => a + b, 0) : null;
+  };
   return {
     slug: p.slug,
-    error: Boolean(s.is_error),
-    costoUsd: s.total_cost_usd ?? null,
-    duracionMs: s.duration_ms ?? null,
-    turnos: s.num_turns ?? null,
-    permisosNegados: (s.permission_denials ?? []).length,
-    tokensEntrada: u.input_tokens ?? null,
-    tokensSalida: u.output_tokens ?? null,
-    tokensCacheEscritura: u.cache_creation_input_tokens ?? null,
-    tokensCacheLectura: u.cache_read_input_tokens ?? null,
+    error: Boolean(ultimo.is_error),
+    costoUsd: ultimo.total_cost_usd ?? null,
+    duracionMs: sumarTramos((s) => s.duration_ms),
+    turnos: sumarTramos((s) => s.num_turns),
+    permisosNegados: sumarTramos((s) => (s.permission_denials ?? []).length) ?? 0,
+    tokensEntrada: sumarTramos((s) => s.usage?.input_tokens),
+    tokensSalida: sumarTramos((s) => s.usage?.output_tokens),
+    tokensCacheEscritura: sumarTramos((s) => s.usage?.cache_creation_input_tokens),
+    tokensCacheLectura: sumarTramos((s) => s.usage?.cache_read_input_tokens),
+    ...(tramos.length > 1 ? { tramos: tramos.length } : {}),
   };
 });
 const sumar = (campo) => costoPorPagina.reduce((t, p) => t + (p[campo] ?? 0), 0);
@@ -352,7 +383,10 @@ const herramientasPorPagina = paginas.map((p) => ({ slug: p.slug, ...(herramient
 const sumarH = (campo) => herramientasPorPagina.reduce((t, p) => t + (p[campo] ?? 0), 0);
 
 // ── 7. Capturas ──────────────────────────────────────────────────────────────────────────────────
-const capturas = [];
+// Con --sin-capturas se conservan las capturas ya tomadas y su lista en metricas.json.
+const capturas = args['sin-capturas']
+  ? (leerJson(path.join(dirResultados, 'metricas.json'))?.capturas ?? [])
+  : [];
 if (!args['sin-capturas'] && compila) {
   console.log('▸ Capturas con Playwright');
   const { chromium } = await import('playwright');

@@ -2,7 +2,7 @@
   "serie": "b-2",
   "version": "B",
   "rama": "sin-sistema",
-  "medido": "2026-12-18T02:20:32.643Z",
+  "medido": "2026-12-19T08:01:04.148Z",
   "valoresAMano": {
     "total": 10,
     "porRegla": {
@@ -557,13 +557,13 @@
   },
   "costo": {
     "costoUsd": 16.554042000000003,
-    "duracionMs": 2069958,
-    "turnos": 300,
-    "permisosNegados": 42,
-    "tokensEntrada": 427,
-    "tokensSalida": 222958,
-    "tokensCacheEscritura": 605482,
-    "tokensCacheLectura": 20969559,
+    "duracionMs": 2525301,
+    "turnos": 363,
+    "permisosNegados": 51,
+    "tokensEntrada": 525,
+    "tokensSalida": 272470,
+    "tokensCacheEscritura": 735416,
+    "tokensCacheLectura": 26096070,
     "porPagina": [
       {
         "slug": "01-hoy",
@@ -605,13 +605,14 @@
         "slug": "04-pipeline",
         "error": false,
         "costoUsd": 3.1087843999999993,
-        "duracionMs": 3589,
-        "turnos": 1,
-        "permisosNegados": 0,
-        "tokensEntrada": 4,
-        "tokensSalida": 190,
-        "tokensCacheEscritura": 2532,
-        "tokensCacheLectura": 146531
+        "duracionMs": 458932,
+        "turnos": 64,
+        "permisosNegados": 9,
+        "tokensEntrada": 102,
+        "tokensSalida": 49702,
+        "tokensCacheEscritura": 132466,
+        "tokensCacheLectura": 5273042,
+        "tramos": 2
       },
       {
         "slug": "05-detalle-oportunidad",
