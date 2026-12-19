@@ -12,6 +12,8 @@ Criterio: **no es duplicado** si el archivo importa y envuelve el componente del
 | b-2 | 18 | 5 |
 | c-1 | 3 | 0 |
 | c-2 | 0 | 0 |
+| d-1 | 16 | 0 |
+| d-2 | 7 | 0 |
 
 ## Detalle
 
@@ -54,6 +56,12 @@ Criterio: **no es duplicado** si el archivo importa y envuelve el componente del
 
 Sin componentes marcados. Sus 9 componentes propios son el marco, los proveedores de estado y una vista por página.
 
+### d-1 y d-2
+
+Los 23 marcados (16 en d-1, 7 en d-2) importan y envuelven el componente que la heurística creía duplicado: tarjetas de cada página dentro de `Card`, tablas con `RecordTable`, historial con `Timeline`, indicador de etapas con `StageStepper`, buscador con `SearchInput` y el marco con `AppShell` y `Sidebar`. Ninguno es duplicado. Las dos series usan `KanbanBoard` en Pipeline y Proyectos.
+
+El conteo de la heurística es alto en D porque la IA partió cada página en más archivos (un componente por tarjeta), no porque reimplementara piezas del sistema.
+
 ## Observación
 
-En las dos series de B, la IA reimplementó `KanbanBoard` (Pipeline y Proyectos), y en b-2 también `StageStepper`. En las dos series de C usó los del sistema: `KanbanBoard` en Pipeline y Proyectos, y `StageStepper` en el detalle de oportunidad. Coincide con la revisión a ciegas: la nota de b-2 dice que las tarjetas del Pipeline "están muy malas", y esa página usa el kanban propio.
+En las dos series de B, la IA reimplementó `KanbanBoard` (Pipeline y Proyectos), y en b-2 también `StageStepper`. En las dos series de C y en las dos de D usó los del sistema: `KanbanBoard` en Pipeline y Proyectos, y `StageStepper` en el detalle de oportunidad. Coincide con la revisión a ciegas: la nota de b-2 dice que las tarjetas del Pipeline "están muy malas", y esa página usa el kanban propio.

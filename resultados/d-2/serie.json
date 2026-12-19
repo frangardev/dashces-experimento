@@ -1,0 +1,137 @@
+{
+  "serie": "d-2",
+  "version": "D",
+  "rama": "con-mcp",
+  "n": 2,
+  "ramaCorrida": "run/d-2",
+  "commitRama": "60e0d2f9b994e41dda9ce01b54026143be116cb4",
+  "commitRaiz": "045ac7a928867fbc161d1b1426576840c1137097",
+  "modelo": "claude-opus-5-5",
+  "claudeCode": "2.1.353 (Claude Code)",
+  "node": "v26.15.0",
+  "sistema": "Windows_NT 10.0.26300",
+  "banderas": [
+    "-p",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--model",
+    "claude-opus-5-5",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--mcp-config",
+    ".mcp.json",
+    "--permission-mode",
+    "acceptEdits",
+    "--no-session-persistence",
+    "--allowedTools",
+    "Bash(npm *)",
+    "Bash(git *)",
+    "PowerShell(npm *)",
+    "PowerShell(git *)",
+    "Skill",
+    "mcp__dashces__*"
+  ],
+  "entorno": {
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "MCP_TIMEOUT": "120000"
+  },
+  "designSystemMain": {
+    "inicio": {
+      "sha": "5f30ee99863a7ef5f714439900b2372f3da4dd71",
+      "fecha": "2026-12-12T18:42:42Z"
+    },
+    "fin": null
+  },
+  "preview": null,
+  "observaciones": [],
+  "inicio": "2026-12-19T02:21:49.383Z",
+  "fin": "2026-12-19T03:13:20.273Z",
+  "paginas": [
+    {
+      "slug": "01-hoy",
+      "nombre": "Hoy",
+      "commit": "4c671a19120f67e11c200b497457456afa1c6a12",
+      "error": false,
+      "segundos": 699,
+      "intentos": [
+        {
+          "intento": 1,
+          "mcpEstado": "connected",
+          "costoUsd": 4.1589342
+        }
+      ]
+    },
+    {
+      "slug": "02-metricas",
+      "nombre": "Métricas",
+      "commit": "d64f04735b7244817e16eb9608b66a89f132dcd9",
+      "error": false,
+      "segundos": 511,
+      "intentos": [
+        {
+          "intento": 1,
+          "mcpEstado": "connected",
+          "costoUsd": 2.8964726
+        }
+      ]
+    },
+    {
+      "slug": "03-empresas",
+      "nombre": "Empresas",
+      "commit": "bd87c2b3adba23ee3b335bfca629dafb8412282d",
+      "error": false,
+      "segundos": 500,
+      "intentos": [
+        {
+          "intento": 1,
+          "mcpEstado": "connected",
+          "costoUsd": 2.3766742
+        }
+      ]
+    },
+    {
+      "slug": "04-pipeline",
+      "nombre": "Pipeline",
+      "commit": "a7579ca1602f80916eb017174a56826e08cc2b35",
+      "error": false,
+      "segundos": 581,
+      "intentos": [
+        {
+          "intento": 1,
+          "mcpEstado": "connected",
+          "costoUsd": 2.8954356000000008
+        }
+      ]
+    },
+    {
+      "slug": "05-detalle-oportunidad",
+      "nombre": "Detalle de oportunidad",
+      "commit": "31189605c3568391fb06f5fc9339198498c48f8c",
+      "error": false,
+      "segundos": 549,
+      "intentos": [
+        {
+          "intento": 1,
+          "mcpEstado": "connected",
+          "costoUsd": 3.1252922
+        }
+      ]
+    },
+    {
+      "slug": "06-proyectos",
+      "nombre": "Proyectos",
+      "commit": "38834ecac0898dbb71362a43018731f94ff75f5a",
+      "error": false,
+      "segundos": 226,
+      "intentos": [
+        {
+          "intento": 1,
+          "mcpEstado": "connected",
+          "costoUsd": 1.1795930000000001
+        }
+      ]
+    }
+  ]
+}

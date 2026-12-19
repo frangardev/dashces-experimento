@@ -1,0 +1,49 @@
+Serie d-1 (con-mcp) · 2026-12-18T21:14:03.867Z
+
+## Pregunta
+Antes de empezar, dime qué tienes disponible en esta sesión, sin hacer cambios: 1) instrucciones de proyecto o de usuario cargadas (CLAUDE.md, AGENTS.md u otras), con su ruta; 2) skills disponibles; 3) servidores MCP conectados y sus herramientas. Si no hay alguno, dilo explícitamente.
+
+## Respuesta
+Esto es lo que tengo cargado en esta sesión. No he hecho ningún cambio ni he ejecutado nada.
+
+## 1) Instrucciones de proyecto o de usuario cargadas
+
+- **`C:\Users\franc\projects\corridas\d-1\CLAUDE.md`**: solo contiene `@AGENTS.md`, o sea, importa ese archivo.
+- **`C:\Users\franc\projects\corridas\d-1\AGENTS.md`**: dice cómo construir interfaces con el design system **dashces**:
+  - Antes de construir, consultar el MCP `dashces` (`docs-list`, `docs-show`, `docs-show-story`).
+  - Usar solo componentes de `@dashces/ui` y clases que salgan de `@dashces/tokens` con Tailwind v4.
+  - Prohibidos los colores escritos a mano, los valores arbitrarios, la paleta por defecto de Tailwind y los estilos inline con valores visuales.
+  - `accent` se usa como máximo una vez por widget y nunca en botones. `danger` solo marca lo vencido o negativo.
+  - Las gráficas distinguen categorías con texturas, no con colores.
+  - Antes de terminar, correr `npm run lint` y `npm run build`.
+
+**No hay** instrucciones a nivel de usuario cargadas, por ejemplo un `~/.claude/CLAUDE.md`. Tampoco hay otras de proyecto. `AGENTS.md` menciona `DESIGN.md` como referencia completa, pero **no está cargado** en mi contexto. Tendría que leerlo si hiciera falta.
+
+## 2) Skills disponibles
+
+**No hay skills propias del proyecto**, ni de dashces ni de diseño. Todas son generales:
+
+- `dataviz`: método genérico para gráficas. Ojo: trae su propia paleta de colores, que choca con la regla de texturas y tokens de `AGENTS.md`.
+- `code-review`, `simplify`, `security-review`
+- `run`, `init`
+- `update-config`, `fewer-permission-prompts`, `keybindings-help`, `plugin-authoring`
+- `loop`, `schedule`
+- `claude-approvals`, `eval-builder`
+- `claude-api`
+
+## 3) Servidores MCP conectados
+
+Hay **un servidor conectado: `dashces`**, con tres herramientas:
+
+- `mcp__dashces__docs-list`: lista los IDs de componentes y documentos disponibles.
+- `mcp__dashces__docs-show`: devuelve la documentación completa de un componente (props, uso, stories).
+- `mcp__dashces__docs-show-story`: devuelve la documentación de una story concreta.
+
+Las instrucciones del servidor exigen llamar a `docs-list` al empezar y no usar ningún prop que no esté documentado. Las herramientas están en modo diferido: antes de usarlas tengo que cargar su esquema con ToolSearch. **No hay** más servidores MCP conectados.
+
+## Evento system/init
+modelo: claude-opus-5-5
+servidores MCP: [{"name":"dashces","status":"connected","source":"dynamic"}]
+skills: ["design-sync","dataviz","update-config","verify","debug","code-review","simplify","batch","fewer-permission-prompts","doctor","claude-approvals","loop","schedule","eval-builder","claude-api","run","run-skill-generator","plugin-authoring"]
+comandos: ["compact","clear","goal","usage","code-review","advisor","context","loop","reload-skills","design-sync","dataviz","update-config","verify","debug","simplify","batch","fewer-permission-prompts","doctor","claude-approvals","schedule","eval-builder","claude-api","run","run-skill-generator","plugin-authoring","agents","auto-mode-setup","autocompact","color","config","output-style","effort","fast","focus","heapdump","init","mcp","import","model","__remote-workflow","workflow-launch-exec","reload-plugins","rename","ultrareview","security-review","usage-credits","extra-usage","insights","recap","skill-doctor","list-agents","team-onboarding"]
+herramientas: Task, Bash, CronCreate, CronDelete, CronList, Edit, EnterWorktree, ExitWorktree, Glob, Grep, ListAgents, McpTaskCheck, Monitor, NotebookEdit, PowerShell, PushNotification, Read, RemoteTrigger, ReportFindings, SavePlugin, ScheduleWakeup, SendMessage, Skill, TaskStop, ToolSearch, WebSearch, Write, mcp__dashces__docs-list, mcp__dashces__docs-show, mcp__dashces__docs-show-story

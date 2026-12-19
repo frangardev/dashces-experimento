@@ -1,0 +1,57 @@
+{
+  "revelado": "2026-12-19T07:44:45.521Z",
+  "resultados": [
+    {
+      "codigo": "S861C",
+      "serie": "d-2",
+      "calificaciones": {
+        "consistencia": 5,
+        "jerarquia": 4,
+        "color": 5,
+        "espaciado": 5,
+        "acabado": 5
+      },
+      "promedio": 4.8,
+      "notas": "Me gusta mucho a primera vista"
+    },
+    {
+      "codigo": "S6C2B",
+      "serie": "c-1",
+      "calificaciones": {
+        "consistencia": 5,
+        "jerarquia": 3,
+        "color": 5,
+        "espaciado": 5,
+        "acabado": 3
+      },
+      "promedio": 4.2,
+      "notas": "Este es el que tenia problemas, loa barra de la grafica tienen un bug y se ponen al lado de la pagina"
+    },
+    {
+      "codigo": "S183B",
+      "serie": "d-1",
+      "calificaciones": {
+        "consistencia": 4,
+        "jerarquia": 4,
+        "color": 5,
+        "espaciado": 5,
+        "acabado": 3
+      },
+      "promedio": 4.2,
+      "notas": "Hay numeros que se desbordan de algunas cards"
+    },
+    {
+      "codigo": "SB932",
+      "serie": "c-2",
+      "calificaciones": {
+        "consistencia": 5,
+        "jerarquia": 4,
+        "color": 5,
+        "espaciado": 5,
+        "acabado": 3
+      },
+      "promedio": 4.4,
+      "notas": "En esta igual se desbordan numeros en las tarjetas"
+    }
+  ]
+}

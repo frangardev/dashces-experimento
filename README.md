@@ -81,6 +81,8 @@ Antes de la primera serie, aparta tus instrucciones personales de Claude Code (`
 | b-2 | B · `sin-sistema` | sí | 4.2 | 10 | 31 / 328 | 41 (18 / 6) | 0 / 2 / 0 / 66 | 8722 | 16.55 | 34.5 | [rama](https://github.com/frangardev/dashces-experimento/tree/run/b-2) · [métricas](resultados/b-2/metricas.json) |
 | c-1 | C · `con-sistema` | sí | 3.8 | 0 | 30 / 352 | 30 (3 / 6) | 0 / 31 / 1 / 25 | 6755 | 13.84 | 36.1 | [rama](https://github.com/frangardev/dashces-experimento/tree/run/c-1) · [métricas](resultados/c-1/metricas.json) |
 | c-2 | C · `con-sistema` | sí | 4.2 | 0 | 33 / 345 | 9 (0 / 3) | 0 / 35 / 0 / 43 | 7243 | 13.58 | 36.2 | [rama](https://github.com/frangardev/dashces-experimento/tree/run/c-2) · [métricas](resultados/c-2/metricas.json) |
+| d-1 | D · `con-mcp` | sí | 4.2 | 0 | 33 / 318 | 32 (16 / 5) | 82 / 2 / 9 / 30 | 7682 | 15.91 | 43.1 | [rama](https://github.com/frangardev/dashces-experimento/tree/run/d-1) · [métricas](resultados/d-1/metricas.json) |
+| d-2 | D · `con-mcp` | sí | 4.8 | 0 | 31 / 345 | 34 (7 / 8) | 83 / 1 / 8 / 38 | 8667 | 16.63 | 49.6 | [rama](https://github.com/frangardev/dashces-experimento/tree/run/d-2) · [métricas](resultados/d-2/metricas.json) |
 
 ### Promedio por versión
 
@@ -89,6 +91,9 @@ Antes de la primera serie, aparta tus instrucciones personales de Claude Code (`
 | A · `desde-cero` | 2 | 3.10 | 834.0 | 0.0 | 19.5 | 676.5 | 0.0 | 138.0 | 0.0 | 22.0 | 8.0 | 10.80 |
 | B · `sin-sistema` | 2 | 3.30 | 13.0 | 0.0 | 6.0 | 0.0 | 0.0 | 7.0 | 30.0 | 30.0 | 12.5 | 15.73 |
 | C · `con-sistema` | 2 | 4.00 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 31.5 | 19.5 | 1.5 | 13.71 |
+| D · `con-mcp` | 2 | 4.50 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 32.0 | 33.0 | 11.5 | 16.27 |
 <!-- resultados:fin -->
+
+**Ojo con la revisión visual de D.** La calificación de D viene de una segunda revisión a ciegas, hecha solo con C y D; la de A, B y C, de la primera. En la segunda, C sacó 4.2 (c-1) y 4.4 (c-2), más que en la primera (3.8 y 4.2). Para comparar C con D, usa la segunda revisión: C 4.3 contra D 4.5 (`resultados/revision-ciega-mcp/resultado.json`).
 
 "Revisión visual" es el promedio (1 a 5) de una calificación a ciegas de las capturas: consistencia, jerarquía, color, espaciado y acabado. "Valores a mano" cuenta los errores de las reglas de `@dashces/eslint-plugin` sobre el código de cada corrida, en todas las versiones. Los posibles duplicados se detectan por nombre o función con una heurística y se revisan a mano.

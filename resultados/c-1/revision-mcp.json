@@ -1,0 +1,36 @@
+{
+  "revisado": "2026-12-19T07:44:45.511Z",
+  "revision": "revision-ciega-mcp",
+  "codigoCiego": "S6C2B",
+  "criterios": [
+    {
+      "id": "consistencia",
+      "pregunta": "¿Las 6 páginas se sienten del mismo producto? Mismos patrones para lo mismo: encabezados, tarjetas, tablas, botones, estados."
+    },
+    {
+      "id": "jerarquia",
+      "pregunta": "¿Se entiende de un vistazo qué es lo más importante de cada página y en qué orden leer?"
+    },
+    {
+      "id": "color",
+      "pregunta": "¿El color se usa con intención y con moderación (resalta lo importante, marca lo vencido) o está por todas partes?"
+    },
+    {
+      "id": "espaciado",
+      "pregunta": "¿Márgenes, separaciones y alineaciones son parejos y ordenados?"
+    },
+    {
+      "id": "acabado",
+      "pregunta": "¿Se ve como un producto terminado o como un prototipo? Nada roto, cortado o desbordado."
+    }
+  ],
+  "calificaciones": {
+    "consistencia": 5,
+    "jerarquia": 3,
+    "color": 5,
+    "espaciado": 5,
+    "acabado": 3
+  },
+  "promedio": 4.2,
+  "notas": "Este es el que tenia problemas, loa barra de la grafica tienen un bug y se ponen al lado de la pagina"
+}

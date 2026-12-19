@@ -1,0 +1,150 @@
+{
+  "duration_api_ms": 122576,
+  "stop_reason": "end_turn",
+  "session_id": "d49d9d0e-daab-48a8-9316-62616252383d",
+  "total_cost_usd": 1.000008,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 70932,
+    "cache_read_input_tokens": 680500,
+    "output_tokens": 14817,
+    "output_tokens_details": {
+      "thinking_tokens": 2766
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 70932,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1172,
+        "cache_read_input_tokens": 86954,
+        "cache_creation_input_tokens": 575,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 575
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 14817,
+      "cacheReadInputTokens": 680500,
+      "cacheCreationInputTokens": 70932,
+      "webSearchRequests": 0,
+      "costUSD": 1.000008,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2766,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 70932,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01LH49BNzwLDKcH7sQaujaHf",
+      "tool_input": {
+        "command": "git ls-files | Select-String -NotMatch \"^public/\"; cat package.json",
+        "description": "List tracked files and package.json"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01FadFii8FT1o5rShMXNfsoT",
+      "tool_input": {
+        "command": "cat app/pipeline/page.tsx components/pipeline/PaginaPipeline.tsx lib/pipeline.ts lib/tipos.ts lib/estado.ts lib/datos.ts lib/formato.ts lib/estilos.ts data/config.json && head -c 1500 data/proyectos.json && node -e \"const p=require('./data/proyectos.json');console.log(p.length, [...new Set(p.map(x=>x.etapa||x.estado))])\"",
+        "description": "Read pipeline page, libs and data"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 21,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "La página Proyectos ya está en `/proyectos`. `npm run lint` pasa sin errores y `npm run build` compila. No abrí la página en el navegador, así que falta probar a mano el arrastre, el deshacer y el cambio de etapa en la tabla.\n\n**Archivos nuevos** (no modifiqué ninguna otra página; la entrada del menú ya existía en `Shell.tsx`):\n- `app/proyectos/page.tsx`\n- `components/proyectos/PaginaProyectos.tsx`\n- `lib/proyectos.ts`: lógica de alertas, filtros, indicadores y cambio de etapa con deshacer\n\n**Qué incluye**\n- **Indicadores:**\n  - **Proyectos activos:** los que no están en Entregado. Abajo dice cuántas entregas vencieron o vencen pronto.\n  - **Entregas de este mes:** proyectos con fecha de entrega en el mes de \"hoy\" (enero 2027), separados en entregados y pendientes.\n  - **Valor en curso:** suma de los proyectos sin entregar, en MXN.\n- **Dos vistas** que se alternan con un control de segmentos:\n  - **Tablero:** usa el `KanbanBoard` del sistema. Cada tarjeta muestra nombre, cliente, valor, avance, fecha de entrega y responsable. Se mueve de etapa arrastrando o con Alt + flechas. Al abrir una tarjeta vas a su oportunidad de origen.\n  - **Tabla:** usa `RecordTable`. La etapa se cambia con un selector en cada fila y la columna \"Origen\" enlaza a la oportunidad.\n- **Alerta de entrega:**\n  - Si ya venció, la fecha sale en `danger`.\n  - Si vence en menos de 7 días, muestra \"Vence en N días\" en gris con un ícono, porque `danger` solo marca lo vencido.\n  - La alerta también va en el nombre de la tarjeta para que la lea el lector de pantalla.\n  - Los proyectos entregados nunca muestran alerta.\n- **Filtros:** cliente, responsable y etapa, con botón para quitarlos. Si filtras por etapa, el tablero muestra solo esa columna.\n- **Estados:** cargando, error (con Reintentar y Restablecer datos), sin proyectos (explica que aparecen al ganar una oportunidad y lleva a Pipeline) y sin resultados con los filtros.\n\n**Decisiones que tomé**\n- **Avance como texto:** se muestra como \"60%\" y no con `ProgressBar`, porque esa barra usa `accent` y en la tabla aparecería varias veces en el mismo widget. La página no usa `accent` en ningún lado.\n- **Avance al entregar:** al mover un proyecto a Entregado, su avance pasa a 100%. El aviso de confirmación permite deshacer el cambio, como en Pipeline.\n- **Proyecto sin oportunidad:** un proyecto de los datos (de seis) no tiene oportunidad de origen. En la tabla dice \"Sin oportunidad\" y, en el tablero, abrirlo muestra un aviso en vez de navegar.\n\nNo hice commit; dime si quieres que lo haga.",
+  "ttft_ms": 1767,
+  "type": "result",
+  "duration_ms": 178622,
+  "uuid": "0ae11367-99b9-42a9-9510-d67bdc463970",
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 2
+    },
+    "not_refused": {
+      "read_only": 5,
+      "sent": 0,
+      "may_change": 12
+    }
+  },
+  "ttft_stream_ms": 1443,
+  "time_to_request_ms": 84,
+  "first_content_frame_ms": 1443,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 14817,
+      "cacheReadInputTokens": 680500,
+      "cacheCreationInputTokens": 70932,
+      "webSearchRequests": 0,
+      "costUSD": 1.000008,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2766,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 70932,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-18T21:58:03.135Z"
+}

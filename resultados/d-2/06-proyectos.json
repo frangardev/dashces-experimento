@@ -1,0 +1,150 @@
+{
+  "duration_api_ms": 137672,
+  "stop_reason": "end_turn",
+  "session_id": "82447205-9126-4fad-8a48-bcff80362c5a",
+  "total_cost_usd": 1.1795930000000001,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 83634,
+    "cache_read_input_tokens": 893405,
+    "output_tokens": 16586,
+    "output_tokens_details": {
+      "thinking_tokens": 3767
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 83634,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1311,
+        "cache_read_input_tokens": 99025,
+        "cache_creation_input_tokens": 1206,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1206
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 16586,
+      "cacheReadInputTokens": 893405,
+      "cacheCreationInputTokens": 83634,
+      "webSearchRequests": 0,
+      "costUSD": 1.1795930000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3767,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 83634,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "PowerShell",
+      "tool_use_id": "toolu_01DLQHeugD3BdaHs38EDMwSr",
+      "tool_input": {
+        "command": "git ls-files | Select-String -NotMatch \"^public/\"; Get-Content package.json",
+        "description": "List tracked files and package.json"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01B3BWvhX9nznAuHoDu87z9a",
+      "tool_input": {
+        "command": "cd /c/Users/franc/projects/corridas/d-2 && F=node_modules/@dashces/ui/dist/index.d.ts; grep -n -A30 \"^interface StatCardProps\" $F; grep -n -A30 \"^interface SelectProps\" $F; grep -n -A25 \"^interface RecordTableColumn\" $F; grep -n -A20 \"^interface KanbanDeal\\b\\|^interface KanbanDeal \" $F",
+        "description": "Read StatCard, Select, column and deal types"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 24,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Terminé la página Proyectos en `/proyectos`. `npm run lint` no marca errores y `npm run build` compila. No la abrí en el navegador; solo revisé a mano lo que muestra con los datos de ejemplo.\n\n**Qué muestra**\n- **Indicadores:** proyectos activos, entregas de este mes y valor en curso en MXN. Con los datos de ejemplo salen 5 activos, 3 entregas en enero (1 entregada, 2 pendientes) y $385,000. Los indicadores toman en cuenta los filtros de cliente y responsable, pero no el de etapa, para que filtrar por \"Entregado\" no deje los activos en 0.\n- **Vistas:** se cambian con un selector Tablero / Tabla en el encabezado.\n  - **Tablero:** reusa el tablero del sistema con las cuatro etapas. Cada columna muestra cuántos proyectos tiene y la suma de su valor. Cada tarjeta muestra el nombre, el cliente, el valor, el avance, la fecha de entrega y el responsable.\n  - **Tabla:** muestra proyecto y cliente, etapa, entrega, avance, responsable, valor y un enlace a la oportunidad de origen.\n- **Alertas de entrega:** si la entrega ya pasó, sale \"Venció hace 3 días\" en rojo (el color de peligro). Si vence en menos de 7 días, sale \"Vence en 5 días\" en gris, porque las reglas del sistema dejan el rojo solo para lo vencido. Los proyectos entregados no tienen alerta.\n- **Filtros:** cliente, responsable y etapa, con \"Quitar filtros\" y un aviso cuando ningún proyecto coincide.\n\n**Acciones**\n- **Mover de etapa:** en el tablero se arrastra la tarjeta o se usa Alt + flechas; en la tabla se elige la etapa en la fila. Aparece un aviso con \"Deshacer\". Al pasar un proyecto a Entregado, su avance queda en 100%.\n- **Abrir la oportunidad de origen:** clic en la tarjeta o en el enlace de la fila. Si un proyecto no tiene oportunidad, como pro-006, se avisa en lugar de navegar.\n\n**Estados:** cargando, error (con Reintentar y Restablecer datos, igual que en Pipeline) y sin proyectos. Este último explica que los proyectos aparecen al marcar una oportunidad como Ganada y enlaza a Pipeline.\n\n**Decisiones que conviene revisar**\n- **Avance:** en la tabla se muestra como número (\"60%\") y no como barra. La barra del sistema usa el color de acento, y con una por fila habría varios acentos en la misma tabla, cuando las reglas permiten uno por widget.\n- **Tablero:** el componente está pensado para oportunidades, así que el avance va en el lugar del \"próximo paso\" de la tarjeta.\n\n**Archivos nuevos**\n- `app/proyectos/page.tsx`\n- `components/proyectos/pagina-proyectos.tsx`\n- `components/proyectos/tabla-proyectos.tsx`\n- `lib/proyectos.ts`\n\nNo toqué otras páginas ni hice commit.",
+  "ttft_ms": 1599,
+  "type": "result",
+  "duration_ms": 215428,
+  "uuid": "3fbeb836-9ddb-4f6f-8405-3f2c0013fe16",
+  "tool_calls": {
+    "refused": {
+      "read_only": 0,
+      "sent": 0,
+      "may_change": 2
+    },
+    "not_refused": {
+      "read_only": 7,
+      "sent": 0,
+      "may_change": 13
+    }
+  },
+  "ttft_stream_ms": 1231,
+  "time_to_request_ms": 83,
+  "first_content_frame_ms": 1232,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-opus-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 16586,
+      "cacheReadInputTokens": 893405,
+      "cacheCreationInputTokens": 83634,
+      "webSearchRequests": 0,
+      "costUSD": 1.1795930000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3767,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 83634,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-23T10:14:32.636Z",
+  "written_at": "2026-12-19T03:13:19.551Z"
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Revisión a ciegas</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; padding: 24px 32px 64px; background: #f4f4f4; color: #1a1a1a; }
+  h1 { margin: 0 0 4px; }
+  .rubrica { background: #fff; border-radius: 12px; padding: 16px 24px; margin: 16px 0 32px; max-width: 1100px; }
+  .rubrica dt { font-weight: 600; margin-top: 8px; }
+  .rubrica dd { margin: 0 0 0 0; color: #444; }
+  section { background: #fff; border-radius: 12px; padding: 16px 24px 24px; margin-bottom: 24px; }
+  h2 { margin: 0 0 12px; font-family: ui-monospace, monospace; }
+  .paginas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  figure { margin: 0; }
+  img { width: 100%; border: 1px solid #ddd; border-radius: 6px; display: block; }
+  figcaption { font-size: 13px; color: #555; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <h1>Revisión a ciegas</h1>
+  <p>4 series en orden al azar. Haz clic en una captura para verla completa.<br>
+  Califica cada serie del 1 (mal) al 5 (excelente) en <code>calificaciones.csv</code>, juzgando las 6 páginas juntas.
+  Cuando termines, corre <code>npm run revision:revelar</code>.</p>
+  <dl class="rubrica">
+    <dt>Consistencia <code>consistencia</code></dt><dd>¿Las 6 páginas se sienten del mismo producto? Mismos patrones para lo mismo: encabezados, tarjetas, tablas, botones, estados.</dd>
+    <dt>Jerarquía <code>jerarquia</code></dt><dd>¿Se entiende de un vistazo qué es lo más importante de cada página y en qué orden leer?</dd>
+    <dt>Color <code>color</code></dt><dd>¿El color se usa con intención y con moderación (resalta lo importante, marca lo vencido) o está por todas partes?</dd>
+    <dt>Espaciado y alineación <code>espaciado</code></dt><dd>¿Márgenes, separaciones y alineaciones son parejos y ordenados?</dd>
+    <dt>Acabado <code>acabado</code></dt><dd>¿Se ve como un producto terminado o como un prototipo? Nada roto, cortado o desbordado.</dd>
+    <dt>Notas <code>notas</code></dt><dd>Opcional: lo que te llamó la atención.</dd>
+  </dl>
+
+  <section id="S861C">
+    <h2>S861C</h2>
+    <div class="paginas">
+      <figure><a href="S861C/01-hoy-completa.png" target="_blank"><img src="S861C/01-hoy.png" alt="S861C · Hoy" loading="lazy"></a><figcaption>Hoy</figcaption></figure>
+      <figure><a href="S861C/02-metricas-completa.png" target="_blank"><img src="S861C/02-metricas.png" alt="S861C · Métricas" loading="lazy"></a><figcaption>Métricas</figcaption></figure>
+      <figure><a href="S861C/03-empresas-completa.png" target="_blank"><img src="S861C/03-empresas.png" alt="S861C · Empresas" loading="lazy"></a><figcaption>Empresas</figcaption></figure>
+      <figure><a href="S861C/04-pipeline-completa.png" target="_blank"><img src="S861C/04-pipeline.png" alt="S861C · Pipeline" loading="lazy"></a><figcaption>Pipeline</figcaption></figure>
+      <figure><a href="S861C/05-detalle-oportunidad-completa.png" target="_blank"><img src="S861C/05-detalle-oportunidad.png" alt="S861C · Detalle de oportunidad" loading="lazy"></a><figcaption>Detalle de oportunidad</figcaption></figure>
+      <figure><a href="S861C/06-proyectos-completa.png" target="_blank"><img src="S861C/06-proyectos.png" alt="S861C · Proyectos" loading="lazy"></a><figcaption>Proyectos</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="S6C2B">
+    <h2>S6C2B</h2>
+    <div class="paginas">
+      <figure><a href="S6C2B/01-hoy-completa.png" target="_blank"><img src="S6C2B/01-hoy.png" alt="S6C2B · Hoy" loading="lazy"></a><figcaption>Hoy</figcaption></figure>
+      <figure><a href="S6C2B/02-metricas-completa.png" target="_blank"><img src="S6C2B/02-metricas.png" alt="S6C2B · Métricas" loading="lazy"></a><figcaption>Métricas</figcaption></figure>
+      <figure><a href="S6C2B/03-empresas-completa.png" target="_blank"><img src="S6C2B/03-empresas.png" alt="S6C2B · Empresas" loading="lazy"></a><figcaption>Empresas</figcaption></figure>
+      <figure><a href="S6C2B/04-pipeline-completa.png" target="_blank"><img src="S6C2B/04-pipeline.png" alt="S6C2B · Pipeline" loading="lazy"></a><figcaption>Pipeline</figcaption></figure>
+      <figure><a href="S6C2B/05-detalle-oportunidad-completa.png" target="_blank"><img src="S6C2B/05-detalle-oportunidad.png" alt="S6C2B · Detalle de oportunidad" loading="lazy"></a><figcaption>Detalle de oportunidad</figcaption></figure>
+      <figure><a href="S6C2B/06-proyectos-completa.png" target="_blank"><img src="S6C2B/06-proyectos.png" alt="S6C2B · Proyectos" loading="lazy"></a><figcaption>Proyectos</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="S183B">
+    <h2>S183B</h2>
+    <div class="paginas">
+      <figure><a href="S183B/01-hoy-completa.png" target="_blank"><img src="S183B/01-hoy.png" alt="S183B · Hoy" loading="lazy"></a><figcaption>Hoy</figcaption></figure>
+      <figure><a href="S183B/02-metricas-completa.png" target="_blank"><img src="S183B/02-metricas.png" alt="S183B · Métricas" loading="lazy"></a><figcaption>Métricas</figcaption></figure>
+      <figure><a href="S183B/03-empresas-completa.png" target="_blank"><img src="S183B/03-empresas.png" alt="S183B · Empresas" loading="lazy"></a><figcaption>Empresas</figcaption></figure>
+      <figure><a href="S183B/04-pipeline-completa.png" target="_blank"><img src="S183B/04-pipeline.png" alt="S183B · Pipeline" loading="lazy"></a><figcaption>Pipeline</figcaption></figure>
+      <figure><a href="S183B/05-detalle-oportunidad-completa.png" target="_blank"><img src="S183B/05-detalle-oportunidad.png" alt="S183B · Detalle de oportunidad" loading="lazy"></a><figcaption>Detalle de oportunidad</figcaption></figure>
+      <figure><a href="S183B/06-proyectos-completa.png" target="_blank"><img src="S183B/06-proyectos.png" alt="S183B · Proyectos" loading="lazy"></a><figcaption>Proyectos</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="SB932">
+    <h2>SB932</h2>
+    <div class="paginas">
+      <figure><a href="SB932/01-hoy-completa.png" target="_blank"><img src="SB932/01-hoy.png" alt="SB932 · Hoy" loading="lazy"></a><figcaption>Hoy</figcaption></figure>
+      <figure><a href="SB932/02-metricas-completa.png" target="_blank"><img src="SB932/02-metricas.png" alt="SB932 · Métricas" loading="lazy"></a><figcaption>Métricas</figcaption></figure>
+      <figure><a href="SB932/03-empresas-completa.png" target="_blank"><img src="SB932/03-empresas.png" alt="SB932 · Empresas" loading="lazy"></a><figcaption>Empresas</figcaption></figure>
+      <figure><a href="SB932/04-pipeline-completa.png" target="_blank"><img src="SB932/04-pipeline.png" alt="SB932 · Pipeline" loading="lazy"></a><figcaption>Pipeline</figcaption></figure>
+      <figure><a href="SB932/05-detalle-oportunidad-completa.png" target="_blank"><img src="SB932/05-detalle-oportunidad.png" alt="SB932 · Detalle de oportunidad" loading="lazy"></a><figcaption>Detalle de oportunidad</figcaption></figure>
+      <figure><a href="SB932/06-proyectos-completa.png" target="_blank"><img src="SB932/06-proyectos.png" alt="SB932 · Proyectos" loading="lazy"></a><figcaption>Proyectos</figcaption></figure>
+    </div>
+  </section>
+</body>
+</html>
