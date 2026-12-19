@@ -53,6 +53,59 @@ Solo pasó en esta página de las 48. Los tokens también salían mal (190 de sa
 
 **Corregido (19 de diciembre de 2026).** `medir.mjs` ahora lee todos los eventos `result` del `.jsonl`: suma turnos, duración, tokens y permisos negados, y toma el costo del último. Se volvió a medir b-2 con `--sin-capturas` (las capturas de la revisión a ciegas no cambiaron). Totales de b-2: 300 → 363 turnos, 34.5 → 42.1 minutos, 222,958 → 272,470 tokens de salida y 42 → 51 permisos negados; el costo sigue en US$16.55. Las otras 7 series tienen un solo `result` por página y no cambian.
 
-## Pendiente
+### 5. Desbordes horizontales: solo en A y B (salvo el bug de c-1)
 
-- Revisar el resto de las páginas, sobre todo Pipeline (b-2 usa un kanban propio y fue la página peor anotada de esa serie) y Detalle de oportunidad.
+Ancho de la captura completa (px); todo lo que pasa de 1440 se sale de la pantalla:
+
+| Página | a-1 | a-2 | b-1 | b-2 | c-1 | c-2 | d-1 | d-2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Métricas | 1440 | 1440 | **1843** | 1440 | **4404** | 1440 | 1440 | 1440 |
+| Empresas | **1702** | **1591** | 1440 | 1440 | 1440 | 1440 | 1440 | 1440 |
+| Pipeline | 1440 | 1440 | **1818** | **1818** | 1440 | 1440 | 1440 | 1440 |
+
+Hoy, Detalle de oportunidad y Proyectos miden 1440 en las 8 series.
+
+- **A · Empresas:** la tabla propia no cabe y empuja la página (en a-1, 9 columnas). Los filtros, además, ocupan el ancho completo, uno debajo del otro.
+- **B · Pipeline:** las dos series reimplementaron el kanban (ver `revision-duplicados.md`) y el tablero ensancha toda la página. En C y D, `KanbanBoard` se desplaza dentro de su contenedor y la página se queda en 1440.
+- **b-1 · Métricas:** es el `gap-widget` del hallazgo 3.
+- **c-1 · Métricas:** es la gráfica del hallazgo 1.
+
+### 6. Pipeline: el kanban propio de B frente a `KanbanBoard`
+
+Comparado entre b-2 y d-2:
+
+- **b-2:** cada tarjeta lleva monto, días en la etapa con un ícono de reloj de arena, un ícono de calendario con la tarea, la fecha y, a veces, una etiqueta blanca "Estancada". Los íconos no se alinean con el texto y la tarjeta no tiene un punto de entrada claro. "Valor ponderado" va en `accent`: `DESIGN.md` reserva el acento para lo más importante y nunca para una cifra de resumen, pero B no tiene `DESIGN.md`. Coincide con la nota de la revisión a ciegas ("las tarjetas de tareas están muy malas, no hay correcto espaciado ni una jerarquía clara").
+- **d-2:** `KanbanBoard` con tarjetas de tres niveles (servicio, empresa y días, próximo paso) y el monto abajo; los filtros van agrupados en una tarjeta.
+- **En d-2:** los `Select` de filtro cortan su texto ("Todos los servicio", "Todos los respons"). En b-2, con los mismos filtros en una fila, caben.
+
+### 7. Detalle de oportunidad: bien en todas, con redundancias en D
+
+No se sale de la pantalla en ninguna serie y no se vio nada roto. En d-1:
+
+- El estado actual sale dos veces: "Propuesta enviada" sobre la barra de `StageStepper` y otra vez en la columna de esa etapa.
+- Cada etapa lleva un botón "Mover" (la revisión a ciegas de c-2 ya había notado botones que no hacen falta).
+- Las tres tarjetas de arriba usan `StatCard` para un monto, una probabilidad y una fecha ("2 mar 2027"), con el mismo tamaño. Datos de la oportunidad, no indicadores, y todos con el mismo peso: es el problema de jerarquía de las tarjetas del sistema.
+
+b-1 resolvió las etapas con un indicador propio, más compacto y sin repetir el estado.
+
+## Conclusiones
+
+1. **La capa para la IA es lo que cambia el resultado; el canal importa poco.** B tiene el sistema instalado y aun así reimplementa el kanban y el indicador de etapas, usa el acento donde no va y adivina tokens (`gap-widget`). C y D, con `AGENTS.md`, `DESIGN.md`, lint y la documentación (skill en C, MCP en D), usan los componentes del sistema, no duplican nada y no se salen de la pantalla, salvo un error de layout en una gráfica propia (c-1).
+2. **Skill y MCP dan resultados parecidos; la skill es más barata.** En la revisión a ciegas de C contra D: 4.3 y 4.5, una diferencia que con 2 series por versión no alcanza para decir que D es mejor. D costó un 19 % más y tardó más, porque consulta el MCP componente por componente. Si se ofrecen las dos, la IA elige la skill (hallazgo de `protocolo.md`).
+3. **Los errores del sistema pasan intactos a lo que construye la IA.** El desborde de `StatCard` aparece en B, C y D por igual, aunque el componente se use como se espera. La jerarquía plana de las tarjetas también. Ninguna capa para la IA corrige un componente con un error.
+4. **La documentación tapa huecos que los tokens dejan abiertos.** `gap-widget` existe por cómo se publicaron los tokens, el lint no lo marca y solo lo usó la versión sin documentación.
+5. **Nada vio la página renderizada.** El bug de c-1 compila, pasa el lint y no se ve sin abrir la página. Ninguna versión le dio a la IA una forma de ver lo que construyó. Es lo siguiente que conviene probar: una revisión visual (capturas) antes de terminar cada página.
+
+### Para dashces 1.0.1
+
+- `StatCard`: valores largos (tamaño adaptable, versión compacta o formato abreviado) y jerarquía cuando el dato no es un KPI.
+- Sacar los tamaños (`widget` y los demás `--ds-size-*`) de la escala `--spacing-*`, o una regla de lint que solo los permita en `w-`, `h-`, `size-`, `min-*` y `max-*`.
+- `Select`: revisar cómo se corta el texto cuando el filtro es angosto (d-2).
+- Una gráfica de barras o de tendencia en el tiempo: las 8 series la armaron a mano para Métricas, y en c-1 se rompió.
+
+### Limitaciones
+
+- 2 series por versión. Las diferencias de la revisión visual entre C y D están dentro de lo que varía entre series de una misma versión.
+- Una sola persona calificó, de forma rápida y solo con las capturas; la versión A se reconoce por su estilo.
+- La revisión de C cambió entre la primera y la segunda ronda (4.0 y 4.3): las calificaciones de rondas distintas no se comparan directamente.
+- Las capturas son a 1440×900; no se revisaron pantallas angostas.

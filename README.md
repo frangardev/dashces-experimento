@@ -94,6 +94,8 @@ Antes de la primera serie, aparta tus instrucciones personales de Claude Code (`
 | D · `con-mcp` | 2 | 4.50 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 32.0 | 33.0 | 11.5 | 16.27 |
 <!-- resultados:fin -->
 
+**Análisis:** las causas de lo que se ve en las capturas, las conclusiones y los errores que el experimento encontró en dashces 1.0.0 están en [`resultados/analisis-por-pagina.md`](resultados/analisis-por-pagina.md). La revisión manual de los posibles duplicados está en [`resultados/revision-duplicados.md`](resultados/revision-duplicados.md).
+
 **Ojo con la revisión visual de D.** La calificación de D viene de una segunda revisión a ciegas, hecha solo con C y D; la de A, B y C, de la primera. En la segunda, C sacó 4.2 (c-1) y 4.4 (c-2), más que en la primera (3.8 y 4.2). Para comparar C con D, usa la segunda revisión: C 4.3 contra D 4.5 (`resultados/revision-ciega-mcp/resultado.json`).
 
 "Revisión visual" es el promedio (1 a 5) de una calificación a ciegas de las capturas: consistencia, jerarquía, color, espaciado y acabado. "Valores a mano" cuenta los errores de las reglas de `@dashces/eslint-plugin` sobre el código de cada corrida, en todas las versiones. Los posibles duplicados se detectan por nombre o función con una heurística y se revisan a mano.
