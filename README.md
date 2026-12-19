@@ -24,9 +24,11 @@ Cada serie de corridas queda en su propia rama `run/<versión>-<n>` (por ejemplo
 **dashces** (tag `v1.0.0`): componentes React y tokens para interfaces de gestión, con Tailwind CSS v4.
 
 - Repositorio: [frangardev/dashces-ds](https://github.com/frangardev/dashces-ds/tree/v1.0.0)
-- Storybook: [main--6b1d6a55b8c116bd1e6df473.chromatic.com](https://main--6b1d6a55b8c116bd1e6df473.chromatic.com)
-- npm: [`@dashces/ui`](https://www.npmjs.com/package/@dashces/ui), [`@dashces/tokens`](https://www.npmjs.com/package/@dashces/tokens), [`@dashces/eslint-plugin`](https://www.npmjs.com/package/@dashces/eslint-plugin)
-- MCP (versión C): `https://main--6b1d6a55b8c116bd1e6df473.chromatic.com/mcp`
+- Storybook tal como lo vieron las corridas (commit `5f30ee9` de `main`): [5f30ee9--6b1d6a55b8c116bd1e6df473.chromatic.com](https://5f30ee9--6b1d6a55b8c116bd1e6df473.chromatic.com)
+- npm: [`@dashces/ui@1.0.0`](https://www.npmjs.com/package/@dashces/ui/v/1.0.0), [`@dashces/tokens@1.0.0`](https://www.npmjs.com/package/@dashces/tokens/v/1.0.0), [`@dashces/eslint-plugin@1.0.0`](https://www.npmjs.com/package/@dashces/eslint-plugin/v/1.0.0)
+- MCP (versiones C y D): `https://main--6b1d6a55b8c116bd1e6df473.chromatic.com/mcp`. Durante todas las series `main` estuvo en `5f30ee9`; la misma documentación queda fija en `https://5f30ee9--6b1d6a55b8c116bd1e6df473.chromatic.com/mcp`.
+
+**Versión medida:** todas las series instalaron `@dashces/ui`, `@dashces/tokens` y `@dashces/eslint-plugin` 1.0.0, y el MCP sirvió la documentación del commit `5f30ee9`. Las correcciones que salieron de este experimento (ver [Para dashces 1.0.1](resultados/analisis-por-pagina.md#para-dashces-101)) van en versiones posteriores y no cambian estos resultados.
 
 ## Contenido de esta rama
 
