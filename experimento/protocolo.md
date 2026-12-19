@@ -44,7 +44,7 @@ Una serie es una versión construida completa: las 6 páginas, una tras otra, ca
      Antes de escribir el script, revisa las banderas exactas en la documentación oficial de Claude Code.
    - Guarda la salida JSON (tokens, costo, duración y turnos) en `resultados/<serie>/<página>.json`.
    - Hace commit de la página en la rama de la corrida.
-5. Sube la rama `run/<versión>-<n>`. Vercel genera su preview.
+5. Sube la rama `run/<versión>-<n>`.
 6. Ejecuta `medir.mjs`.
 
 Antes de la primera serie, revisa que no haya instrucciones personales que se cuelen: `~/.claude/CLAUDE.md` y `~/.claude/skills/`. Si existen, renómbralos mientras corre el experimento.
@@ -105,7 +105,7 @@ Decisiones tomadas al preparar el repositorio (15 de diciembre de 2026) que pued
   - En C, si el MCP no conecta al arrancar una página (`system/init`), se descartan los cambios de esa página y se repite, hasta 3 intentos; los intentos quedan en `serie.json`.
   - La documentación no aclara si `--setting-sources project` excluye `~/.claude/CLAUDE.md` y `~/.claude/skills/`, por eso `correr-serie.mjs` se detiene si los encuentra (salvo `~/.claude/skills/synced`, que se comprobó que no se carga), y la verificación de aislamiento guarda también el evento `system/init` (`aislamiento-init.json`).
 - **Nombres.** La serie `<versión>-<n>` usa la letra de la versión: `a-1`, `b-2`, `c-1`. Su carpeta de corrida es `../corridas/<versión>-<n>`, su rama `run/<versión>-<n>` y sus resultados `resultados/<versión>-<n>/`.
-- **Preview de Vercel.** El script no puede conocer la URL del preview; pásala con `--preview <url>` o agrégala después al campo `preview` de `serie.json` y vuelve a correr `npm run resumen`.
+- **Preview de Vercel.** El repositorio no está conectado a Vercel: subir una rama no genera un preview. Al terminar el experimento (19 de diciembre de 2026) cada corrida se publicó desde su carpeta con la CLI de Vercel, en un solo proyecto (`dashces-experimento`): `vercel link --project dashces-experimento` y `vercel deploy`. El primer despliegue (a-1) quedó como producción del proyecto (`dashces-experimento.vercel.app`) y los otros siete como previews. Se desactivó la autenticación de Vercel en ese proyecto para que los previews se abran sin cuenta. La URL de cada despliegue está en el campo `preview` de `serie.json` (también se puede pasar con `--preview <url>` a `correr-serie.mjs`), y `npm run resumen` la pone en la tabla.
 - **Medición.**
   - `medir.mjs` corre las reglas con `allowInlineConfig: false`, para que un `eslint-disable` en la corrida no oculte valores escritos a mano. Los `eslint-disable` se cuentan aparte (`desactivaciones`).
   - "Duplica un componente del sistema" es una heurística (nombre igual o palabra clave de función, por ejemplo `MetricCard` → `StatCard`) y se revisa a mano.
