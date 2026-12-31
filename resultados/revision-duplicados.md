@@ -9,7 +9,7 @@ Criterio: **no es duplicado** si el archivo importa y envuelve el componente del
 | Serie | Marcados por la heurística | Duplicados reales |
 | --- | ---: | ---: |
 | b-1 | 7 | 4 |
-| b-2 | 18 | 5 |
+| b-2 | 18 | 6 |
 | c-1 | 3 | 0 |
 | c-2 | 0 | 0 |
 | d-1 | 16 | 0 |
@@ -38,6 +38,7 @@ Criterio: **no es duplicado** si el archivo importa y envuelve el componente del
 | `components/proyectos/TableroProyectos.tsx` | KanbanBoard | **Duplicado.** Kanban propio |
 | `components/proyectos/TarjetaProyecto.tsx` | Card | **Duplicado.** Tarjeta de ese kanban propio |
 | `components/oportunidad/IndicadorEtapas.tsx` | StageStepper | **Duplicado.** Indicador de etapas propio |
+| `components/proyectos/AlertaEntrega.tsx` | Sin marcar | **Duplicado.** Etiqueta de estado propia (StatusLabel), casi igual a la de b-1. La heurística no la marcó; se agregó el 30 de diciembre de 2026 al revisar el código de nuevo |
 | `components/pipeline/MenuTarjeta.tsx` | Card | No es duplicado: es un menú de acciones, no una tarjeta |
 | 7 `Drawer*` (DrawerDescartar, DrawerEmpresa, DrawerCompletar, DrawerPosponer, DrawerActividad, DrawerEditar, DrawersCierre) | Drawer | No son duplicados: envuelven `Drawer` |
 | `TablaEmpresas`, `TablaCerradas`, `TablaProyectos` | RecordTable | No son duplicados: envuelven `RecordTable` |
